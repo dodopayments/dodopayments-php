@@ -266,7 +266,8 @@ class Client extends BaseClient
         parent::__construct(
             headers: $headers,
             baseUrl: $baseUrl,
-            options: $options
+            options: $options,
+            idempotencyHeader: 'X-Idempotency-Key'
         );
 
         $apiKeyIsSet = !in_array(Util::getenv('DODO_PAYMENTS_API_KEY'), [null, ''], true);
