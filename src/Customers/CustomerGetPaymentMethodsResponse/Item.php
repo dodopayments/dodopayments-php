@@ -18,6 +18,7 @@ use Dodopayments\Payments\PaymentMethodTypes;
  * @phpstan-type ItemShape = array{
  *   paymentMethod: PaymentMethod|value-of<PaymentMethod>,
  *   paymentMethodID: string,
+ *   vaultStored: bool,
  *   card?: null|Card|CardShape,
  *   lastUsedAt?: \DateTimeInterface|null,
  *   paymentMethodType?: null|PaymentMethodTypes|value-of<PaymentMethodTypes>,
@@ -36,6 +37,18 @@ final class Item implements BaseModel
     #[Required('payment_method_id')]
     public string $paymentMethodID;
 
+    /**
+     * False for a card that is saved without its card number, only with its mandate (RBI
+     * card-on-file rules for cards issued in India). Renewals and other merchant-initiated
+     * charges can use it. A payment that the customer starts cannot: the customer must enter
+     * the card details again. True for every other saved payment method.
+     */
+    #[Required('vault_stored')]
+    public bool $vaultStored;
+
+    /**
+     * The card behind a payment method, as a succeeded payment recorded it.
+     */
     #[Optional(nullable: true)]
     public ?Card $card;
 
@@ -64,13 +77,16 @@ final class Item implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * Item::with(paymentMethod: ..., paymentMethodID: ...)
+     * Item::with(paymentMethod: ..., paymentMethodID: ..., vaultStored: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new Item)->withPaymentMethod(...)->withPaymentMethodID(...)
+     * (new Item)
+     *   ->withPaymentMethod(...)
+     *   ->withPaymentMethodID(...)
+     *   ->withVaultStored(...)
      * ```
      */
     public function __construct()
@@ -90,6 +106,7 @@ final class Item implements BaseModel
     public static function with(
         PaymentMethod|string $paymentMethod,
         string $paymentMethodID,
+        bool $vaultStored,
         Card|array|null $card = null,
         ?\DateTimeInterface $lastUsedAt = null,
         PaymentMethodTypes|string|null $paymentMethodType = null,
@@ -99,6 +116,7 @@ final class Item implements BaseModel
 
         $self['paymentMethod'] = $paymentMethod;
         $self['paymentMethodID'] = $paymentMethodID;
+        $self['vaultStored'] = $vaultStored;
 
         null !== $card && $self['card'] = $card;
         null !== $lastUsedAt && $self['lastUsedAt'] = $lastUsedAt;
@@ -128,6 +146,22 @@ final class Item implements BaseModel
     }
 
     /**
+     * False for a card that is saved without its card number, only with its mandate (RBI
+     * card-on-file rules for cards issued in India). Renewals and other merchant-initiated
+     * charges can use it. A payment that the customer starts cannot: the customer must enter
+     * the card details again. True for every other saved payment method.
+     */
+    public function withVaultStored(bool $vaultStored): self
+    {
+        $self = clone $this;
+        $self['vaultStored'] = $vaultStored;
+
+        return $self;
+    }
+
+    /**
+     * The card behind a payment method, as a succeeded payment recorded it.
+     *
      * @param Card|CardShape|null $card
      */
     public function withCard(Card|array|null $card): self

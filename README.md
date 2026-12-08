@@ -11,7 +11,7 @@ The REST API documentation can be found on [docs.dodopayments.com](https://docs.
 <!-- x-release-please-start-version -->
 
 ```
-composer require "dodopayments/client 6.36.0"
+composer require "dodopayments/client 6.37.0"
 ```
 
 <!-- x-release-please-end -->
@@ -40,10 +40,10 @@ var_dump($checkoutSessionResponse->session_id);
 
 ### Value Objects
 
-It is recommended to use the static `with` constructor `CheckoutSessionBillingAddress::with(country: 'AF', ...)`
+It is recommended to use the static `with` constructor `CheckoutAddon::with(addonID: 'addon_id', ...)`
 and named parameters to initialize value objects.
 
-However, builders are also provided `(new CheckoutSessionBillingAddress)->withCountry('AF')`.
+However, builders are also provided `(new CheckoutAddon)->withAddonID('addon_id')`.
 
 ### Pagination
 

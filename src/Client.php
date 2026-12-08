@@ -15,6 +15,7 @@ use Dodopayments\Core\Implementation\StreamingHttpClient;
 use Dodopayments\Core\Util;
 use Dodopayments\Services\AddonsService;
 use Dodopayments\Services\AppInstallationService;
+use Dodopayments\Services\AuditLogsService;
 use Dodopayments\Services\BalancesService;
 use Dodopayments\Services\BlocklistService;
 use Dodopayments\Services\BrandsService;
@@ -36,6 +37,7 @@ use Dodopayments\Services\PayoutsService;
 use Dodopayments\Services\ProductCollectionsService;
 use Dodopayments\Services\ProductsService;
 use Dodopayments\Services\RefundsService;
+use Dodopayments\Services\SecurityHistoryService;
 use Dodopayments\Services\SubscriptionsService;
 use Dodopayments\Services\UsageEventsService;
 use Dodopayments\Services\WebhookEventsService;
@@ -198,6 +200,16 @@ class Client extends BaseClient
      */
     public AppInstallationService $appInstallation;
 
+    /**
+     * @api
+     */
+    public AuditLogsService $auditLogs;
+
+    /**
+     * @api
+     */
+    public SecurityHistoryService $securityHistory;
+
     private bool $workloadIdentityRequestInFlight = false;
 
     /**
@@ -246,7 +258,7 @@ class Client extends BaseClient
             'Accept' => 'application/json',
             'User-Agent' => sprintf('Dodo Payments/PHP %s', VERSION),
             'X-Stainless-Lang' => 'php',
-            'X-Stainless-Package-Version' => '6.36.0',
+            'X-Stainless-Package-Version' => '6.37.0',
             'X-Stainless-Arch' => Util::machtype(),
             'X-Stainless-OS' => Util::ostype(),
             'X-Stainless-Runtime' => php_sapi_name(),
@@ -310,6 +322,8 @@ class Client extends BaseClient
         $this->productCollections = new ProductCollectionsService($this);
         $this->moderation = new ModerationService($this);
         $this->appInstallation = new AppInstallationService($this);
+        $this->auditLogs = new AuditLogsService($this);
+        $this->securityHistory = new SecurityHistoryService($this);
     }
 
     /**

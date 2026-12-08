@@ -21,6 +21,7 @@ use Dodopayments\Disputes\DisputeListResponse\PaymentProvider;
  *   disputeStatus: DisputeStatus|value-of<DisputeStatus>,
  *   paymentID: string,
  *   paymentProvider: PaymentProvider|value-of<PaymentProvider>,
+ *   respondBy: \DateTimeInterface,
  *   isResolvedByRdr?: bool|null,
  * }
  */
@@ -92,6 +93,13 @@ final class DisputeListResponse implements BaseModel
     public string $paymentProvider;
 
     /**
+     * The time by which the merchant must respond to the dispute, in UTC. An open dispute that
+     * has no response by this time is accepted.
+     */
+    #[Required('respond_by')]
+    public \DateTimeInterface $respondBy;
+
+    /**
      * Whether the dispute was resolved by Rapid Dispute Resolution.
      */
     #[Optional('is_resolved_by_rdr', nullable: true)]
@@ -112,6 +120,7 @@ final class DisputeListResponse implements BaseModel
      *   disputeStatus: ...,
      *   paymentID: ...,
      *   paymentProvider: ...,
+     *   respondBy: ...,
      * )
      * ```
      *
@@ -128,6 +137,7 @@ final class DisputeListResponse implements BaseModel
      *   ->withDisputeStatus(...)
      *   ->withPaymentID(...)
      *   ->withPaymentProvider(...)
+     *   ->withRespondBy(...)
      * ```
      */
     public function __construct()
@@ -154,6 +164,7 @@ final class DisputeListResponse implements BaseModel
         DisputeStatus|string $disputeStatus,
         string $paymentID,
         PaymentProvider|string $paymentProvider,
+        \DateTimeInterface $respondBy,
         ?bool $isResolvedByRdr = null,
     ): self {
         $self = new self;
@@ -167,6 +178,7 @@ final class DisputeListResponse implements BaseModel
         $self['disputeStatus'] = $disputeStatus;
         $self['paymentID'] = $paymentID;
         $self['paymentProvider'] = $paymentProvider;
+        $self['respondBy'] = $respondBy;
 
         null !== $isResolvedByRdr && $self['isResolvedByRdr'] = $isResolvedByRdr;
 
@@ -277,6 +289,18 @@ final class DisputeListResponse implements BaseModel
     ): self {
         $self = clone $this;
         $self['paymentProvider'] = $paymentProvider;
+
+        return $self;
+    }
+
+    /**
+     * The time by which the merchant must respond to the dispute, in UTC. An open dispute that
+     * has no response by this time is accepted.
+     */
+    public function withRespondBy(\DateTimeInterface $respondBy): self
+    {
+        $self = clone $this;
+        $self['respondBy'] = $respondBy;
 
         return $self;
     }
