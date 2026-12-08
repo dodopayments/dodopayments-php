@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.38.0](https://github.com/dodopayments/dodopayments-php/compare/v6.37.0...v6.38.0) (2026-12-08)
+
+
+### Features
+
+* **api:** audit logs, catalog translations, brand policies; send list query filters as repeated keys ([e92f32f](https://github.com/dodopayments/dodopayments-php/commit/e92f32f56f711c2f6affe7fc760797ec3b196940))
+* **api:** audit logs, catalog translations, brand policies; send list query filters as repeated keys ([041c5dc](https://github.com/dodopayments/dodopayments-php/commit/041c5dc232616d02e77a9a8966275f0b0af5af66))
+
 ## [6.37.0](https://github.com/dodopayments/dodopayments-php/compare/v6.36.0...v6.37.0) (2026-12-08)
 
 
