@@ -2,6 +2,7 @@
 
 namespace Tests\Services;
 
+use Dodopayments\Addons\AddonPricingModel;
 use Dodopayments\Addons\AddonResponse;
 use Dodopayments\Addons\AddonUpdateImagesResponse;
 use Dodopayments\Client;
@@ -37,7 +38,6 @@ final class AddonsTest extends TestCase
         $result = $this->client->addons->create(
             currency: Currency::AED,
             name: 'name',
-            price: 0,
             taxCategory: TaxCategory::DIGITAL_PRODUCTS,
         );
 
@@ -51,9 +51,13 @@ final class AddonsTest extends TestCase
         $result = $this->client->addons->create(
             currency: Currency::AED,
             name: 'name',
-            price: 0,
             taxCategory: TaxCategory::DIGITAL_PRODUCTS,
             description: 'description',
+            maxQuantity: 0,
+            minQuantity: 0,
+            price: 0,
+            priceTiers: [['min' => 0, 'unitPrice' => 0, 'max' => 0]],
+            pricingModel: AddonPricingModel::FLAT,
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

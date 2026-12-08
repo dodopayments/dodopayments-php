@@ -29,6 +29,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   requireCardholderName?: bool|null,
  *   requirePhoneNumber?: bool|null,
  *   requireTaxID?: bool|null,
+ *   requireTermsAcceptance?: bool|null,
  *   singlePage?: bool|null,
  * }
  */
@@ -171,11 +172,26 @@ final class CheckoutSessionFlags implements BaseModel
     public ?bool $requireTaxID;
 
     /**
-     * If true, the session uses the single-page checkout flow: the page
-     * initializes the payment at load time and confirms it in
-     * place, with no separate payment page.
+     * If true, the checkout page shows a checkbox for each brand of the purchase with policy
+     * links. Set the links with `PUT /brands/{id}/policies`. The customer must tick each
+     * checkbox before the payment. Dodo records each acceptance with the payment.
+     *
+     * A minimum of one brand of the checkout must have policy links. You cannot use this flag
+     * with `confirm: true`.
      *
      * Default is false
+     */
+    #[Optional('require_terms_acceptance')]
+    public ?bool $requireTermsAcceptance;
+
+    /**
+     * If true, the session uses the single-page checkout flow. The page
+     * initializes the payment at load time and confirms it in place, with no
+     * separate payment page.
+     *
+     * If false, the session uses the two-page flow.
+     *
+     * If you do not set it, Dodo Payments selects the flow for the session.
      */
     #[Optional('single_page')]
     public ?bool $singlePage;
@@ -210,6 +226,7 @@ final class CheckoutSessionFlags implements BaseModel
         ?bool $requireCardholderName = null,
         ?bool $requirePhoneNumber = null,
         ?bool $requireTaxID = null,
+        ?bool $requireTermsAcceptance = null,
         ?bool $singlePage = null,
     ): self {
         $self = new self;
@@ -233,6 +250,7 @@ final class CheckoutSessionFlags implements BaseModel
         null !== $requireCardholderName && $self['requireCardholderName'] = $requireCardholderName;
         null !== $requirePhoneNumber && $self['requirePhoneNumber'] = $requirePhoneNumber;
         null !== $requireTaxID && $self['requireTaxID'] = $requireTaxID;
+        null !== $requireTermsAcceptance && $self['requireTermsAcceptance'] = $requireTermsAcceptance;
         null !== $singlePage && $self['singlePage'] = $singlePage;
 
         return $self;
@@ -479,11 +497,32 @@ final class CheckoutSessionFlags implements BaseModel
     }
 
     /**
-     * If true, the session uses the single-page checkout flow: the page
-     * initializes the payment at load time and confirms it in
-     * place, with no separate payment page.
+     * If true, the checkout page shows a checkbox for each brand of the purchase with policy
+     * links. Set the links with `PUT /brands/{id}/policies`. The customer must tick each
+     * checkbox before the payment. Dodo records each acceptance with the payment.
+     *
+     * A minimum of one brand of the checkout must have policy links. You cannot use this flag
+     * with `confirm: true`.
      *
      * Default is false
+     */
+    public function withRequireTermsAcceptance(
+        bool $requireTermsAcceptance
+    ): self {
+        $self = clone $this;
+        $self['requireTermsAcceptance'] = $requireTermsAcceptance;
+
+        return $self;
+    }
+
+    /**
+     * If true, the session uses the single-page checkout flow. The page
+     * initializes the payment at load time and confirms it in place, with no
+     * separate payment page.
+     *
+     * If false, the session uses the two-page flow.
+     *
+     * If you do not set it, Dodo Payments selects the flow for the session.
      */
     public function withSinglePage(bool $singlePage): self
     {
