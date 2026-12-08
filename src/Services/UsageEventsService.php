@@ -86,7 +86,7 @@ final class UsageEventsService implements UsageEventsContract
      * - **Customer filtering**: Filter by specific customer ID
      * - **Event name filtering**: Filter by event type/name
      * - **Meter-based filtering**: Use a meter ID to apply the meter's event name and filter criteria automatically
-     * - **Time range filtering**: Filter events within a specific date range
+     * - **Time range filtering**: Filter events within a specific date range. With no `start`, the endpoint returns the events of the 30 days before `end`
      * - **Pagination**: Navigate through large result sets
      *
      * ## Meter Integration:
@@ -103,12 +103,12 @@ final class UsageEventsService implements UsageEventsContract
      * - Paginate results: `?page_size=50&page_number=2`
      *
      * @param string $customerID Filter events by customer ID
-     * @param \DateTimeInterface $end Filter events created before this timestamp
+     * @param \DateTimeInterface $end Filter events created before this timestamp (default: 5 minutes after now, the latest timestamp that ingestion accepts)
      * @param string $eventName Filter events by event name. If both event_name and meter_id are provided, they must match the meter's configured event_name
      * @param string $meterID Filter events by meter ID. When provided, only events that match the meter's event_name and filter criteria will be returned
      * @param int $pageNumber Page number (0-based, default: 0)
      * @param int $pageSize Number of events to return per page (default: 10)
-     * @param \DateTimeInterface $start Filter events created after this timestamp
+     * @param \DateTimeInterface $start Filter events created after this timestamp (default: 30 days before `end`, or before 5 minutes after now when `end` is later)
      * @param RequestOpts|null $requestOptions
      *
      * @return DefaultPageNumberPagination<Event>
