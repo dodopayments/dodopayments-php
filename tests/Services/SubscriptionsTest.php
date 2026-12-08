@@ -87,7 +87,12 @@ final class SubscriptionsTest extends TestCase
                 'productPrice' => 0,
             ],
             oneTimeProductCart: [
-                ['productID' => 'product_id', 'quantity' => 0, 'amount' => 0],
+                [
+                    'productID' => 'product_id',
+                    'quantity' => 0,
+                    'addons' => [['addonID' => 'addon_id', 'quantity' => 0]],
+                    'amount' => 0,
+                ],
             ],
             paymentLink: true,
             paymentMethodID: 'payment_method_id',

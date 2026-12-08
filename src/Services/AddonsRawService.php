@@ -6,7 +6,10 @@ namespace Dodopayments\Services;
 
 use Dodopayments\Addons\AddonCreateParams;
 use Dodopayments\Addons\AddonListParams;
+use Dodopayments\Addons\AddonPriceTier;
+use Dodopayments\Addons\AddonPricingModel;
 use Dodopayments\Addons\AddonResponse;
+use Dodopayments\Addons\AddonRetrieveParams;
 use Dodopayments\Addons\AddonUpdateImagesResponse;
 use Dodopayments\Addons\AddonUpdateParams;
 use Dodopayments\Client;
@@ -20,6 +23,7 @@ use Dodopayments\RequestOptions;
 use Dodopayments\ServiceContracts\AddonsRawContract;
 
 /**
+ * @phpstan-import-type AddonPriceTierShape from \Dodopayments\Addons\AddonPriceTier
  * @phpstan-import-type RequestOpts from \Dodopayments\RequestOptions
  */
 final class AddonsRawService implements AddonsRawContract
@@ -36,9 +40,13 @@ final class AddonsRawService implements AddonsRawContract
      * @param array{
      *   currency: value-of<Currency>,
      *   name: string,
-     *   price: int,
      *   taxCategory: TaxCategory|value-of<TaxCategory>,
      *   description?: string|null,
+     *   maxQuantity?: int|null,
+     *   minQuantity?: int,
+     *   price?: int|null,
+     *   priceTiers?: list<AddonPriceTier|AddonPriceTierShape>|null,
+     *   pricingModel?: AddonPricingModel|value-of<AddonPricingModel>,
      * }|AddonCreateParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -69,6 +77,7 @@ final class AddonsRawService implements AddonsRawContract
      * @api
      *
      * @param string $id Addon Id
+     * @param array{locale?: string}|AddonRetrieveParams $params
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<AddonResponse>
@@ -77,13 +86,20 @@ final class AddonsRawService implements AddonsRawContract
      */
     public function retrieve(
         string $id,
-        RequestOptions|array|null $requestOptions = null
+        array|AddonRetrieveParams $params,
+        RequestOptions|array|null $requestOptions = null,
     ): BaseResponse {
+        [$parsed, $options] = AddonRetrieveParams::parseRequest(
+            $params,
+            $requestOptions,
+        );
+
         // @phpstan-ignore-next-line return.type
         return $this->client->request(
             method: 'get',
             path: ['addons/%1$s', $id],
-            options: $requestOptions,
+            query: $parsed,
+            options: $options,
             convert: AddonResponse::class,
         );
     }
@@ -96,8 +112,12 @@ final class AddonsRawService implements AddonsRawContract
      *   currency?: value-of<Currency>,
      *   description?: string|null,
      *   imageID?: string|null,
+     *   maxQuantity?: int|null,
+     *   minQuantity?: int|null,
      *   name?: string|null,
      *   price?: int|null,
+     *   priceTiers?: list<AddonPriceTier|AddonPriceTierShape>|null,
+     *   pricingModel?: AddonPricingModel|value-of<AddonPricingModel>|null,
      *   taxCategory?: TaxCategory|value-of<TaxCategory>|null,
      * }|AddonUpdateParams $params
      * @param RequestOpts|null $requestOptions
@@ -130,7 +150,7 @@ final class AddonsRawService implements AddonsRawContract
      * @api
      *
      * @param array{
-     *   archived?: bool, pageNumber?: int, pageSize?: int
+     *   archived?: bool, locale?: string, pageNumber?: int, pageSize?: int
      * }|AddonListParams $params
      * @param RequestOpts|null $requestOptions
      *

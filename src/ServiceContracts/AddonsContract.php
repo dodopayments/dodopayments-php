@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Dodopayments\ServiceContracts;
 
+use Dodopayments\Addons\AddonPriceTier;
+use Dodopayments\Addons\AddonPricingModel;
 use Dodopayments\Addons\AddonResponse;
 use Dodopayments\Addons\AddonUpdateImagesResponse;
 use Dodopayments\Core\Exceptions\APIException;
@@ -13,6 +15,7 @@ use Dodopayments\Misc\TaxCategory;
 use Dodopayments\RequestOptions;
 
 /**
+ * @phpstan-import-type AddonPriceTierShape from \Dodopayments\Addons\AddonPriceTier
  * @phpstan-import-type RequestOpts from \Dodopayments\RequestOptions
  */
 interface AddonsContract
@@ -22,9 +25,19 @@ interface AddonsContract
      *
      * @param Currency|value-of<Currency> $currency The currency of the Addon
      * @param string $name Name of the Addon
-     * @param int $price Amount of the addon
      * @param TaxCategory|value-of<TaxCategory> $taxCategory Tax category applied to this Addon
      * @param string|null $description Optional description of the Addon
+     * @param int|null $maxQuantity The maximum quantity of the addon for each unit of the product. It must be equal to or
+     * more than `min_quantity`, and 1 or more. Omit it for no limit.
+     * @param int $minQuantity The minimum quantity of the addon for each unit of the product. A value of 1 or more
+     * makes the addon required. The default is 0.
+     * @param int|null $price The unit price of a flat addon. It is necessary for the flat pricing model. For the volume
+     * and graduated pricing models, the server stores the first tier price.
+     * @param list<AddonPriceTier|AddonPriceTierShape>|null $priceTiers The tiers of a volume or a graduated addon: 2 to 20 tiers. The first tier starts
+     * at 1. Each next tier starts at the max of the previous tier plus 1. Only the last
+     * tier has a null max. A volume tier needs a unit_price of 1 or more. A graduated
+     * tier can have a unit_price of 0, but not all tiers.
+     * @param AddonPricingModel|value-of<AddonPricingModel> $pricingModel The pricing model of the addon. The default is `flat`.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -32,9 +45,13 @@ interface AddonsContract
     public function create(
         Currency|string $currency,
         string $name,
-        int $price,
         TaxCategory|string $taxCategory,
         ?string $description = null,
+        ?int $maxQuantity = null,
+        ?int $minQuantity = null,
+        ?int $price = null,
+        ?array $priceTiers = null,
+        AddonPricingModel|string|null $pricingModel = null,
         RequestOptions|array|null $requestOptions = null,
     ): AddonResponse;
 
@@ -42,13 +59,20 @@ interface AddonsContract
      * @api
      *
      * @param string $id Addon Id
+     * @param string $locale Shows the translated name, description and unit of the catalog entities in this
+     * locale. The value must be a code from `GET /locales`, for example `fr`.
+     * A field with no translation, an unknown code, or no code shows the base text.
+     *
+     * Do not send a text from a localized response back in a create or update request.
+     * The base text then changes to the translated text.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function retrieve(
         string $id,
-        RequestOptions|array|null $requestOptions = null
+        ?string $locale = null,
+        RequestOptions|array|null $requestOptions = null,
     ): AddonResponse;
 
     /**
@@ -59,8 +83,19 @@ interface AddonsContract
      * @param string|null $description description of the Addon, optional and must be at most 1000 characters
      * @param string|null $imageID Addon image id after its uploaded to S3.
      * Pass `null` to remove the existing image, omit to keep it unchanged.
+     * @param int|null $maxQuantity The maximum quantity of the addon for each unit of the product.
+     * Pass `null` to remove the limit, omit to keep it unchanged. Current subscriptions do not
+     * change.
+     * @param int|null $minQuantity The minimum quantity of the addon for each unit of the product. A value of 1 or more
+     * makes the addon required. Omit it to keep the current value. Current subscriptions do
+     * not change.
      * @param string|null $name name of the Addon, optional and must be at most 100 characters
-     * @param int|null $price Amount of the addon
+     * @param int|null $price The unit price of a flat addon. For the volume and graduated pricing models, the server
+     * stores the first tier price.
+     * @param list<AddonPriceTier|AddonPriceTierShape>|null $priceTiers The tiers of a volume or a graduated addon. Omit them to keep the current tiers.
+     * A change to the flat pricing model removes the tiers.
+     * @param AddonPricingModel|value-of<AddonPricingModel>|null $pricingModel The pricing model of the addon. Omit it to keep the current model. A change applies to new
+     * carts and later changes, not to renewals.
      * @param TaxCategory|value-of<TaxCategory>|null $taxCategory tax category of the Addon
      * @param RequestOpts|null $requestOptions
      *
@@ -71,8 +106,12 @@ interface AddonsContract
         Currency|string|null $currency = null,
         ?string $description = null,
         ?string $imageID = null,
+        ?int $maxQuantity = null,
+        ?int $minQuantity = null,
         ?string $name = null,
         ?int $price = null,
+        ?array $priceTiers = null,
+        AddonPricingModel|string|null $pricingModel = null,
         TaxCategory|string|null $taxCategory = null,
         RequestOptions|array|null $requestOptions = null,
     ): AddonResponse;
@@ -81,6 +120,12 @@ interface AddonsContract
      * @api
      *
      * @param bool $archived List archived addons. The default is false.
+     * @param string $locale Shows the translated name, description and unit of the catalog entities in this
+     * locale. The value must be a code from `GET /locales`, for example `fr`.
+     * A field with no translation, an unknown code, or no code shows the base text.
+     *
+     * Do not send a text from a localized response back in a create or update request.
+     * The base text then changes to the translated text.
      * @param int $pageNumber Page number default is 0
      * @param int $pageSize Page size default is 10 max is 100
      * @param RequestOpts|null $requestOptions
@@ -91,6 +136,7 @@ interface AddonsContract
      */
     public function list(
         ?bool $archived = null,
+        ?string $locale = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
         RequestOptions|array|null $requestOptions = null,

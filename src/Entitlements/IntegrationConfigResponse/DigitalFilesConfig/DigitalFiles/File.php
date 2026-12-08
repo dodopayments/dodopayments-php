@@ -8,6 +8,7 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\Entitlements\IntegrationConfigResponse\DigitalFilesConfig\DigitalFiles\File\Source;
 
 /**
  * One file in a resolved digital-files payload.
@@ -17,6 +18,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   expiresIn: int,
  *   fileID: string,
  *   filename: string,
+ *   source: Source|value-of<Source>,
  *   contentType?: string|null,
  *   fileSize?: int|null,
  * }
@@ -51,6 +53,14 @@ final class File implements BaseModel
     public string $filename;
 
     /**
+     * The type of the file. Use it to select the route that reads the file.
+     *
+     * @var value-of<Source> $source
+     */
+    #[Required(enum: Source::class)]
+    public string $source;
+
+    /**
      * Optional content-type declared at upload.
      */
     #[Optional('content_type', nullable: true)]
@@ -67,7 +77,9 @@ final class File implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * File::with(downloadURL: ..., expiresIn: ..., fileID: ..., filename: ...)
+     * File::with(
+     *   downloadURL: ..., expiresIn: ..., fileID: ..., filename: ..., source: ...
+     * )
      * ```
      *
      * Otherwise ensure the following setters are called
@@ -78,6 +90,7 @@ final class File implements BaseModel
      *   ->withExpiresIn(...)
      *   ->withFileID(...)
      *   ->withFilename(...)
+     *   ->withSource(...)
      * ```
      */
     public function __construct()
@@ -89,12 +102,15 @@ final class File implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param Source|value-of<Source> $source
      */
     public static function with(
         string $downloadURL,
         int $expiresIn,
         string $fileID,
         string $filename,
+        Source|string $source,
         ?string $contentType = null,
         ?int $fileSize = null,
     ): self {
@@ -104,6 +120,7 @@ final class File implements BaseModel
         $self['expiresIn'] = $expiresIn;
         $self['fileID'] = $fileID;
         $self['filename'] = $filename;
+        $self['source'] = $source;
 
         null !== $contentType && $self['contentType'] = $contentType;
         null !== $fileSize && $self['fileSize'] = $fileSize;
@@ -151,6 +168,19 @@ final class File implements BaseModel
     {
         $self = clone $this;
         $self['filename'] = $filename;
+
+        return $self;
+    }
+
+    /**
+     * The type of the file. Use it to select the route that reads the file.
+     *
+     * @param Source|value-of<Source> $source
+     */
+    public function withSource(Source|string $source): self
+    {
+        $self = clone $this;
+        $self['source'] = $source;
 
         return $self;
     }

@@ -34,12 +34,12 @@ interface UsageEventsContract
      * @api
      *
      * @param string $customerID Filter events by customer ID
-     * @param \DateTimeInterface $end Filter events created before this timestamp
+     * @param \DateTimeInterface $end Filter events created before this timestamp (default: 5 minutes after now, the latest timestamp that ingestion accepts)
      * @param string $eventName Filter events by event name. If both event_name and meter_id are provided, they must match the meter's configured event_name
      * @param string $meterID Filter events by meter ID. When provided, only events that match the meter's event_name and filter criteria will be returned
      * @param int $pageNumber Page number (0-based, default: 0)
      * @param int $pageSize Number of events to return per page (default: 10)
-     * @param \DateTimeInterface $start Filter events created after this timestamp
+     * @param \DateTimeInterface $start Filter events created after this timestamp (default: 30 days before `end`, or before 5 minutes after now when `end` is later)
      * @param RequestOpts|null $requestOptions
      *
      * @return DefaultPageNumberPagination<Event>
