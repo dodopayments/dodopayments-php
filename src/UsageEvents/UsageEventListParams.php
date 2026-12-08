@@ -20,7 +20,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  * - **Customer filtering**: Filter by specific customer ID
  * - **Event name filtering**: Filter by event type/name
  * - **Meter-based filtering**: Use a meter ID to apply the meter's event name and filter criteria automatically
- * - **Time range filtering**: Filter events within a specific date range
+ * - **Time range filtering**: Filter events within a specific date range. With no `start`, the endpoint returns the events of the 30 days before `end`
  * - **Pagination**: Navigate through large result sets
  *
  * ## Meter Integration:
@@ -61,7 +61,7 @@ final class UsageEventListParams implements BaseModel
     public ?string $customerID;
 
     /**
-     * Filter events created before this timestamp.
+     * Filter events created before this timestamp (default: 5 minutes after now, the latest timestamp that ingestion accepts).
      */
     #[Optional]
     public ?\DateTimeInterface $end;
@@ -91,7 +91,7 @@ final class UsageEventListParams implements BaseModel
     public ?int $pageSize;
 
     /**
-     * Filter events created after this timestamp.
+     * Filter events created after this timestamp (default: 30 days before `end`, or before 5 minutes after now when `end` is later).
      */
     #[Optional]
     public ?\DateTimeInterface $start;
@@ -140,7 +140,7 @@ final class UsageEventListParams implements BaseModel
     }
 
     /**
-     * Filter events created before this timestamp.
+     * Filter events created before this timestamp (default: 5 minutes after now, the latest timestamp that ingestion accepts).
      */
     public function withEnd(\DateTimeInterface $end): self
     {
@@ -195,7 +195,7 @@ final class UsageEventListParams implements BaseModel
     }
 
     /**
-     * Filter events created after this timestamp.
+     * Filter events created after this timestamp (default: 30 days before `end`, or before 5 minutes after now when `end` is later).
      */
     public function withStart(\DateTimeInterface $start): self
     {

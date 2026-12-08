@@ -44,6 +44,7 @@ use Dodopayments\Products\ProductUpdateParams\DigitalProductDelivery;
  *   name?: string|null,
  *   price?: PriceShape|null,
  *   pricingMode?: null|PricingMode|value-of<PricingMode>,
+ *   receiptNote?: string|null,
  *   taxCategory?: null|TaxCategory|value-of<TaxCategory>,
  * }
  */
@@ -190,6 +191,14 @@ final class ProductUpdateParams implements BaseModel
     public ?string $pricingMode;
 
     /**
+     * The note that the receipt email and the receipt PDF of a purchase show for this product,
+     * 1 to 1000 characters, not only white space. Send `null` to remove the note. Omit the field
+     * to keep the note.
+     */
+    #[Optional('receipt_note', nullable: true)]
+    public ?string $receiptNote;
+
+    /**
      * Tax category of the product.
      *
      * @var value-of<TaxCategory>|null $taxCategory
@@ -233,6 +242,7 @@ final class ProductUpdateParams implements BaseModel
         ?string $name = null,
         OneTimePrice|array|RecurringPrice|UsageBasedPrice|null $price = null,
         PricingMode|string|null $pricingMode = null,
+        ?string $receiptNote = null,
         TaxCategory|string|null $taxCategory = null,
     ): self {
         $self = new self;
@@ -252,6 +262,7 @@ final class ProductUpdateParams implements BaseModel
         null !== $name && $self['name'] = $name;
         null !== $price && $self['price'] = $price;
         null !== $pricingMode && $self['pricingMode'] = $pricingMode;
+        null !== $receiptNote && $self['receiptNote'] = $receiptNote;
         null !== $taxCategory && $self['taxCategory'] = $taxCategory;
 
         return $self;
@@ -463,6 +474,19 @@ final class ProductUpdateParams implements BaseModel
     {
         $self = clone $this;
         $self['pricingMode'] = $pricingMode;
+
+        return $self;
+    }
+
+    /**
+     * The note that the receipt email and the receipt PDF of a purchase show for this product,
+     * 1 to 1000 characters, not only white space. Send `null` to remove the note. Omit the field
+     * to keep the note.
+     */
+    public function withReceiptNote(?string $receiptNote): self
+    {
+        $self = clone $this;
+        $self['receiptNote'] = $receiptNote;
 
         return $self;
     }
