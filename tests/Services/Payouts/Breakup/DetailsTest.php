@@ -54,4 +54,15 @@ final class DetailsTest extends TestCase
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertNull($result);
     }
+
+    #[Test]
+    public function testDownloadXlsx(): void
+    {
+        $result = $this->client->payouts->breakup->details->downloadXlsx(
+            'pyt_zFTrrn4sk3x3y2vjDBW3T'
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertIsString($result);
+    }
 }
