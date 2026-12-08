@@ -25,6 +25,7 @@ use Dodopayments\Refunds\RefundStatus;
  *   createdAt: \DateTimeInterface,
  *   customer: CustomerLimitedDetails|CustomerLimitedDetailsShape,
  *   isPartial: bool,
+ *   isRefundedByEthoca: bool,
  *   metadata: array<string,MetadataItemShape>,
  *   paymentID: string,
  *   refundID: string,
@@ -73,6 +74,13 @@ final class Refund implements BaseModel
      */
     #[Required('is_partial')]
     public bool $isPartial;
+
+    /**
+     * True when Dodo Payments made this refund automatically because of an Ethoca alert on
+     * the payment. An Ethoca alert refund is always a full refund.
+     */
+    #[Required('is_refunded_by_ethoca')]
+    public bool $isRefundedByEthoca;
 
     /**
      * Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
@@ -148,6 +156,7 @@ final class Refund implements BaseModel
      *   createdAt: ...,
      *   customer: ...,
      *   isPartial: ...,
+     *   isRefundedByEthoca: ...,
      *   metadata: ...,
      *   paymentID: ...,
      *   refundID: ...,
@@ -164,6 +173,7 @@ final class Refund implements BaseModel
      *   ->withCreatedAt(...)
      *   ->withCustomer(...)
      *   ->withIsPartial(...)
+     *   ->withIsRefundedByEthoca(...)
      *   ->withMetadata(...)
      *   ->withPaymentID(...)
      *   ->withRefundID(...)
@@ -192,6 +202,7 @@ final class Refund implements BaseModel
         \DateTimeInterface $createdAt,
         CustomerLimitedDetails|array $customer,
         bool $isPartial,
+        bool $isRefundedByEthoca,
         array $metadata,
         string $paymentID,
         string $refundID,
@@ -210,6 +221,7 @@ final class Refund implements BaseModel
         $self['createdAt'] = $createdAt;
         $self['customer'] = $customer;
         $self['isPartial'] = $isPartial;
+        $self['isRefundedByEthoca'] = $isRefundedByEthoca;
         $self['metadata'] = $metadata;
         $self['paymentID'] = $paymentID;
         $self['refundID'] = $refundID;
@@ -276,6 +288,18 @@ final class Refund implements BaseModel
     {
         $self = clone $this;
         $self['isPartial'] = $isPartial;
+
+        return $self;
+    }
+
+    /**
+     * True when Dodo Payments made this refund automatically because of an Ethoca alert on
+     * the payment. An Ethoca alert refund is always a full refund.
+     */
+    public function withIsRefundedByEthoca(bool $isRefundedByEthoca): self
+    {
+        $self = clone $this;
+        $self['isRefundedByEthoca'] = $isRefundedByEthoca;
 
         return $self;
     }

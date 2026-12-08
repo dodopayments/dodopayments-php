@@ -45,4 +45,17 @@ interface DetailsContract
         string $payoutID,
         RequestOptions|array|null $requestOptions = null
     ): mixed;
+
+    /**
+     * @api
+     *
+     * @param string $payoutID Id of the Payout to get breakup for
+     * @param RequestOpts|null $requestOptions
+     *
+     * @throws APIException
+     */
+    public function downloadXlsx(
+        string $payoutID,
+        RequestOptions|array|null $requestOptions = null
+    ): string;
 }
