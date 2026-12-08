@@ -10,6 +10,8 @@ use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\Misc\CountryCode;
 
 /**
+ * The card behind a payment method, as a succeeded payment recorded it.
+ *
  * @phpstan-type CardShape = array{
  *   cardHolderName?: string|null,
  *   cardIssuingCountry?: null|CountryCode|value-of<CountryCode>,
