@@ -11,7 +11,7 @@ use Dodopayments\Subscriptions\SubscriptionStartTrialParams\PaymentTerms\DueOnRe
 use Dodopayments\Subscriptions\SubscriptionStartTrialParams\PaymentTerms\Net;
 
 /**
- * The terms of the invoices after the trial.
+ * The terms of the trial fee invoice and of the invoices after the trial.
  *
  * @phpstan-import-type DueOnReceiptShape from \Dodopayments\Subscriptions\SubscriptionStartTrialParams\PaymentTerms\DueOnReceipt
  * @phpstan-import-type NetShape from \Dodopayments\Subscriptions\SubscriptionStartTrialParams\PaymentTerms\Net

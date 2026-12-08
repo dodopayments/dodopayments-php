@@ -106,6 +106,10 @@ final class Util
             return date_format($value, format: \DateTimeInterface::RFC3339);
         }
 
+        if ($value instanceof \BackedEnum) {
+            return (string) $value->value;
+        }
+
         // @phpstan-ignore-next-line argument.type
         return strval($value);
     }
