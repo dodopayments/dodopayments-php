@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Dodopayments\CheckoutSessions\ProductItemReq;
+namespace Dodopayments\CheckoutSessions;
 
 use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
@@ -12,13 +12,13 @@ use Dodopayments\Core\Contracts\BaseModel;
 /**
  * One add-on of a checkout session line.
  *
- * @phpstan-type AddonShape = array{
+ * @phpstan-type CheckoutAddonShape = array{
  *   addonID: string, quantity: int, maxQuantity?: int|null, minQuantity?: int|null
  * }
  */
-final class Addon implements BaseModel
+final class CheckoutAddon implements BaseModel
 {
-    /** @use SdkModel<AddonShape> */
+    /** @use SdkModel<CheckoutAddonShape> */
     use SdkModel;
 
     #[Required('addon_id')]
@@ -45,17 +45,17 @@ final class Addon implements BaseModel
     public ?int $minQuantity;
 
     /**
-     * `new Addon()` is missing required properties by the API.
+     * `new CheckoutAddon()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * Addon::with(addonID: ..., quantity: ...)
+     * CheckoutAddon::with(addonID: ..., quantity: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new Addon)->withAddonID(...)->withQuantity(...)
+     * (new CheckoutAddon)->withAddonID(...)->withQuantity(...)
      * ```
      */
     public function __construct()

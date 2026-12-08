@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Dodopayments\CheckoutSessions;
 
-use Dodopayments\CheckoutSessions\ProductItemReq\Addon;
 use Dodopayments\CheckoutSessions\ProductItemReq\CreditEntitlement;
 use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
@@ -12,13 +11,13 @@ use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 
 /**
- * @phpstan-import-type AddonShape from \Dodopayments\CheckoutSessions\ProductItemReq\Addon
+ * @phpstan-import-type CheckoutAddonShape from \Dodopayments\CheckoutSessions\CheckoutAddon
  * @phpstan-import-type CreditEntitlementShape from \Dodopayments\CheckoutSessions\ProductItemReq\CreditEntitlement
  *
  * @phpstan-type ProductItemReqShape = array{
  *   productID: string,
  *   quantity: int,
- *   addons?: list<Addon|AddonShape>|null,
+ *   addons?: list<CheckoutAddon|CheckoutAddonShape>|null,
  *   amount?: int|null,
  *   creditEntitlements?: list<CreditEntitlement|CreditEntitlementShape>|null,
  * }
@@ -41,9 +40,9 @@ final class ProductItemReq implements BaseModel
      * The add-ons of this product line. A subscription line bills them on each renewal. A
      * one-time line charges them one time.
      *
-     * @var list<Addon>|null $addons
+     * @var list<CheckoutAddon>|null $addons
      */
-    #[Optional(list: Addon::class, nullable: true)]
+    #[Optional(list: CheckoutAddon::class, nullable: true)]
     public ?array $addons;
 
     /**
@@ -97,7 +96,7 @@ final class ProductItemReq implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
-     * @param list<Addon|AddonShape>|null $addons
+     * @param list<CheckoutAddon|CheckoutAddonShape>|null $addons
      * @param list<CreditEntitlement|CreditEntitlementShape>|null $creditEntitlements
      */
     public static function with(
@@ -142,7 +141,7 @@ final class ProductItemReq implements BaseModel
      * The add-ons of this product line. A subscription line bills them on each renewal. A
      * one-time line charges them one time.
      *
-     * @param list<Addon|AddonShape>|null $addons
+     * @param list<CheckoutAddon|CheckoutAddonShape>|null $addons
      */
     public function withAddons(?array $addons): self
     {
