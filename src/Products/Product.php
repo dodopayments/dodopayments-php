@@ -48,6 +48,7 @@ use Dodopayments\Products\Price\UsageBasedPrice;
  *   name?: string|null,
  *   pricingMode?: null|PricingMode|value-of<PricingMode>,
  *   productCollectionID?: string|null,
+ *   receiptNote?: string|null,
  * }
  */
 final class Product implements BaseModel
@@ -209,6 +210,13 @@ final class Product implements BaseModel
     public ?string $productCollectionID;
 
     /**
+     * The note that the receipt email and the receipt PDF of a purchase show for this
+     * product. `null` shows that the product has no note.
+     */
+    #[Optional('receipt_note', nullable: true)]
+    public ?string $receiptNote;
+
+    /**
      * `new Product()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -290,6 +298,7 @@ final class Product implements BaseModel
         ?string $name = null,
         PricingMode|string|null $pricingMode = null,
         ?string $productCollectionID = null,
+        ?string $receiptNote = null,
     ): self {
         $self = new self;
 
@@ -316,6 +325,7 @@ final class Product implements BaseModel
         null !== $name && $self['name'] = $name;
         null !== $pricingMode && $self['pricingMode'] = $pricingMode;
         null !== $productCollectionID && $self['productCollectionID'] = $productCollectionID;
+        null !== $receiptNote && $self['receiptNote'] = $receiptNote;
 
         return $self;
     }
@@ -579,6 +589,18 @@ final class Product implements BaseModel
     {
         $self = clone $this;
         $self['productCollectionID'] = $productCollectionID;
+
+        return $self;
+    }
+
+    /**
+     * The note that the receipt email and the receipt PDF of a purchase show for this
+     * product. `null` shows that the product has no note.
+     */
+    public function withReceiptNote(?string $receiptNote): self
+    {
+        $self = clone $this;
+        $self['receiptNote'] = $receiptNote;
 
         return $self;
     }

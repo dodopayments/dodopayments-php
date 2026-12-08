@@ -67,17 +67,17 @@ class UtilTest extends TestCase
             [
                 '',
                 ['dog' => ['dog']],
-                'http://localhost?dog[0]=dog',
+                'http://localhost?dog=dog',
             ],
             [
                 '',
                 ['dog' => [true, false]],
-                'http://localhost?dog[0]=true&dog[1]=false',
+                'http://localhost?dog=true&dog=false',
             ],
             [
                 '',
                 ['dog' => ['dog' => ['dog']]],
-                'http://localhost?dog[dog][0]=dog',
+                'http://localhost?dog[dog]=dog',
             ],
         ];
 
@@ -86,5 +86,14 @@ class UtilTest extends TestCase
             $actual = Util::joinUri($base, path: $path, query: $query);
             $this->assertEquals($expected, $actual);
         }
+    }
+
+    #[Test]
+    public function testJoinUriKeepsRepeatedBaseQuery(): void
+    {
+        $factory = Psr17FactoryDiscovery::findUriFactory();
+        $base = $factory->createUri('http://localhost/audit-logs?action=a&action=b');
+        $actual = Util::joinUri($base, path: '/v2/audit-logs');
+        $this->assertSame('http://localhost/v2/audit-logs?action=a&action=b', (string) $actual);
     }
 }
