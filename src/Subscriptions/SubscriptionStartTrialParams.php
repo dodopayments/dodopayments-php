@@ -17,8 +17,10 @@ use Dodopayments\Subscriptions\SubscriptionStartTrialParams\PaymentTerms\DueOnRe
 use Dodopayments\Subscriptions\SubscriptionStartTrialParams\PaymentTerms\Net;
 
 /**
- * Creates an invoice-led subscription and a paid $0 invoice for the trial.
- * The first invoice after the trial bills at `trial_ends_at`.
+ * Creates an invoice-led subscription and a first invoice for the trial.
+ * A free trial gets a paid $0 invoice. A paid trial gets an open invoice for the trial fee,
+ * and the subscription starts when the customer pays it.
+ * The first invoice after the trial bills the full price at `trial_ends_at`.
  *
  * @see Dodopayments\Services\SubscriptionsService::startTrial()
  *
@@ -77,7 +79,7 @@ final class SubscriptionStartTrialParams implements BaseModel
     public ?string $paymentMethodID;
 
     /**
-     * The terms of the invoices after the trial.
+     * The terms of the trial fee invoice and of the invoices after the trial.
      *
      * @var PaymentTermsVariants|null $paymentTerms
      */
@@ -241,7 +243,7 @@ final class SubscriptionStartTrialParams implements BaseModel
     }
 
     /**
-     * The terms of the invoices after the trial.
+     * The terms of the trial fee invoice and of the invoices after the trial.
      *
      * @param PaymentTermsShape|null $paymentTerms
      */
