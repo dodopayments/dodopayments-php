@@ -45,6 +45,7 @@ use Dodopayments\Products\ProductCreateParams\DigitalProductDelivery;
  *   licenseKeyEnabled?: bool|null,
  *   metadata?: array<string,MetadataItemShape>|null,
  *   pricingMode?: null|PricingMode|value-of<PricingMode>,
+ *   receiptNote?: string|null,
  * }
  */
 final class ProductCreateParams implements BaseModel
@@ -190,6 +191,13 @@ final class ProductCreateParams implements BaseModel
     public ?string $pricingMode;
 
     /**
+     * The note that the receipt email and the receipt PDF of a purchase show for this
+     * product, 1 to 1000 characters, not only white space.
+     */
+    #[Optional('receipt_note', nullable: true)]
+    public ?string $receiptNote;
+
+    /**
      * `new ProductCreateParams()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -239,6 +247,7 @@ final class ProductCreateParams implements BaseModel
         ?bool $licenseKeyEnabled = null,
         ?array $metadata = null,
         PricingMode|string|null $pricingMode = null,
+        ?string $receiptNote = null,
     ): self {
         $self = new self;
 
@@ -258,6 +267,7 @@ final class ProductCreateParams implements BaseModel
         null !== $licenseKeyEnabled && $self['licenseKeyEnabled'] = $licenseKeyEnabled;
         null !== $metadata && $self['metadata'] = $metadata;
         null !== $pricingMode && $self['pricingMode'] = $pricingMode;
+        null !== $receiptNote && $self['receiptNote'] = $receiptNote;
 
         return $self;
     }
@@ -468,6 +478,18 @@ final class ProductCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['pricingMode'] = $pricingMode;
+
+        return $self;
+    }
+
+    /**
+     * The note that the receipt email and the receipt PDF of a purchase show for this
+     * product, 1 to 1000 characters, not only white space.
+     */
+    public function withReceiptNote(?string $receiptNote): self
+    {
+        $self = clone $this;
+        $self['receiptNote'] = $receiptNote;
 
         return $self;
     }

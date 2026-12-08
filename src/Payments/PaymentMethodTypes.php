@@ -220,4 +220,8 @@ enum PaymentMethodTypes: string
     case PAYCO = 'payco';
 
     case SATISPAY = 'satispay';
+
+    case SPLITIT = 'splitit';
+
+    case STRIPE_LINK = 'stripe_link';
 }

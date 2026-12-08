@@ -26,7 +26,8 @@ final class Item implements BaseModel
     public string $itemID;
 
     /**
-     * The amount to refund. if None the whole item is refunded.
+     * The amount to refund, in the smallest unit of the request `currency`. Without `currency`,
+     * the amount is in the settlement currency. If null, the whole item is refunded.
      */
     #[Optional(nullable: true)]
     public ?int $amount;
@@ -88,7 +89,8 @@ final class Item implements BaseModel
     }
 
     /**
-     * The amount to refund. if None the whole item is refunded.
+     * The amount to refund, in the smallest unit of the request `currency`. Without `currency`,
+     * the amount is in the settlement currency. If null, the whole item is refunded.
      */
     public function withAmount(?int $amount): self
     {
