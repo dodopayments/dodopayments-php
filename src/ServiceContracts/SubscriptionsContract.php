@@ -152,13 +152,20 @@ interface SubscriptionsContract
      * @api
      *
      * @param string $subscriptionID Subscription Id
+     * @param string $locale Shows the translated name, description and unit of the catalog entities in this
+     * locale. The value must be a code from `GET /locales`, for example `fr`.
+     * A field with no translation, an unknown code, or no code shows the base text.
+     *
+     * Do not send a text from a localized response back in a create or update request.
+     * The base text then changes to the translated text.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function retrieve(
         string $subscriptionID,
-        RequestOptions|array|null $requestOptions = null
+        ?string $locale = null,
+        RequestOptions|array|null $requestOptions = null,
     ): Subscription;
 
     /**
@@ -232,6 +239,12 @@ interface SubscriptionsContract
      * @param \DateTimeInterface $createdAtGte Get events after this created time
      * @param \DateTimeInterface $createdAtLte Get events created before this time
      * @param string $customerID Filter by customer id
+     * @param string $locale Shows the translated name, description and unit of the catalog entities in this
+     * locale. The value must be a code from `GET /locales`, for example `fr`.
+     * A field with no translation, an unknown code, or no code shows the base text.
+     *
+     * Do not send a text from a localized response back in a create or update request.
+     * The base text then changes to the translated text.
      * @param int $pageNumber Page number default is 0
      * @param int $pageSize Page size default is 10 max is 100
      * @param string $productID Filter by product id
@@ -248,6 +261,7 @@ interface SubscriptionsContract
         ?\DateTimeInterface $createdAtGte = null,
         ?\DateTimeInterface $createdAtLte = null,
         ?string $customerID = null,
+        ?string $locale = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
         ?string $productID = null,
@@ -558,7 +572,7 @@ interface SubscriptionsContract
      * @param string $productID body param: A recurring product
      * @param \Dodopayments\Subscriptions\SubscriptionStartTrialParams\BillingAddress|BillingAddressShape|null $billingAddress body param: The billing address of an invoice request
      * @param string|null $paymentMethodID Body param: A saved card of the customer. Automatic charge needs it.
-     * @param PaymentTermsShape|null $paymentTerms body param: The terms of the invoices after the trial
+     * @param PaymentTermsShape|null $paymentTerms body param: The terms of the trial fee invoice and of the invoices after the trial
      * @param int $quantity Body param
      * @param bool $reviewRequired body param: `true` keeps each renewal draft for review before it finalises
      * @param string|null $taxID Body param

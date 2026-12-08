@@ -13,6 +13,7 @@ use Dodopayments\Disputes\Dispute;
 use Dodopayments\Misc\CountryCode;
 use Dodopayments\Misc\Currency;
 use Dodopayments\Misc\MetadataItem;
+use Dodopayments\Payments\AcceptedPolicy;
 use Dodopayments\Payments\BillingAddress;
 use Dodopayments\Payments\ChargeType;
 use Dodopayments\Payments\CustomerLimitedDetails;
@@ -28,6 +29,7 @@ use Dodopayments\Payments\ThreeDSStatus;
 
 /**
  * @phpstan-import-type MetadataItemVariants from \Dodopayments\Misc\MetadataItem
+ * @phpstan-import-type AcceptedPolicyShape from \Dodopayments\Payments\AcceptedPolicy
  * @phpstan-import-type BillingAddressShape from \Dodopayments\Payments\BillingAddress
  * @phpstan-import-type CustomerLimitedDetailsShape from \Dodopayments\Payments\CustomerLimitedDetails
  * @phpstan-import-type DisputeShape from \Dodopayments\Disputes\Dispute
@@ -39,6 +41,7 @@ use Dodopayments\Payments\ThreeDSStatus;
  * @phpstan-import-type ProductCartShape from \Dodopayments\Payments\Payment\ProductCart
  *
  * @phpstan-type PaymentShape = array{
+ *   acceptedPolicies: list<AcceptedPolicy|AcceptedPolicyShape>,
  *   billing: BillingAddress|BillingAddressShape,
  *   brandID: string,
  *   businessID: string,
@@ -59,6 +62,7 @@ use Dodopayments\Payments\ThreeDSStatus;
  *   settlementAmount: int,
  *   settlementCurrency: Currency|value-of<Currency>,
  *   subscriptionIDs: list<string>,
+ *   termsAccepted: bool,
  *   totalAmount: int,
  *   cardExpMonth?: string|null,
  *   cardExpYear?: string|null,
@@ -86,6 +90,7 @@ use Dodopayments\Payments\ThreeDSStatus;
  *   status?: null|IntentStatus|value-of<IntentStatus>,
  *   subscriptionID?: string|null,
  *   tax?: int|null,
+ *   termsAcceptedAt?: \DateTimeInterface|null,
  *   threeDSFlow?: null|ThreeDSFlow|value-of<ThreeDSFlow>,
  *   threeDSStatus?: null|ThreeDSStatus|value-of<ThreeDSStatus>,
  *   threeDSVersion?: string|null,
@@ -101,6 +106,15 @@ final class Payment implements BaseModel
     /** @var 'Payment' $payloadType */
     #[Required('payload_type')]
     public string $payloadType = 'Payment';
+
+    /**
+     * The policy links that the customer accepted, one item for each brand. Empty when
+     * `terms_accepted` is false.
+     *
+     * @var list<AcceptedPolicy> $acceptedPolicies
+     */
+    #[Required('accepted_policies', list: AcceptedPolicy::class)]
+    public array $acceptedPolicies;
 
     #[Required]
     public BillingAddress $billing;
@@ -243,6 +257,14 @@ final class Payment implements BaseModel
      */
     #[Required('subscription_ids', list: 'string')]
     public array $subscriptionIDs;
+
+    /**
+     * True when the customer accepted the policy links of the merchant at checkout. A later
+     * payment of the same subscription (a renewal, a retry or a plan change) shows the
+     * acceptance of the first payment of the subscription.
+     */
+    #[Required('terms_accepted')]
+    public bool $termsAccepted;
 
     /**
      * Total amount charged to the customer including tax, in the currency's smallest unit
@@ -452,6 +474,12 @@ final class Payment implements BaseModel
     public ?int $tax;
 
     /**
+     * The time when the customer accepted the policy links. Null when `terms_accepted` is false.
+     */
+    #[Optional('terms_accepted_at', nullable: true)]
+    public ?\DateTimeInterface $termsAcceptedAt;
+
+    /**
      * How the cardholder completed the 3DS authentication.
      *
      * @var value-of<ThreeDSFlow>|null $threeDSFlow
@@ -486,6 +514,7 @@ final class Payment implements BaseModel
      * To enforce required parameters use
      * ```
      * Payment::with(
+     *   acceptedPolicies: ...,
      *   billing: ...,
      *   brandID: ...,
      *   businessID: ...,
@@ -506,6 +535,7 @@ final class Payment implements BaseModel
      *   settlementAmount: ...,
      *   settlementCurrency: ...,
      *   subscriptionIDs: ...,
+     *   termsAccepted: ...,
      *   totalAmount: ...,
      * )
      * ```
@@ -514,6 +544,7 @@ final class Payment implements BaseModel
      *
      * ```
      * (new Payment)
+     *   ->withAcceptedPolicies(...)
      *   ->withBilling(...)
      *   ->withBrandID(...)
      *   ->withBusinessID(...)
@@ -534,6 +565,7 @@ final class Payment implements BaseModel
      *   ->withSettlementAmount(...)
      *   ->withSettlementCurrency(...)
      *   ->withSubscriptionIDs(...)
+     *   ->withTermsAccepted(...)
      *   ->withTotalAmount(...)
      * ```
      */
@@ -547,6 +579,7 @@ final class Payment implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param list<AcceptedPolicy|AcceptedPolicyShape> $acceptedPolicies
      * @param BillingAddress|BillingAddressShape $billing
      * @param Currency|value-of<Currency> $currency
      * @param CustomerLimitedDetails|CustomerLimitedDetailsShape $customer
@@ -568,6 +601,7 @@ final class Payment implements BaseModel
      * @param ThreeDSStatus|value-of<ThreeDSStatus>|null $threeDSStatus
      */
     public static function with(
+        array $acceptedPolicies,
         BillingAddress|array $billing,
         string $brandID,
         string $businessID,
@@ -588,6 +622,7 @@ final class Payment implements BaseModel
         int $settlementAmount,
         Currency|string $settlementCurrency,
         array $subscriptionIDs,
+        bool $termsAccepted,
         int $totalAmount,
         ?string $cardExpMonth = null,
         ?string $cardExpYear = null,
@@ -615,6 +650,7 @@ final class Payment implements BaseModel
         IntentStatus|string|null $status = null,
         ?string $subscriptionID = null,
         ?int $tax = null,
+        ?\DateTimeInterface $termsAcceptedAt = null,
         ThreeDSFlow|string|null $threeDSFlow = null,
         ThreeDSStatus|string|null $threeDSStatus = null,
         ?string $threeDSVersion = null,
@@ -622,6 +658,7 @@ final class Payment implements BaseModel
     ): self {
         $self = new self;
 
+        $self['acceptedPolicies'] = $acceptedPolicies;
         $self['billing'] = $billing;
         $self['brandID'] = $brandID;
         $self['businessID'] = $businessID;
@@ -642,6 +679,7 @@ final class Payment implements BaseModel
         $self['settlementAmount'] = $settlementAmount;
         $self['settlementCurrency'] = $settlementCurrency;
         $self['subscriptionIDs'] = $subscriptionIDs;
+        $self['termsAccepted'] = $termsAccepted;
         $self['totalAmount'] = $totalAmount;
 
         null !== $cardExpMonth && $self['cardExpMonth'] = $cardExpMonth;
@@ -670,10 +708,25 @@ final class Payment implements BaseModel
         null !== $status && $self['status'] = $status;
         null !== $subscriptionID && $self['subscriptionID'] = $subscriptionID;
         null !== $tax && $self['tax'] = $tax;
+        null !== $termsAcceptedAt && $self['termsAcceptedAt'] = $termsAcceptedAt;
         null !== $threeDSFlow && $self['threeDSFlow'] = $threeDSFlow;
         null !== $threeDSStatus && $self['threeDSStatus'] = $threeDSStatus;
         null !== $threeDSVersion && $self['threeDSVersion'] = $threeDSVersion;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
+
+        return $self;
+    }
+
+    /**
+     * The policy links that the customer accepted, one item for each brand. Empty when
+     * `terms_accepted` is false.
+     *
+     * @param list<AcceptedPolicy|AcceptedPolicyShape> $acceptedPolicies
+     */
+    public function withAcceptedPolicies(array $acceptedPolicies): self
+    {
+        $self = clone $this;
+        $self['acceptedPolicies'] = $acceptedPolicies;
 
         return $self;
     }
@@ -929,6 +982,19 @@ final class Payment implements BaseModel
     {
         $self = clone $this;
         $self['subscriptionIDs'] = $subscriptionIDs;
+
+        return $self;
+    }
+
+    /**
+     * True when the customer accepted the policy links of the merchant at checkout. A later
+     * payment of the same subscription (a renewal, a retry or a plan change) shows the
+     * acceptance of the first payment of the subscription.
+     */
+    public function withTermsAccepted(bool $termsAccepted): self
+    {
+        $self = clone $this;
+        $self['termsAccepted'] = $termsAccepted;
 
         return $self;
     }
@@ -1269,6 +1335,18 @@ final class Payment implements BaseModel
     {
         $self = clone $this;
         $self['tax'] = $tax;
+
+        return $self;
+    }
+
+    /**
+     * The time when the customer accepted the policy links. Null when `terms_accepted` is false.
+     */
+    public function withTermsAcceptedAt(
+        ?\DateTimeInterface $termsAcceptedAt
+    ): self {
+        $self = clone $this;
+        $self['termsAcceptedAt'] = $termsAcceptedAt;
 
         return $self;
     }
