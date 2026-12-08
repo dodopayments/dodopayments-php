@@ -87,4 +87,13 @@ class UtilTest extends TestCase
             $this->assertEquals($expected, $actual);
         }
     }
+
+    #[Test]
+    public function testJoinUriKeepsRepeatedBaseQuery(): void
+    {
+        $factory = Psr17FactoryDiscovery::findUriFactory();
+        $base = $factory->createUri('http://localhost/audit-logs?action=a&action=b');
+        $actual = Util::joinUri($base, path: '/v2/audit-logs');
+        $this->assertSame('http://localhost/v2/audit-logs?action=a&action=b', (string) $actual);
+    }
 }
