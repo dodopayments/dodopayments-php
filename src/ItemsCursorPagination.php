@@ -65,6 +65,9 @@ final class ItemsCursorPagination implements BaseModel, BasePage
         // @phpstan-ignore-next-line argument.type
         self::__unserialize($this->parsedBody);
 
+        $nextCursor = is_array($this->parsedBody) ? ($this->parsedBody['next_cursor'] ?? null) : null;
+        $this->nextCursor = is_string($nextCursor) ? $nextCursor : null;
+
         if (is_array($items = $this->offsetGet('items'))) {
             $parsed = Conversion::coerce(new ListOf($convert), value: $items);
             // @phpstan-ignore-next-line
