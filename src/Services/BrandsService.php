@@ -13,6 +13,7 @@ use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
 use Dodopayments\RequestOptions;
 use Dodopayments\ServiceContracts\BrandsContract;
+use Dodopayments\Services\Brands\PoliciesService;
 
 /**
  * @phpstan-import-type RequestOpts from \Dodopayments\RequestOptions
@@ -25,11 +26,17 @@ final class BrandsService implements BrandsContract
     public BrandsRawService $raw;
 
     /**
+     * @api
+     */
+    public PoliciesService $policies;
+
+    /**
      * @internal
      */
     public function __construct(private Client $client)
     {
         $this->raw = new BrandsRawService($client);
+        $this->policies = new PoliciesService($client);
     }
 
     /**

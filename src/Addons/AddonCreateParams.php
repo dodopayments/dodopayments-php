@@ -15,12 +15,18 @@ use Dodopayments\Misc\TaxCategory;
 /**
  * @see Dodopayments\Services\AddonsService::create()
  *
+ * @phpstan-import-type AddonPriceTierShape from \Dodopayments\Addons\AddonPriceTier
+ *
  * @phpstan-type AddonCreateParamsShape = array{
  *   currency: Currency|value-of<Currency>,
  *   name: string,
- *   price: int,
  *   taxCategory: TaxCategory|value-of<TaxCategory>,
  *   description?: string|null,
+ *   maxQuantity?: int|null,
+ *   minQuantity?: int|null,
+ *   price?: int|null,
+ *   priceTiers?: list<AddonPriceTier|AddonPriceTierShape>|null,
+ *   pricingModel?: null|AddonPricingModel|value-of<AddonPricingModel>,
  * }
  */
 final class AddonCreateParams implements BaseModel
@@ -44,12 +50,6 @@ final class AddonCreateParams implements BaseModel
     public string $name;
 
     /**
-     * Amount of the addon.
-     */
-    #[Required]
-    public int $price;
-
-    /**
      * Tax category applied to this Addon.
      *
      * @var value-of<TaxCategory> $taxCategory
@@ -64,21 +64,57 @@ final class AddonCreateParams implements BaseModel
     public ?string $description;
 
     /**
+     * The maximum quantity of the addon for each unit of the product. It must be equal to or
+     * more than `min_quantity`, and 1 or more. Omit it for no limit.
+     */
+    #[Optional('max_quantity', nullable: true)]
+    public ?int $maxQuantity;
+
+    /**
+     * The minimum quantity of the addon for each unit of the product. A value of 1 or more
+     * makes the addon required. The default is 0.
+     */
+    #[Optional('min_quantity')]
+    public ?int $minQuantity;
+
+    /**
+     * The unit price of a flat addon. It is necessary for the flat pricing model. For the volume
+     * and graduated pricing models, the server stores the first tier price.
+     */
+    #[Optional(nullable: true)]
+    public ?int $price;
+
+    /**
+     * The tiers of a volume or a graduated addon: 2 to 20 tiers. The first tier starts
+     * at 1. Each next tier starts at the max of the previous tier plus 1. Only the last
+     * tier has a null max. A volume tier needs a unit_price of 1 or more. A graduated
+     * tier can have a unit_price of 0, but not all tiers.
+     *
+     * @var list<AddonPriceTier>|null $priceTiers
+     */
+    #[Optional('price_tiers', list: AddonPriceTier::class, nullable: true)]
+    public ?array $priceTiers;
+
+    /**
+     * The pricing model of the addon. The default is `flat`.
+     *
+     * @var value-of<AddonPricingModel>|null $pricingModel
+     */
+    #[Optional('pricing_model', enum: AddonPricingModel::class)]
+    public ?string $pricingModel;
+
+    /**
      * `new AddonCreateParams()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
-     * AddonCreateParams::with(currency: ..., name: ..., price: ..., taxCategory: ...)
+     * AddonCreateParams::with(currency: ..., name: ..., taxCategory: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new AddonCreateParams)
-     *   ->withCurrency(...)
-     *   ->withName(...)
-     *   ->withPrice(...)
-     *   ->withTaxCategory(...)
+     * (new AddonCreateParams)->withCurrency(...)->withName(...)->withTaxCategory(...)
      * ```
      */
     public function __construct()
@@ -93,22 +129,32 @@ final class AddonCreateParams implements BaseModel
      *
      * @param Currency|value-of<Currency> $currency
      * @param TaxCategory|value-of<TaxCategory> $taxCategory
+     * @param list<AddonPriceTier|AddonPriceTierShape>|null $priceTiers
+     * @param AddonPricingModel|value-of<AddonPricingModel>|null $pricingModel
      */
     public static function with(
         Currency|string $currency,
         string $name,
-        int $price,
         TaxCategory|string $taxCategory,
         ?string $description = null,
+        ?int $maxQuantity = null,
+        ?int $minQuantity = null,
+        ?int $price = null,
+        ?array $priceTiers = null,
+        AddonPricingModel|string|null $pricingModel = null,
     ): self {
         $self = new self;
 
         $self['currency'] = $currency;
         $self['name'] = $name;
-        $self['price'] = $price;
         $self['taxCategory'] = $taxCategory;
 
         null !== $description && $self['description'] = $description;
+        null !== $maxQuantity && $self['maxQuantity'] = $maxQuantity;
+        null !== $minQuantity && $self['minQuantity'] = $minQuantity;
+        null !== $price && $self['price'] = $price;
+        null !== $priceTiers && $self['priceTiers'] = $priceTiers;
+        null !== $pricingModel && $self['pricingModel'] = $pricingModel;
 
         return $self;
     }
@@ -138,17 +184,6 @@ final class AddonCreateParams implements BaseModel
     }
 
     /**
-     * Amount of the addon.
-     */
-    public function withPrice(int $price): self
-    {
-        $self = clone $this;
-        $self['price'] = $price;
-
-        return $self;
-    }
-
-    /**
      * Tax category applied to this Addon.
      *
      * @param TaxCategory|value-of<TaxCategory> $taxCategory
@@ -168,6 +203,72 @@ final class AddonCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['description'] = $description;
+
+        return $self;
+    }
+
+    /**
+     * The maximum quantity of the addon for each unit of the product. It must be equal to or
+     * more than `min_quantity`, and 1 or more. Omit it for no limit.
+     */
+    public function withMaxQuantity(?int $maxQuantity): self
+    {
+        $self = clone $this;
+        $self['maxQuantity'] = $maxQuantity;
+
+        return $self;
+    }
+
+    /**
+     * The minimum quantity of the addon for each unit of the product. A value of 1 or more
+     * makes the addon required. The default is 0.
+     */
+    public function withMinQuantity(int $minQuantity): self
+    {
+        $self = clone $this;
+        $self['minQuantity'] = $minQuantity;
+
+        return $self;
+    }
+
+    /**
+     * The unit price of a flat addon. It is necessary for the flat pricing model. For the volume
+     * and graduated pricing models, the server stores the first tier price.
+     */
+    public function withPrice(?int $price): self
+    {
+        $self = clone $this;
+        $self['price'] = $price;
+
+        return $self;
+    }
+
+    /**
+     * The tiers of a volume or a graduated addon: 2 to 20 tiers. The first tier starts
+     * at 1. Each next tier starts at the max of the previous tier plus 1. Only the last
+     * tier has a null max. A volume tier needs a unit_price of 1 or more. A graduated
+     * tier can have a unit_price of 0, but not all tiers.
+     *
+     * @param list<AddonPriceTier|AddonPriceTierShape>|null $priceTiers
+     */
+    public function withPriceTiers(?array $priceTiers): self
+    {
+        $self = clone $this;
+        $self['priceTiers'] = $priceTiers;
+
+        return $self;
+    }
+
+    /**
+     * The pricing model of the addon. The default is `flat`.
+     *
+     * @param AddonPricingModel|value-of<AddonPricingModel> $pricingModel
+     */
+    public function withPricingModel(
+        AddonPricingModel|string $pricingModel
+    ): self {
+        $self = clone $this;
+        $self['pricingModel'] = $pricingModel;
 
         return $self;
     }
