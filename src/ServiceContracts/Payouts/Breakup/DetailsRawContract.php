@@ -47,4 +47,19 @@ interface DetailsRawContract
         string $payoutID,
         RequestOptions|array|null $requestOptions = null
     ): BaseResponse;
+
+    /**
+     * @api
+     *
+     * @param string $payoutID Id of the Payout to get breakup for
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<string>
+     *
+     * @throws APIException
+     */
+    public function downloadXlsx(
+        string $payoutID,
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse;
 }

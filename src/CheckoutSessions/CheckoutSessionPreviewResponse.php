@@ -79,8 +79,9 @@ final class CheckoutSessionPreviewResponse implements BaseModel
     public bool $isByop;
 
     /**
-     * False when the customer can confirm this session with no card. True for
-     * every other cart, including a one-time cart.
+     * False when the customer can confirm this session with no card: a
+     * one-time cart whose total due today is 0, or a subscription cart that
+     * passes the card-optional gate. True for every other cart.
      */
     #[Required('payment_method_required')]
     public bool $paymentMethodRequired;
@@ -309,8 +310,9 @@ final class CheckoutSessionPreviewResponse implements BaseModel
     }
 
     /**
-     * False when the customer can confirm this session with no card. True for
-     * every other cart, including a one-time cart.
+     * False when the customer can confirm this session with no card: a
+     * one-time cart whose total due today is 0, or a subscription cart that
+     * passes the card-optional gate. True for every other cart.
      */
     public function withPaymentMethodRequired(bool $paymentMethodRequired): self
     {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart;
 
+use Dodopayments\Addons\AddonPricingModel;
+use Dodopayments\Addons\PriceBreakdown;
 use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
@@ -12,6 +14,8 @@ use Dodopayments\Misc\Currency;
 use Dodopayments\Misc\TaxCategory;
 
 /**
+ * @phpstan-import-type PriceBreakdownShape from \Dodopayments\Addons\PriceBreakdown
+ *
  * @phpstan-type AddonShape = array{
  *   addonID: string,
  *   currency: Currency|value-of<Currency>,
@@ -20,6 +24,7 @@ use Dodopayments\Misc\TaxCategory;
  *   name: string,
  *   ogCurrency: Currency|value-of<Currency>,
  *   ogPrice: int,
+ *   pricingModel: AddonPricingModel|value-of<AddonPricingModel>,
  *   quantity: int,
  *   singleQuantityPrice: int,
  *   taxCategory: TaxCategory|value-of<TaxCategory>,
@@ -27,6 +32,7 @@ use Dodopayments\Misc\TaxCategory;
  *   taxRate: int,
  *   description?: string|null,
  *   discountAmount?: int|null,
+ *   priceBreakdown?: null|PriceBreakdown|PriceBreakdownShape,
  *   tax?: int|null,
  * }
  */
@@ -61,6 +67,14 @@ final class Addon implements BaseModel
 
     #[Required('og_price')]
     public int $ogPrice;
+
+    /**
+     * The pricing model of the addon.
+     *
+     * @var value-of<AddonPricingModel> $pricingModel
+     */
+    #[Required('pricing_model', enum: AddonPricingModel::class)]
+    public string $pricingModel;
 
     #[Required]
     public int $quantity;
@@ -98,6 +112,12 @@ final class Addon implements BaseModel
     #[Optional('discount_amount', nullable: true)]
     public ?int $discountAmount;
 
+    /**
+     * The tiers that set the line price, in the addon currency. Absent for a flat addon.
+     */
+    #[Optional('price_breakdown', nullable: true)]
+    public ?PriceBreakdown $priceBreakdown;
+
     #[Optional(nullable: true)]
     public ?int $tax;
 
@@ -114,6 +134,7 @@ final class Addon implements BaseModel
      *   name: ...,
      *   ogCurrency: ...,
      *   ogPrice: ...,
+     *   pricingModel: ...,
      *   quantity: ...,
      *   singleQuantityPrice: ...,
      *   taxCategory: ...,
@@ -133,6 +154,7 @@ final class Addon implements BaseModel
      *   ->withName(...)
      *   ->withOgCurrency(...)
      *   ->withOgPrice(...)
+     *   ->withPricingModel(...)
      *   ->withQuantity(...)
      *   ->withSingleQuantityPrice(...)
      *   ->withTaxCategory(...)
@@ -152,7 +174,9 @@ final class Addon implements BaseModel
      *
      * @param Currency|value-of<Currency> $currency
      * @param Currency|value-of<Currency> $ogCurrency
+     * @param AddonPricingModel|value-of<AddonPricingModel> $pricingModel
      * @param TaxCategory|value-of<TaxCategory> $taxCategory
+     * @param PriceBreakdown|PriceBreakdownShape|null $priceBreakdown
      */
     public static function with(
         string $addonID,
@@ -162,6 +186,7 @@ final class Addon implements BaseModel
         string $name,
         Currency|string $ogCurrency,
         int $ogPrice,
+        AddonPricingModel|string $pricingModel,
         int $quantity,
         int $singleQuantityPrice,
         TaxCategory|string $taxCategory,
@@ -169,6 +194,7 @@ final class Addon implements BaseModel
         int $taxRate,
         ?string $description = null,
         ?int $discountAmount = null,
+        PriceBreakdown|array|null $priceBreakdown = null,
         ?int $tax = null,
     ): self {
         $self = new self;
@@ -180,6 +206,7 @@ final class Addon implements BaseModel
         $self['name'] = $name;
         $self['ogCurrency'] = $ogCurrency;
         $self['ogPrice'] = $ogPrice;
+        $self['pricingModel'] = $pricingModel;
         $self['quantity'] = $quantity;
         $self['singleQuantityPrice'] = $singleQuantityPrice;
         $self['taxCategory'] = $taxCategory;
@@ -188,6 +215,7 @@ final class Addon implements BaseModel
 
         null !== $description && $self['description'] = $description;
         null !== $discountAmount && $self['discountAmount'] = $discountAmount;
+        null !== $priceBreakdown && $self['priceBreakdown'] = $priceBreakdown;
         null !== $tax && $self['tax'] = $tax;
 
         return $self;
@@ -259,6 +287,20 @@ final class Addon implements BaseModel
         return $self;
     }
 
+    /**
+     * The pricing model of the addon.
+     *
+     * @param AddonPricingModel|value-of<AddonPricingModel> $pricingModel
+     */
+    public function withPricingModel(
+        AddonPricingModel|string $pricingModel
+    ): self {
+        $self = clone $this;
+        $self['pricingModel'] = $pricingModel;
+
+        return $self;
+    }
+
     public function withQuantity(int $quantity): self
     {
         $self = clone $this;
@@ -326,6 +368,20 @@ final class Addon implements BaseModel
     {
         $self = clone $this;
         $self['discountAmount'] = $discountAmount;
+
+        return $self;
+    }
+
+    /**
+     * The tiers that set the line price, in the addon currency. Absent for a flat addon.
+     *
+     * @param PriceBreakdown|PriceBreakdownShape|null $priceBreakdown
+     */
+    public function withPriceBreakdown(
+        PriceBreakdown|array|null $priceBreakdown
+    ): self {
+        $self = clone $this;
+        $self['priceBreakdown'] = $priceBreakdown;
 
         return $self;
     }
