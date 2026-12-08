@@ -19,7 +19,7 @@ final class SubscriptionStartTrialResponse implements BaseModel
     use SdkModel;
 
     /**
-     * The paid $0 invoice of the trial.
+     * The first invoice. It covers the trial.
      */
     #[Required('invoice_id')]
     public string $invoiceID;
@@ -77,7 +77,7 @@ final class SubscriptionStartTrialResponse implements BaseModel
     }
 
     /**
-     * The paid $0 invoice of the trial.
+     * The first invoice. It covers the trial.
      */
     public function withInvoiceID(string $invoiceID): self
     {

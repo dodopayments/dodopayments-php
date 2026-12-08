@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Dodopayments\Subscriptions\SubscriptionPreviewChangePlanResponse\ImmediateCharge\LineItem;
 
+use Dodopayments\Addons\AddonPricingModel;
+use Dodopayments\Addons\PriceBreakdown;
 use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
@@ -12,10 +14,13 @@ use Dodopayments\Misc\Currency;
 use Dodopayments\Misc\TaxCategory;
 
 /**
+ * @phpstan-import-type PriceBreakdownShape from \Dodopayments\Addons\PriceBreakdown
+ *
  * @phpstan-type AddonShape = array{
  *   id: string,
  *   currency: Currency|value-of<Currency>,
  *   name: string,
+ *   pricingModel: AddonPricingModel|value-of<AddonPricingModel>,
  *   prorationFactor: float,
  *   quantity: int,
  *   taxCategory: TaxCategory|value-of<TaxCategory>,
@@ -24,6 +29,7 @@ use Dodopayments\Misc\TaxCategory;
  *   type: 'addon',
  *   unitPrice: int,
  *   description?: string|null,
+ *   priceBreakdown?: null|PriceBreakdown|PriceBreakdownShape,
  *   tax?: int|null,
  * }
  */
@@ -45,6 +51,14 @@ final class Addon implements BaseModel
 
     #[Required]
     public string $name;
+
+    /**
+     * The pricing model of the addon line.
+     *
+     * @var value-of<AddonPricingModel> $pricingModel
+     */
+    #[Required('pricing_model', enum: AddonPricingModel::class)]
+    public string $pricingModel;
 
     #[Required('proration_factor')]
     public float $prorationFactor;
@@ -72,6 +86,13 @@ final class Addon implements BaseModel
     #[Optional(nullable: true)]
     public ?string $description;
 
+    /**
+     * The tiers that set the line price, in the addon currency. Absent for a flat addon.
+     * `unit_price` of a graduated addon is an average.
+     */
+    #[Optional('price_breakdown', nullable: true)]
+    public ?PriceBreakdown $priceBreakdown;
+
     #[Optional(nullable: true)]
     public ?int $tax;
 
@@ -84,6 +105,7 @@ final class Addon implements BaseModel
      *   id: ...,
      *   currency: ...,
      *   name: ...,
+     *   pricingModel: ...,
      *   prorationFactor: ...,
      *   quantity: ...,
      *   taxCategory: ...,
@@ -100,6 +122,7 @@ final class Addon implements BaseModel
      *   ->withID(...)
      *   ->withCurrency(...)
      *   ->withName(...)
+     *   ->withPricingModel(...)
      *   ->withProrationFactor(...)
      *   ->withQuantity(...)
      *   ->withTaxCategory(...)
@@ -119,12 +142,15 @@ final class Addon implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param Currency|value-of<Currency> $currency
+     * @param AddonPricingModel|value-of<AddonPricingModel> $pricingModel
      * @param TaxCategory|value-of<TaxCategory> $taxCategory
+     * @param PriceBreakdown|PriceBreakdownShape|null $priceBreakdown
      */
     public static function with(
         string $id,
         Currency|string $currency,
         string $name,
+        AddonPricingModel|string $pricingModel,
         float $prorationFactor,
         int $quantity,
         TaxCategory|string $taxCategory,
@@ -132,6 +158,7 @@ final class Addon implements BaseModel
         float $taxRate,
         int $unitPrice,
         ?string $description = null,
+        PriceBreakdown|array|null $priceBreakdown = null,
         ?int $tax = null,
     ): self {
         $self = new self;
@@ -139,6 +166,7 @@ final class Addon implements BaseModel
         $self['id'] = $id;
         $self['currency'] = $currency;
         $self['name'] = $name;
+        $self['pricingModel'] = $pricingModel;
         $self['prorationFactor'] = $prorationFactor;
         $self['quantity'] = $quantity;
         $self['taxCategory'] = $taxCategory;
@@ -147,6 +175,7 @@ final class Addon implements BaseModel
         $self['unitPrice'] = $unitPrice;
 
         null !== $description && $self['description'] = $description;
+        null !== $priceBreakdown && $self['priceBreakdown'] = $priceBreakdown;
         null !== $tax && $self['tax'] = $tax;
 
         return $self;
@@ -175,6 +204,20 @@ final class Addon implements BaseModel
     {
         $self = clone $this;
         $self['name'] = $name;
+
+        return $self;
+    }
+
+    /**
+     * The pricing model of the addon line.
+     *
+     * @param AddonPricingModel|value-of<AddonPricingModel> $pricingModel
+     */
+    public function withPricingModel(
+        AddonPricingModel|string $pricingModel
+    ): self {
+        $self = clone $this;
+        $self['pricingModel'] = $pricingModel;
 
         return $self;
     }
@@ -247,6 +290,21 @@ final class Addon implements BaseModel
     {
         $self = clone $this;
         $self['description'] = $description;
+
+        return $self;
+    }
+
+    /**
+     * The tiers that set the line price, in the addon currency. Absent for a flat addon.
+     * `unit_price` of a graduated addon is an average.
+     *
+     * @param PriceBreakdown|PriceBreakdownShape|null $priceBreakdown
+     */
+    public function withPriceBreakdown(
+        PriceBreakdown|array|null $priceBreakdown
+    ): self {
+        $self = clone $this;
+        $self['priceBreakdown'] = $priceBreakdown;
 
         return $self;
     }

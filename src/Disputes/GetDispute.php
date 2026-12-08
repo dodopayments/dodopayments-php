@@ -9,12 +9,15 @@ use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\Disputes\GetDispute\PaymentProvider;
+use Dodopayments\Payments\AcceptedPolicy;
 use Dodopayments\Payments\CustomerLimitedDetails;
 
 /**
+ * @phpstan-import-type AcceptedPolicyShape from \Dodopayments\Payments\AcceptedPolicy
  * @phpstan-import-type CustomerLimitedDetailsShape from \Dodopayments\Payments\CustomerLimitedDetails
  *
  * @phpstan-type GetDisputeShape = array{
+ *   acceptedPolicies: list<AcceptedPolicy|AcceptedPolicyShape>,
  *   amount: string,
  *   brandID: string,
  *   businessID: string,
@@ -26,15 +29,25 @@ use Dodopayments\Payments\CustomerLimitedDetails;
  *   disputeStatus: DisputeStatus|value-of<DisputeStatus>,
  *   paymentID: string,
  *   paymentProvider: PaymentProvider|value-of<PaymentProvider>,
+ *   respondBy: \DateTimeInterface,
  *   isResolvedByRdr?: bool|null,
  *   reason?: string|null,
  *   remarks?: string|null,
+ *   termsAcceptedAt?: \DateTimeInterface|null,
  * }
  */
 final class GetDispute implements BaseModel
 {
     /** @use SdkModel<GetDisputeShape> */
     use SdkModel;
+
+    /**
+     * The policy links that the customer accepted, one item for each brand.
+     *
+     * @var list<AcceptedPolicy> $acceptedPolicies
+     */
+    #[Required('accepted_policies', list: AcceptedPolicy::class)]
+    public array $acceptedPolicies;
 
     /**
      * The amount involved in the dispute, represented as a string to accommodate precision.
@@ -102,13 +115,20 @@ final class GetDispute implements BaseModel
 
     /**
      * Which processor handled the underlying payment. `stripe` / `adyen` for
-     * BYOP routes (the merchant's own Hyperswitch connector); `dodo` for
+     * BYOP routes (the merchant's own payment connector); `dodo` for
      * everything Dodo processed itself.
      *
      * @var value-of<PaymentProvider> $paymentProvider
      */
     #[Required('payment_provider', enum: PaymentProvider::class)]
     public string $paymentProvider;
+
+    /**
+     * The time by which the merchant must respond to the dispute, in UTC. An open dispute that
+     * has no response by this time is accepted.
+     */
+    #[Required('respond_by')]
+    public \DateTimeInterface $respondBy;
 
     /**
      * Whether the dispute was resolved by Rapid Dispute Resolution.
@@ -129,11 +149,20 @@ final class GetDispute implements BaseModel
     public ?string $remarks;
 
     /**
+     * The time when the customer accepted the policy links of the merchant at checkout. For a
+     * payment of a subscription, this is the acceptance of the first payment. Null when the
+     * customer accepted no policy links.
+     */
+    #[Optional('terms_accepted_at', nullable: true)]
+    public ?\DateTimeInterface $termsAcceptedAt;
+
+    /**
      * `new GetDispute()` is missing required properties by the API.
      *
      * To enforce required parameters use
      * ```
      * GetDispute::with(
+     *   acceptedPolicies: ...,
      *   amount: ...,
      *   brandID: ...,
      *   businessID: ...,
@@ -145,6 +174,7 @@ final class GetDispute implements BaseModel
      *   disputeStatus: ...,
      *   paymentID: ...,
      *   paymentProvider: ...,
+     *   respondBy: ...,
      * )
      * ```
      *
@@ -152,6 +182,7 @@ final class GetDispute implements BaseModel
      *
      * ```
      * (new GetDispute)
+     *   ->withAcceptedPolicies(...)
      *   ->withAmount(...)
      *   ->withBrandID(...)
      *   ->withBusinessID(...)
@@ -163,6 +194,7 @@ final class GetDispute implements BaseModel
      *   ->withDisputeStatus(...)
      *   ->withPaymentID(...)
      *   ->withPaymentProvider(...)
+     *   ->withRespondBy(...)
      * ```
      */
     public function __construct()
@@ -175,12 +207,14 @@ final class GetDispute implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param list<AcceptedPolicy|AcceptedPolicyShape> $acceptedPolicies
      * @param CustomerLimitedDetails|CustomerLimitedDetailsShape $customer
      * @param DisputeStage|value-of<DisputeStage> $disputeStage
      * @param DisputeStatus|value-of<DisputeStatus> $disputeStatus
      * @param PaymentProvider|value-of<PaymentProvider> $paymentProvider
      */
     public static function with(
+        array $acceptedPolicies,
         string $amount,
         string $brandID,
         string $businessID,
@@ -192,12 +226,15 @@ final class GetDispute implements BaseModel
         DisputeStatus|string $disputeStatus,
         string $paymentID,
         PaymentProvider|string $paymentProvider,
+        \DateTimeInterface $respondBy,
         ?bool $isResolvedByRdr = null,
         ?string $reason = null,
         ?string $remarks = null,
+        ?\DateTimeInterface $termsAcceptedAt = null,
     ): self {
         $self = new self;
 
+        $self['acceptedPolicies'] = $acceptedPolicies;
         $self['amount'] = $amount;
         $self['brandID'] = $brandID;
         $self['businessID'] = $businessID;
@@ -209,10 +246,25 @@ final class GetDispute implements BaseModel
         $self['disputeStatus'] = $disputeStatus;
         $self['paymentID'] = $paymentID;
         $self['paymentProvider'] = $paymentProvider;
+        $self['respondBy'] = $respondBy;
 
         null !== $isResolvedByRdr && $self['isResolvedByRdr'] = $isResolvedByRdr;
         null !== $reason && $self['reason'] = $reason;
         null !== $remarks && $self['remarks'] = $remarks;
+        null !== $termsAcceptedAt && $self['termsAcceptedAt'] = $termsAcceptedAt;
+
+        return $self;
+    }
+
+    /**
+     * The policy links that the customer accepted, one item for each brand.
+     *
+     * @param list<AcceptedPolicy|AcceptedPolicyShape> $acceptedPolicies
+     */
+    public function withAcceptedPolicies(array $acceptedPolicies): self
+    {
+        $self = clone $this;
+        $self['acceptedPolicies'] = $acceptedPolicies;
 
         return $self;
     }
@@ -335,7 +387,7 @@ final class GetDispute implements BaseModel
 
     /**
      * Which processor handled the underlying payment. `stripe` / `adyen` for
-     * BYOP routes (the merchant's own Hyperswitch connector); `dodo` for
+     * BYOP routes (the merchant's own payment connector); `dodo` for
      * everything Dodo processed itself.
      *
      * @param PaymentProvider|value-of<PaymentProvider> $paymentProvider
@@ -345,6 +397,18 @@ final class GetDispute implements BaseModel
     ): self {
         $self = clone $this;
         $self['paymentProvider'] = $paymentProvider;
+
+        return $self;
+    }
+
+    /**
+     * The time by which the merchant must respond to the dispute, in UTC. An open dispute that
+     * has no response by this time is accepted.
+     */
+    public function withRespondBy(\DateTimeInterface $respondBy): self
+    {
+        $self = clone $this;
+        $self['respondBy'] = $respondBy;
 
         return $self;
     }
@@ -378,6 +442,20 @@ final class GetDispute implements BaseModel
     {
         $self = clone $this;
         $self['remarks'] = $remarks;
+
+        return $self;
+    }
+
+    /**
+     * The time when the customer accepted the policy links of the merchant at checkout. For a
+     * payment of a subscription, this is the acceptance of the first payment. Null when the
+     * customer accepted no policy links.
+     */
+    public function withTermsAcceptedAt(
+        ?\DateTimeInterface $termsAcceptedAt
+    ): self {
+        $self = clone $this;
+        $self['termsAcceptedAt'] = $termsAcceptedAt;
 
         return $self;
     }
