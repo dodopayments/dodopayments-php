@@ -99,12 +99,16 @@ final class ItemsCursorPagination implements BaseModel, BasePage
             return null;
         }
 
+        // The body is unserialized under its wire keys.
+        // @phpstan-ignore-next-line argument.type
         if (!($next = $this->offsetGet('next_cursor'))) {
             return null;
         }
 
-        $nextRequest = array_merge_recursive(
-            $this->requestInfo,
+        $requestInfo = $this->requestInfo;
+        $requestInfo['path'] = explode('?', $requestInfo['path'], 2)[0];
+        $nextRequest = array_replace_recursive(
+            $requestInfo,
             ['query' => ['cursor' => $next]]
         );
 
