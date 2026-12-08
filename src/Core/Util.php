@@ -219,6 +219,8 @@ final class Util
             value: $mergedQuery
         );
         $qs = http_build_query($normalizedQuery, encoding_type: PHP_QUERY_RFC3986);
+        // The API reads a list from repeated keys, not from indexed keys.
+        $qs = (string) preg_replace('/%5B\d+%5D=/', '=', $qs);
 
         return $base->withQuery($qs);
     }
