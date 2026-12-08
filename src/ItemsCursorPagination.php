@@ -99,7 +99,7 @@ final class ItemsCursorPagination implements BaseModel, BasePage
             return null;
         }
 
-        if (!($next = $this->nextCursor ?? null)) {
+        if (!($next = $this->offsetGet('next_cursor'))) {
             return null;
         }
 
