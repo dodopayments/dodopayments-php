@@ -62,7 +62,12 @@ final class PaymentsTest extends TestCase
             ],
             customer: ['customerID' => 'customer_id'],
             productCart: [
-                ['productID' => 'product_id', 'quantity' => 0, 'amount' => 0],
+                [
+                    'productID' => 'product_id',
+                    'quantity' => 0,
+                    'addons' => [['addonID' => 'addon_id', 'quantity' => 0]],
+                    'amount' => 0,
+                ],
             ],
             adaptiveCurrencyFeesInclusive: true,
             allowedPaymentMethodTypes: [PaymentMethodTypes::ACH],

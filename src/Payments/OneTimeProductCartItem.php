@@ -8,10 +8,16 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\Subscriptions\AttachAddon;
 
 /**
+ * @phpstan-import-type AttachAddonShape from \Dodopayments\Subscriptions\AttachAddon
+ *
  * @phpstan-type OneTimeProductCartItemShape = array{
- *   productID: string, quantity: int, amount?: int|null
+ *   productID: string,
+ *   quantity: int,
+ *   addons?: list<AttachAddon|AttachAddonShape>|null,
+ *   amount?: int|null,
  * }
  */
 final class OneTimeProductCartItem implements BaseModel
@@ -24,6 +30,14 @@ final class OneTimeProductCartItem implements BaseModel
 
     #[Required]
     public int $quantity;
+
+    /**
+     * The add-ons of this product line. The payment charges each add-on one time.
+     *
+     * @var list<AttachAddon>|null $addons
+     */
+    #[Optional(list: AttachAddon::class, nullable: true)]
+    public ?array $addons;
 
     /**
      * Amount the customer pays if pay_what_you_want is enabled. If disabled then amount will be ignored
@@ -56,10 +70,13 @@ final class OneTimeProductCartItem implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param list<AttachAddon|AttachAddonShape>|null $addons
      */
     public static function with(
         string $productID,
         int $quantity,
+        ?array $addons = null,
         ?int $amount = null
     ): self {
         $self = new self;
@@ -67,6 +84,7 @@ final class OneTimeProductCartItem implements BaseModel
         $self['productID'] = $productID;
         $self['quantity'] = $quantity;
 
+        null !== $addons && $self['addons'] = $addons;
         null !== $amount && $self['amount'] = $amount;
 
         return $self;
@@ -84,6 +102,19 @@ final class OneTimeProductCartItem implements BaseModel
     {
         $self = clone $this;
         $self['quantity'] = $quantity;
+
+        return $self;
+    }
+
+    /**
+     * The add-ons of this product line. The payment charges each add-on one time.
+     *
+     * @param list<AttachAddon|AttachAddonShape>|null $addons
+     */
+    public function withAddons(?array $addons): self
+    {
+        $self = clone $this;
+        $self['addons'] = $addons;
 
         return $self;
     }
