@@ -51,7 +51,14 @@ final class CheckoutSessionsTest extends TestCase
                 [
                     'productID' => 'product_id',
                     'quantity' => 0,
-                    'addons' => [['addonID' => 'addon_id', 'quantity' => 0]],
+                    'addons' => [
+                        [
+                            'addonID' => 'addon_id',
+                            'quantity' => 0,
+                            'maxQuantity' => 1,
+                            'minQuantity' => 0,
+                        ],
+                    ],
                     'amount' => 0,
                     'creditEntitlements' => [
                         [
@@ -85,8 +92,11 @@ final class CheckoutSessionsTest extends TestCase
             customer: ['customerID' => 'customer_id'],
             customerBusinessName: 'customer_business_name',
             customization: [
+                'checkoutVariant' => 'standard',
                 'forceLanguage' => 'force_language',
                 'paymentMethodLayout' => 'accordion',
+                'showInlineDiscountInput' => true,
+                'showNonExpressPaymentMethods' => true,
                 'showOnDemandTag' => true,
                 'showOrderDetails' => true,
                 'theme' => 'dark',
@@ -157,6 +167,7 @@ final class CheckoutSessionsTest extends TestCase
                 'requireCardholderName' => true,
                 'requirePhoneNumber' => true,
                 'requireTaxID' => true,
+                'requireTermsAcceptance' => true,
                 'singlePage' => true,
             ],
             force3DS: true,
@@ -215,7 +226,14 @@ final class CheckoutSessionsTest extends TestCase
                 [
                     'productID' => 'product_id',
                     'quantity' => 0,
-                    'addons' => [['addonID' => 'addon_id', 'quantity' => 0]],
+                    'addons' => [
+                        [
+                            'addonID' => 'addon_id',
+                            'quantity' => 0,
+                            'maxQuantity' => 1,
+                            'minQuantity' => 0,
+                        ],
+                    ],
                     'amount' => 0,
                     'creditEntitlements' => [
                         [
@@ -225,6 +243,7 @@ final class CheckoutSessionsTest extends TestCase
                     ],
                 ],
             ],
+            locale: 'locale',
             allowedPaymentMethodTypes: [PaymentMethodTypes::ACH],
             billingAddress: [
                 'country' => CountryCode::AF,
@@ -249,8 +268,11 @@ final class CheckoutSessionsTest extends TestCase
             customer: ['customerID' => 'customer_id'],
             customerBusinessName: 'customer_business_name',
             customization: [
+                'checkoutVariant' => 'standard',
                 'forceLanguage' => 'force_language',
                 'paymentMethodLayout' => 'accordion',
+                'showInlineDiscountInput' => true,
+                'showNonExpressPaymentMethods' => true,
                 'showOnDemandTag' => true,
                 'showOrderDetails' => true,
                 'theme' => 'dark',
@@ -321,6 +343,7 @@ final class CheckoutSessionsTest extends TestCase
                 'requireCardholderName' => true,
                 'requirePhoneNumber' => true,
                 'requireTaxID' => true,
+                'requireTermsAcceptance' => true,
                 'singlePage' => true,
             ],
             force3DS: true,

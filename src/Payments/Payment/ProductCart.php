@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace Dodopayments\Payments\Payment;
 
+use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\Subscriptions\AddonCartResponseItem;
 
 /**
- * @phpstan-type ProductCartShape = array{productID: string, quantity: int}
+ * @phpstan-import-type AddonCartResponseItemShape from \Dodopayments\Subscriptions\AddonCartResponseItem
+ *
+ * @phpstan-type ProductCartShape = array{
+ *   productID: string,
+ *   quantity: int,
+ *   addons?: list<AddonCartResponseItem|AddonCartResponseItemShape>|null,
+ * }
  */
 final class ProductCart implements BaseModel
 {
@@ -21,6 +29,14 @@ final class ProductCart implements BaseModel
 
     #[Required]
     public int $quantity;
+
+    /**
+     * The add-ons of this product line. Empty when the line has no add-ons.
+     *
+     * @var list<AddonCartResponseItem>|null $addons
+     */
+    #[Optional(list: AddonCartResponseItem::class)]
+    public ?array $addons;
 
     /**
      * `new ProductCart()` is missing required properties by the API.
@@ -45,13 +61,20 @@ final class ProductCart implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param list<AddonCartResponseItem|AddonCartResponseItemShape>|null $addons
      */
-    public static function with(string $productID, int $quantity): self
-    {
+    public static function with(
+        string $productID,
+        int $quantity,
+        ?array $addons = null
+    ): self {
         $self = new self;
 
         $self['productID'] = $productID;
         $self['quantity'] = $quantity;
+
+        null !== $addons && $self['addons'] = $addons;
 
         return $self;
     }
@@ -68,6 +91,19 @@ final class ProductCart implements BaseModel
     {
         $self = clone $this;
         $self['quantity'] = $quantity;
+
+        return $self;
+    }
+
+    /**
+     * The add-ons of this product line. Empty when the line has no add-ons.
+     *
+     * @param list<AddonCartResponseItem|AddonCartResponseItemShape> $addons
+     */
+    public function withAddons(array $addons): self
+    {
+        $self = clone $this;
+        $self['addons'] = $addons;
 
         return $self;
     }
