@@ -102,6 +102,7 @@ final class ProductsTest extends TestCase
             licenseKeyEnabled: true,
             metadata: ['foo' => 'string'],
             pricingMode: PricingMode::BY_CURRENCY,
+            receiptNote: 'receipt_note',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
