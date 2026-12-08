@@ -1,13 +1,5 @@
 # Changelog
 
-## [6.37.0](https://github.com/dodopayments/dodopayments-php/compare/v6.36.0...v6.37.0) (2026-12-08)
-
-
-### Features
-
-* **client:** send an X-Idempotency-Key with each call that is not a GET ([8a19e6e](https://github.com/dodopayments/dodopayments-php/commit/8a19e6e627b4c53d7035e407477e0daa299c8168))
-* **client:** send an X-Idempotency-Key with each call that is not a GET ([d582299](https://github.com/dodopayments/dodopayments-php/commit/d5822992ad7f987003a1bc4e8a849bdf4cf7a224))
-
 ## [6.36.0](https://github.com/dodopayments/dodopayments-php/compare/v6.35.0...v6.36.0) (2026-11-16)
 
 

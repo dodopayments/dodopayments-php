@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\CheckoutSessions;
 
+use Dodopayments\CheckoutSessions\CheckoutSessionCustomization\CheckoutVariant;
 use Dodopayments\CheckoutSessions\CheckoutSessionCustomization\PaymentMethodLayout;
 use Dodopayments\CheckoutSessions\CheckoutSessionCustomization\Theme;
 use Dodopayments\Core\Attributes\Optional;
@@ -14,8 +15,11 @@ use Dodopayments\Core\Contracts\BaseModel;
  * @phpstan-import-type ThemeConfigShape from \Dodopayments\CheckoutSessions\ThemeConfig
  *
  * @phpstan-type CheckoutSessionCustomizationShape = array{
+ *   checkoutVariant?: null|CheckoutVariant|value-of<CheckoutVariant>,
  *   forceLanguage?: string|null,
  *   paymentMethodLayout?: null|PaymentMethodLayout|value-of<PaymentMethodLayout>,
+ *   showInlineDiscountInput?: bool|null,
+ *   showNonExpressPaymentMethods?: bool|null,
  *   showOnDemandTag?: bool|null,
  *   showOrderDetails?: bool|null,
  *   theme?: null|Theme|value-of<Theme>,
@@ -28,16 +32,28 @@ final class CheckoutSessionCustomization implements BaseModel
     use SdkModel;
 
     /**
+     * Which checkout the buyer sees. `express` always uses the single-page checkout,
+     * whatever the value of `feature_flags.single_page`.
+     *
+     * Default is `standard`
+     *
+     * @var value-of<CheckoutVariant>|null $checkoutVariant
+     */
+    #[Optional('checkout_variant', enum: CheckoutVariant::class)]
+    public ?string $checkoutVariant;
+
+    /**
      * Force the checkout interface to render in a specific language (e.g. `en`, `es`).
      */
     #[Optional('force_language', nullable: true)]
     public ?string $forceLanguage;
 
     /**
-     * How a single-page checkout shows the payment methods. You can set it only
-     * when `feature_flags.single_page` is true.
+     * How a single-page checkout shows the payment methods. Set it only with
+     * `feature_flags.single_page: true`. Otherwise, Dodo Payments can ignore it or
+     * refuse the request.
      *
-     * Default is `accordion`.
+     * If you do not set it, Dodo Payments selects the layout.
      *
      * @var value-of<PaymentMethodLayout>|null $paymentMethodLayout
      */
@@ -47,6 +63,26 @@ final class CheckoutSessionCustomization implements BaseModel
         nullable: true
     )]
     public ?string $paymentMethodLayout;
+
+    /**
+     * Show a discount code field in an inline single-page checkout. Inline checkouts
+     * have no order summary, so the field is off unless you enable it here. It has
+     * no effect when `feature_flags.allow_discount_code` is false, or outside an
+     * inline single-page checkout.
+     *
+     * Default is false
+     */
+    #[Optional('show_inline_discount_input')]
+    public ?bool $showInlineDiscountInput;
+
+    /**
+     * Show the payment methods that are not express (wallet) methods in an express
+     * checkout. It has no effect when `checkout_variant` is `standard`.
+     *
+     * Default is true
+     */
+    #[Optional('show_non_express_payment_methods')]
+    public ?bool $showNonExpressPaymentMethods;
 
     /**
      * Show on demand tag.
@@ -90,13 +126,17 @@ final class CheckoutSessionCustomization implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param CheckoutVariant|value-of<CheckoutVariant>|null $checkoutVariant
      * @param PaymentMethodLayout|value-of<PaymentMethodLayout>|null $paymentMethodLayout
      * @param Theme|value-of<Theme>|null $theme
      * @param ThemeConfig|ThemeConfigShape|null $themeConfig
      */
     public static function with(
+        CheckoutVariant|string|null $checkoutVariant = null,
         ?string $forceLanguage = null,
         PaymentMethodLayout|string|null $paymentMethodLayout = null,
+        ?bool $showInlineDiscountInput = null,
+        ?bool $showNonExpressPaymentMethods = null,
         ?bool $showOnDemandTag = null,
         ?bool $showOrderDetails = null,
         Theme|string|null $theme = null,
@@ -104,12 +144,32 @@ final class CheckoutSessionCustomization implements BaseModel
     ): self {
         $self = new self;
 
+        null !== $checkoutVariant && $self['checkoutVariant'] = $checkoutVariant;
         null !== $forceLanguage && $self['forceLanguage'] = $forceLanguage;
         null !== $paymentMethodLayout && $self['paymentMethodLayout'] = $paymentMethodLayout;
+        null !== $showInlineDiscountInput && $self['showInlineDiscountInput'] = $showInlineDiscountInput;
+        null !== $showNonExpressPaymentMethods && $self['showNonExpressPaymentMethods'] = $showNonExpressPaymentMethods;
         null !== $showOnDemandTag && $self['showOnDemandTag'] = $showOnDemandTag;
         null !== $showOrderDetails && $self['showOrderDetails'] = $showOrderDetails;
         null !== $theme && $self['theme'] = $theme;
         null !== $themeConfig && $self['themeConfig'] = $themeConfig;
+
+        return $self;
+    }
+
+    /**
+     * Which checkout the buyer sees. `express` always uses the single-page checkout,
+     * whatever the value of `feature_flags.single_page`.
+     *
+     * Default is `standard`
+     *
+     * @param CheckoutVariant|value-of<CheckoutVariant> $checkoutVariant
+     */
+    public function withCheckoutVariant(
+        CheckoutVariant|string $checkoutVariant
+    ): self {
+        $self = clone $this;
+        $self['checkoutVariant'] = $checkoutVariant;
 
         return $self;
     }
@@ -126,10 +186,11 @@ final class CheckoutSessionCustomization implements BaseModel
     }
 
     /**
-     * How a single-page checkout shows the payment methods. You can set it only
-     * when `feature_flags.single_page` is true.
+     * How a single-page checkout shows the payment methods. Set it only with
+     * `feature_flags.single_page: true`. Otherwise, Dodo Payments can ignore it or
+     * refuse the request.
      *
-     * Default is `accordion`.
+     * If you do not set it, Dodo Payments selects the layout.
      *
      * @param PaymentMethodLayout|value-of<PaymentMethodLayout>|null $paymentMethodLayout
      */
@@ -138,6 +199,38 @@ final class CheckoutSessionCustomization implements BaseModel
     ): self {
         $self = clone $this;
         $self['paymentMethodLayout'] = $paymentMethodLayout;
+
+        return $self;
+    }
+
+    /**
+     * Show a discount code field in an inline single-page checkout. Inline checkouts
+     * have no order summary, so the field is off unless you enable it here. It has
+     * no effect when `feature_flags.allow_discount_code` is false, or outside an
+     * inline single-page checkout.
+     *
+     * Default is false
+     */
+    public function withShowInlineDiscountInput(
+        bool $showInlineDiscountInput
+    ): self {
+        $self = clone $this;
+        $self['showInlineDiscountInput'] = $showInlineDiscountInput;
+
+        return $self;
+    }
+
+    /**
+     * Show the payment methods that are not express (wallet) methods in an express
+     * checkout. It has no effect when `checkout_variant` is `standard`.
+     *
+     * Default is true
+     */
+    public function withShowNonExpressPaymentMethods(
+        bool $showNonExpressPaymentMethods
+    ): self {
+        $self = clone $this;
+        $self['showNonExpressPaymentMethods'] = $showNonExpressPaymentMethods;
 
         return $self;
     }
