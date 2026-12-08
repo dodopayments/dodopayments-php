@@ -106,6 +106,10 @@ final class Util
             return date_format($value, format: \DateTimeInterface::RFC3339);
         }
 
+        if ($value instanceof \BackedEnum) {
+            return (string) $value->value;
+        }
+
         // @phpstan-ignore-next-line argument.type
         return strval($value);
     }
@@ -215,6 +219,8 @@ final class Util
             value: $mergedQuery
         );
         $qs = http_build_query($normalizedQuery, encoding_type: PHP_QUERY_RFC3986);
+        // The API reads a list from repeated keys, not from indexed keys.
+        $qs = (string) preg_replace('/%5B\d+%5D=/', '=', $qs);
 
         return $base->withQuery($qs);
     }

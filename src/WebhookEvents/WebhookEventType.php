@@ -59,6 +59,8 @@ enum WebhookEventType: string
 
     case SUBSCRIPTION_UPDATE_PAYMENT_METHOD = 'subscription.update_payment_method';
 
+    case SUBSCRIPTION_PAYMENT_METHOD_INACTIVE = 'subscription.payment_method_inactive';
+
     case INVOICE_FINALIZED = 'invoice.finalized';
 
     case INVOICE_SENT = 'invoice.sent';

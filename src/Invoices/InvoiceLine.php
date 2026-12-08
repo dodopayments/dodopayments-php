@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Invoices;
 
+use Dodopayments\Addons\AddonPricingModel;
 use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
@@ -25,6 +26,8 @@ use Dodopayments\Invoices\InvoiceLine\Kind;
  *   name?: string|null,
  *   periodEnd?: \DateTimeInterface|null,
  *   periodStart?: \DateTimeInterface|null,
+ *   pricingCaption?: string|null,
+ *   pricingModel?: null|AddonPricingModel|value-of<AddonPricingModel>,
  *   productID?: string|null,
  *   subscriptionID?: string|null,
  *   taxRate?: int|null,
@@ -75,9 +78,30 @@ final class InvoiceLine implements BaseModel
     #[Optional('period_start', nullable: true)]
     public ?\DateTimeInterface $periodStart;
 
+    /**
+     * The pricing caption of a Volume or Graduated addon line, for example
+     * "Graduated pricing: 10 × $9.00 + 15 × $7.20". It uses the amount of the line. Absent for
+     * each other line.
+     */
+    #[Optional('pricing_caption', nullable: true)]
+    public ?string $pricingCaption;
+
+    /**
+     * The pricing model of an addon line. It is `flat` for an addon line with no tiers.
+     * Absent for each other line.
+     *
+     * @var value-of<AddonPricingModel>|null $pricingModel
+     */
+    #[Optional('pricing_model', enum: AddonPricingModel::class, nullable: true)]
+    public ?string $pricingModel;
+
     #[Optional('product_id', nullable: true)]
     public ?string $productID;
 
+    /**
+     * The subscription of the line. An addon line with no subscription belongs to the
+     * one-time product in `product_id`.
+     */
     #[Optional('subscription_id', nullable: true)]
     public ?string $subscriptionID;
 
@@ -125,6 +149,7 @@ final class InvoiceLine implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param Kind|value-of<Kind> $kind
+     * @param AddonPricingModel|value-of<AddonPricingModel>|null $pricingModel
      */
     public static function with(
         int $amount,
@@ -138,6 +163,8 @@ final class InvoiceLine implements BaseModel
         ?string $name = null,
         ?\DateTimeInterface $periodEnd = null,
         ?\DateTimeInterface $periodStart = null,
+        ?string $pricingCaption = null,
+        AddonPricingModel|string|null $pricingModel = null,
         ?string $productID = null,
         ?string $subscriptionID = null,
         ?int $taxRate = null,
@@ -156,6 +183,8 @@ final class InvoiceLine implements BaseModel
         null !== $name && $self['name'] = $name;
         null !== $periodEnd && $self['periodEnd'] = $periodEnd;
         null !== $periodStart && $self['periodStart'] = $periodStart;
+        null !== $pricingCaption && $self['pricingCaption'] = $pricingCaption;
+        null !== $pricingModel && $self['pricingModel'] = $pricingModel;
         null !== $productID && $self['productID'] = $productID;
         null !== $subscriptionID && $self['subscriptionID'] = $subscriptionID;
         null !== $taxRate && $self['taxRate'] = $taxRate;
@@ -260,6 +289,34 @@ final class InvoiceLine implements BaseModel
         return $self;
     }
 
+    /**
+     * The pricing caption of a Volume or Graduated addon line, for example
+     * "Graduated pricing: 10 × $9.00 + 15 × $7.20". It uses the amount of the line. Absent for
+     * each other line.
+     */
+    public function withPricingCaption(?string $pricingCaption): self
+    {
+        $self = clone $this;
+        $self['pricingCaption'] = $pricingCaption;
+
+        return $self;
+    }
+
+    /**
+     * The pricing model of an addon line. It is `flat` for an addon line with no tiers.
+     * Absent for each other line.
+     *
+     * @param AddonPricingModel|value-of<AddonPricingModel>|null $pricingModel
+     */
+    public function withPricingModel(
+        AddonPricingModel|string|null $pricingModel
+    ): self {
+        $self = clone $this;
+        $self['pricingModel'] = $pricingModel;
+
+        return $self;
+    }
+
     public function withProductID(?string $productID): self
     {
         $self = clone $this;
@@ -268,6 +325,10 @@ final class InvoiceLine implements BaseModel
         return $self;
     }
 
+    /**
+     * The subscription of the line. An addon line with no subscription belongs to the
+     * one-time product in `product_id`.
+     */
     public function withSubscriptionID(?string $subscriptionID): self
     {
         $self = clone $this;
