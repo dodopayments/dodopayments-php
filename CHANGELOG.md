@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.39.0](https://github.com/dodopayments/dodopayments-php/compare/v6.38.0...v6.39.0) (2026-12-13)
+
+
+### Features
+
+* expose GET /me as client.me.retrieve() ([e11384c](https://github.com/dodopayments/dodopayments-php/commit/e11384cbe78978ed54566b8aec1f9a580d56a101))
+* expose GET /me as client.me.retrieve() ([2018572](https://github.com/dodopayments/dodopayments-php/commit/201857206bf430763fb0b2cc8dd6f7ee112c21c8))
+
 ## [6.38.0](https://github.com/dodopayments/dodopayments-php/compare/v6.37.0...v6.38.0) (2026-12-08)
 
 
