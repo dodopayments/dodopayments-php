@@ -29,6 +29,7 @@ use Dodopayments\Services\InvoicesService;
 use Dodopayments\Services\LicenseKeyInstancesService;
 use Dodopayments\Services\LicenseKeysService;
 use Dodopayments\Services\LicensesService;
+use Dodopayments\Services\MeService;
 use Dodopayments\Services\MetersService;
 use Dodopayments\Services\MiscService;
 use Dodopayments\Services\ModerationService;
@@ -210,6 +211,11 @@ class Client extends BaseClient
      */
     public SecurityHistoryService $securityHistory;
 
+    /**
+     * @api
+     */
+    public MeService $me;
+
     private bool $workloadIdentityRequestInFlight = false;
 
     /**
@@ -324,6 +330,7 @@ class Client extends BaseClient
         $this->appInstallation = new AppInstallationService($this);
         $this->auditLogs = new AuditLogsService($this);
         $this->securityHistory = new SecurityHistoryService($this);
+        $this->me = new MeService($this);
     }
 
     /**
