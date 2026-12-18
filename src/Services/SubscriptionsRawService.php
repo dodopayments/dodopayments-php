@@ -51,6 +51,7 @@ use Dodopayments\Subscriptions\SubscriptionUpdateParams\DisableOnDemand;
 use Dodopayments\Subscriptions\SubscriptionUpdatePaymentMethodParams;
 use Dodopayments\Subscriptions\SubscriptionUpdatePaymentMethodResponse;
 use Dodopayments\Subscriptions\TimeInterval;
+use Dodopayments\Subscriptions\UsageThresholdFailureAction;
 
 /**
  * @phpstan-import-type CustomerRequestShape from \Dodopayments\Payments\CustomerRequest
@@ -185,6 +186,8 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
      *   subscriptionPeriodCount?: int|null,
      *   subscriptionPeriodInterval?: TimeInterval|value-of<TimeInterval>|null,
      *   taxID?: string|null,
+     *   usageThresholdAmount?: int|null,
+     *   usageThresholdFailureAction?: UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null,
      * }|SubscriptionUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *

@@ -17,6 +17,7 @@ use Dodopayments\Entitlements\Grants\GrantListParams\Status;
  *
  * @phpstan-type GrantListParamsShape = array{
  *   customerID?: string|null,
+ *   externalLicenseID?: string|null,
  *   pageNumber?: int|null,
  *   pageSize?: int|null,
  *   status?: null|Status|value-of<Status>,
@@ -33,6 +34,12 @@ final class GrantListParams implements BaseModel
      */
     #[Optional]
     public ?string $customerID;
+
+    /**
+     * Filter by the ID of the license key on the platform that you used before Dodo.
+     */
+    #[Optional]
+    public ?string $externalLicenseID;
 
     /**
      * Page number (default 0).
@@ -68,6 +75,7 @@ final class GrantListParams implements BaseModel
      */
     public static function with(
         ?string $customerID = null,
+        ?string $externalLicenseID = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
         Status|string|null $status = null,
@@ -75,6 +83,7 @@ final class GrantListParams implements BaseModel
         $self = new self;
 
         null !== $customerID && $self['customerID'] = $customerID;
+        null !== $externalLicenseID && $self['externalLicenseID'] = $externalLicenseID;
         null !== $pageNumber && $self['pageNumber'] = $pageNumber;
         null !== $pageSize && $self['pageSize'] = $pageSize;
         null !== $status && $self['status'] = $status;
@@ -89,6 +98,17 @@ final class GrantListParams implements BaseModel
     {
         $self = clone $this;
         $self['customerID'] = $customerID;
+
+        return $self;
+    }
+
+    /**
+     * Filter by the ID of the license key on the platform that you used before Dodo.
+     */
+    public function withExternalLicenseID(string $externalLicenseID): self
+    {
+        $self = clone $this;
+        $self['externalLicenseID'] = $externalLicenseID;
 
         return $self;
     }

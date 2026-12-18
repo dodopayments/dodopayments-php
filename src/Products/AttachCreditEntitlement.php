@@ -8,6 +8,7 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\CreditEntitlements\AutoTopUpRequest;
 use Dodopayments\CreditEntitlements\CbbOverageBehavior;
 use Dodopayments\Misc\Currency;
 use Dodopayments\Subscriptions\TimeInterval;
@@ -15,9 +16,12 @@ use Dodopayments\Subscriptions\TimeInterval;
 /**
  * Request struct for attaching a credit entitlement to a product.
  *
+ * @phpstan-import-type AutoTopUpRequestShape from \Dodopayments\CreditEntitlements\AutoTopUpRequest
+ *
  * @phpstan-type AttachCreditEntitlementShape = array{
  *   creditEntitlementID: string,
  *   creditsAmount: string,
+ *   autoTopUp?: null|AutoTopUpRequest|AutoTopUpRequestShape,
  *   currency?: null|Currency|value-of<Currency>,
  *   expiresAfterDays?: int|null,
  *   lowBalanceThresholdPercent?: int|null,
@@ -51,6 +55,12 @@ final class AttachCreditEntitlement implements BaseModel
      */
     #[Required('credits_amount')]
     public string $creditsAmount;
+
+    /**
+     * Auto top-up defaults. A new subscription copies them. Null turns auto top-up off.
+     */
+    #[Optional('auto_top_up', nullable: true)]
+    public ?AutoTopUpRequest $autoTopUp;
 
     /**
      * Currency for credit-related pricing.
@@ -188,6 +198,7 @@ final class AttachCreditEntitlement implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param AutoTopUpRequest|AutoTopUpRequestShape|null $autoTopUp
      * @param Currency|value-of<Currency>|null $currency
      * @param CbbOverageBehavior|value-of<CbbOverageBehavior>|null $overageBehavior
      * @param CbbProrationBehavior|value-of<CbbProrationBehavior>|null $prorationBehavior
@@ -196,6 +207,7 @@ final class AttachCreditEntitlement implements BaseModel
     public static function with(
         string $creditEntitlementID,
         string $creditsAmount,
+        AutoTopUpRequest|array|null $autoTopUp = null,
         Currency|string|null $currency = null,
         ?int $expiresAfterDays = null,
         ?int $lowBalanceThresholdPercent = null,
@@ -217,6 +229,7 @@ final class AttachCreditEntitlement implements BaseModel
         $self['creditEntitlementID'] = $creditEntitlementID;
         $self['creditsAmount'] = $creditsAmount;
 
+        null !== $autoTopUp && $self['autoTopUp'] = $autoTopUp;
         null !== $currency && $self['currency'] = $currency;
         null !== $expiresAfterDays && $self['expiresAfterDays'] = $expiresAfterDays;
         null !== $lowBalanceThresholdPercent && $self['lowBalanceThresholdPercent'] = $lowBalanceThresholdPercent;
@@ -254,6 +267,19 @@ final class AttachCreditEntitlement implements BaseModel
     {
         $self = clone $this;
         $self['creditsAmount'] = $creditsAmount;
+
+        return $self;
+    }
+
+    /**
+     * Auto top-up defaults. A new subscription copies them. Null turns auto top-up off.
+     *
+     * @param AutoTopUpRequest|AutoTopUpRequestShape|null $autoTopUp
+     */
+    public function withAutoTopUp(AutoTopUpRequest|array|null $autoTopUp): self
+    {
+        $self = clone $this;
+        $self['autoTopUp'] = $autoTopUp;
 
         return $self;
     }

@@ -4,18 +4,25 @@ declare(strict_types=1);
 
 namespace Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse;
 
+use Dodopayments\CheckoutSessions\DiscountCoverage;
 use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\Subscriptions\FuturePayment;
 
 /**
  * The quote of one subscription in a cart of several.
+ *
+ * @phpstan-import-type DiscountCoverageShape from \Dodopayments\CheckoutSessions\DiscountCoverage
+ * @phpstan-import-type FuturePaymentShape from \Dodopayments\Subscriptions\FuturePayment
  *
  * @phpstan-type SubscriptionShape = array{
  *   amountDueNow: int,
  *   productID: string,
  *   recurringAmount: int,
+ *   discountCoverage?: list<DiscountCoverage|DiscountCoverageShape>|null,
+ *   futurePayments?: list<FuturePayment|FuturePaymentShape>|null,
  *   nextBillingDate?: \DateTimeInterface|null,
  *   recurringTax?: int|null,
  *   taxDueNow?: int|null,
@@ -44,6 +51,28 @@ final class Subscription implements BaseModel
      */
     #[Required('recurring_amount')]
     public int $recurringAmount;
+
+    /**
+     * The lines of this subscription that each code covers. Absent when the add-on discounts
+     * are off.
+     *
+     * @var list<DiscountCoverage>|null $discountCoverage
+     */
+    #[Optional(
+        'discount_coverage',
+        list: DiscountCoverage::class,
+        nullable: true
+    )]
+    public ?array $discountCoverage;
+
+    /**
+     * The renewals of this subscription, one item each time a code ends. Absent when the add-on
+     * discounts are off.
+     *
+     * @var list<FuturePayment>|null $futurePayments
+     */
+    #[Optional('future_payments', list: FuturePayment::class, nullable: true)]
+    public ?array $futurePayments;
 
     /**
      * A preview of the first renewal date. The date is set when the subscription activates.
@@ -95,11 +124,16 @@ final class Subscription implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param list<DiscountCoverage|DiscountCoverageShape>|null $discountCoverage
+     * @param list<FuturePayment|FuturePaymentShape>|null $futurePayments
      */
     public static function with(
         int $amountDueNow,
         string $productID,
         int $recurringAmount,
+        ?array $discountCoverage = null,
+        ?array $futurePayments = null,
         ?\DateTimeInterface $nextBillingDate = null,
         ?int $recurringTax = null,
         ?int $taxDueNow = null,
@@ -111,6 +145,8 @@ final class Subscription implements BaseModel
         $self['productID'] = $productID;
         $self['recurringAmount'] = $recurringAmount;
 
+        null !== $discountCoverage && $self['discountCoverage'] = $discountCoverage;
+        null !== $futurePayments && $self['futurePayments'] = $futurePayments;
         null !== $nextBillingDate && $self['nextBillingDate'] = $nextBillingDate;
         null !== $recurringTax && $self['recurringTax'] = $recurringTax;
         null !== $taxDueNow && $self['taxDueNow'] = $taxDueNow;
@@ -148,6 +184,34 @@ final class Subscription implements BaseModel
     {
         $self = clone $this;
         $self['recurringAmount'] = $recurringAmount;
+
+        return $self;
+    }
+
+    /**
+     * The lines of this subscription that each code covers. Absent when the add-on discounts
+     * are off.
+     *
+     * @param list<DiscountCoverage|DiscountCoverageShape>|null $discountCoverage
+     */
+    public function withDiscountCoverage(?array $discountCoverage): self
+    {
+        $self = clone $this;
+        $self['discountCoverage'] = $discountCoverage;
+
+        return $self;
+    }
+
+    /**
+     * The renewals of this subscription, one item each time a code ends. Absent when the add-on
+     * discounts are off.
+     *
+     * @param list<FuturePayment|FuturePaymentShape>|null $futurePayments
+     */
+    public function withFuturePayments(?array $futurePayments): self
+    {
+        $self = clone $this;
+        $self['futurePayments'] = $futurePayments;
 
         return $self;
     }

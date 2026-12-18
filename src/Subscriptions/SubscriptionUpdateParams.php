@@ -40,6 +40,8 @@ use Dodopayments\Subscriptions\SubscriptionUpdateParams\DisableOnDemand;
  *   subscriptionPeriodCount?: int|null,
  *   subscriptionPeriodInterval?: null|TimeInterval|value-of<TimeInterval>,
  *   taxID?: string|null,
+ *   usageThresholdAmount?: int|null,
+ *   usageThresholdFailureAction?: null|UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>,
  * }
  */
 final class SubscriptionUpdateParams implements BaseModel
@@ -170,6 +172,27 @@ final class SubscriptionUpdateParams implements BaseModel
     #[Optional('tax_id', nullable: true)]
     public ?string $taxID;
 
+    /**
+     * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+     * once. Represented in the lowest denomination of the subscription currency. `null` removes
+     * the usage threshold. No field keeps the current value.
+     */
+    #[Optional('usage_threshold_amount', nullable: true)]
+    public ?int $usageThresholdAmount;
+
+    /**
+     * The subscription status after a failed threshold payment. The subscription must have a
+     * usage threshold. No field keeps the current value.
+     *
+     * @var value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
+     */
+    #[Optional(
+        'usage_threshold_failure_action',
+        enum: UsageThresholdFailureAction::class,
+        nullable: true,
+    )]
+    public ?string $usageThresholdFailureAction;
+
     public function __construct()
     {
         $this->initialize();
@@ -188,6 +211,7 @@ final class SubscriptionUpdateParams implements BaseModel
      * @param array<string,MetadataItemShape>|null $metadata
      * @param SubscriptionStatus|value-of<SubscriptionStatus>|null $status
      * @param TimeInterval|value-of<TimeInterval>|null $subscriptionPeriodInterval
+     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
      */
     public static function with(
         BillingAddress|array|null $billing = null,
@@ -206,6 +230,8 @@ final class SubscriptionUpdateParams implements BaseModel
         ?int $subscriptionPeriodCount = null,
         TimeInterval|string|null $subscriptionPeriodInterval = null,
         ?string $taxID = null,
+        ?int $usageThresholdAmount = null,
+        UsageThresholdFailureAction|string|null $usageThresholdFailureAction = null,
     ): self {
         $self = new self;
 
@@ -225,6 +251,8 @@ final class SubscriptionUpdateParams implements BaseModel
         null !== $subscriptionPeriodCount && $self['subscriptionPeriodCount'] = $subscriptionPeriodCount;
         null !== $subscriptionPeriodInterval && $self['subscriptionPeriodInterval'] = $subscriptionPeriodInterval;
         null !== $taxID && $self['taxID'] = $taxID;
+        null !== $usageThresholdAmount && $self['usageThresholdAmount'] = $usageThresholdAmount;
+        null !== $usageThresholdFailureAction && $self['usageThresholdFailureAction'] = $usageThresholdFailureAction;
 
         return $self;
     }
@@ -432,6 +460,34 @@ final class SubscriptionUpdateParams implements BaseModel
     {
         $self = clone $this;
         $self['taxID'] = $taxID;
+
+        return $self;
+    }
+
+    /**
+     * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+     * once. Represented in the lowest denomination of the subscription currency. `null` removes
+     * the usage threshold. No field keeps the current value.
+     */
+    public function withUsageThresholdAmount(?int $usageThresholdAmount): self
+    {
+        $self = clone $this;
+        $self['usageThresholdAmount'] = $usageThresholdAmount;
+
+        return $self;
+    }
+
+    /**
+     * The subscription status after a failed threshold payment. The subscription must have a
+     * usage threshold. No field keeps the current value.
+     *
+     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
+     */
+    public function withUsageThresholdFailureAction(
+        UsageThresholdFailureAction|string|null $usageThresholdFailureAction
+    ): self {
+        $self = clone $this;
+        $self['usageThresholdFailureAction'] = $usageThresholdFailureAction;
 
         return $self;
     }

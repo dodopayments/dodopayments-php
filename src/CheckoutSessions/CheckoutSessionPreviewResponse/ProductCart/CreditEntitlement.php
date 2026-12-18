@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart;
 
+use Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart\CreditEntitlement\Overage;
+use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
@@ -11,11 +13,14 @@ use Dodopayments\Core\Contracts\BaseModel;
 /**
  * Minimal credit entitlement info shown at checkout — what credits the customer will receive.
  *
+ * @phpstan-import-type OverageShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart\CreditEntitlement\Overage
+ *
  * @phpstan-type CreditEntitlementShape = array{
  *   creditEntitlementID: string,
  *   creditEntitlementName: string,
  *   creditEntitlementUnit: string,
  *   creditsAmount: string,
+ *   overage?: null|Overage|OverageShape,
  * }
  */
 final class CreditEntitlement implements BaseModel
@@ -46,6 +51,12 @@ final class CreditEntitlement implements BaseModel
      */
     #[Required('credits_amount')]
     public string $creditsAmount;
+
+    /**
+     * Price of each credit used beyond the balance. Null when overage is not billed.
+     */
+    #[Optional(nullable: true)]
+    public ?Overage $overage;
 
     /**
      * `new CreditEntitlement()` is missing required properties by the API.
@@ -79,12 +90,15 @@ final class CreditEntitlement implements BaseModel
      * Construct an instance from the required parameters.
      *
      * You must use named parameters to construct any parameters with a default value.
+     *
+     * @param Overage|OverageShape|null $overage
      */
     public static function with(
         string $creditEntitlementID,
         string $creditEntitlementName,
         string $creditEntitlementUnit,
         string $creditsAmount,
+        Overage|array|null $overage = null,
     ): self {
         $self = new self;
 
@@ -92,6 +106,8 @@ final class CreditEntitlement implements BaseModel
         $self['creditEntitlementName'] = $creditEntitlementName;
         $self['creditEntitlementUnit'] = $creditEntitlementUnit;
         $self['creditsAmount'] = $creditsAmount;
+
+        null !== $overage && $self['overage'] = $overage;
 
         return $self;
     }
@@ -138,6 +154,19 @@ final class CreditEntitlement implements BaseModel
     {
         $self = clone $this;
         $self['creditsAmount'] = $creditsAmount;
+
+        return $self;
+    }
+
+    /**
+     * Price of each credit used beyond the balance. Null when overage is not billed.
+     *
+     * @param Overage|OverageShape|null $overage
+     */
+    public function withOverage(Overage|array|null $overage): self
+    {
+        $self = clone $this;
+        $self['overage'] = $overage;
 
         return $self;
     }

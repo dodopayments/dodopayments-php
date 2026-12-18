@@ -50,6 +50,8 @@ final class LicenseKeysTest extends TestCase
             productID: 'product_id',
             activationsLimit: 0,
             expiresAt: new \DateTimeImmutable('2019-12-27T18:11:19.117Z'),
+            externalLicenseID: 'external_license_id',
+            subscriptionID: 'subscription_id',
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType

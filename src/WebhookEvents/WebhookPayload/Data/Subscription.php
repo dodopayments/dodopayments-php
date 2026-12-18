@@ -25,6 +25,7 @@ use Dodopayments\Subscriptions\Subscription\BillingMode;
 use Dodopayments\Subscriptions\SubscriptionCancelledBy;
 use Dodopayments\Subscriptions\SubscriptionStatus;
 use Dodopayments\Subscriptions\TimeInterval;
+use Dodopayments\Subscriptions\UsageThresholdFailureAction;
 
 /**
  * Response struct representing subscription details.
@@ -87,6 +88,8 @@ use Dodopayments\Subscriptions\TimeInterval;
  *   scheduledChange?: null|ScheduledPlanChange|ScheduledPlanChangeShape,
  *   taxID?: string|null,
  *   trialAmount?: int|null,
+ *   usageThresholdAmount?: int|null,
+ *   usageThresholdFailureAction?: null|UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>,
  *   payloadType: 'Subscription',
  *   pastDueEndsAt?: \DateTimeInterface|null,
  *   paymentID?: string|null,
@@ -384,6 +387,26 @@ final class Subscription implements BaseModel
     public ?int $trialAmount;
 
     /**
+     * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+     * once. Represented in the lowest denomination of the subscription currency. `null` when the
+     * subscription has no usage threshold.
+     */
+    #[Optional('usage_threshold_amount', nullable: true)]
+    public ?int $usageThresholdAmount;
+
+    /**
+     * The subscription status after a failed threshold payment. Both values use the
+     * current retries and dunning.
+     *
+     * @var value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
+     */
+    #[Optional(
+        'usage_threshold_failure_action',
+        enum: UsageThresholdFailureAction::class
+    )]
+    public ?string $usageThresholdFailureAction;
+
+    /**
      * Time when the grace period ends. The subscription moves to `on_hold` or
      * to `cancelled` at this time.
      *
@@ -499,6 +522,7 @@ final class Subscription implements BaseModel
      * @param list<CustomFieldResponse|CustomFieldResponseShape>|null $customFieldResponses
      * @param list<DiscountDetail|DiscountDetailShape>|null $discounts
      * @param ScheduledPlanChange|ScheduledPlanChangeShape|null $scheduledChange
+     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
      */
     public static function with(
         array $addons,
@@ -545,6 +569,8 @@ final class Subscription implements BaseModel
         ScheduledPlanChange|array|null $scheduledChange = null,
         ?string $taxID = null,
         ?int $trialAmount = null,
+        ?int $usageThresholdAmount = null,
+        UsageThresholdFailureAction|string|null $usageThresholdFailureAction = null,
         ?\DateTimeInterface $pastDueEndsAt = null,
         ?string $paymentID = null,
     ): self {
@@ -595,6 +621,8 @@ final class Subscription implements BaseModel
         null !== $scheduledChange && $self['scheduledChange'] = $scheduledChange;
         null !== $taxID && $self['taxID'] = $taxID;
         null !== $trialAmount && $self['trialAmount'] = $trialAmount;
+        null !== $usageThresholdAmount && $self['usageThresholdAmount'] = $usageThresholdAmount;
+        null !== $usageThresholdFailureAction && $self['usageThresholdFailureAction'] = $usageThresholdFailureAction;
         null !== $pastDueEndsAt && $self['pastDueEndsAt'] = $pastDueEndsAt;
         null !== $paymentID && $self['paymentID'] = $paymentID;
 
@@ -1122,6 +1150,34 @@ final class Subscription implements BaseModel
     {
         $self = clone $this;
         $self['trialAmount'] = $trialAmount;
+
+        return $self;
+    }
+
+    /**
+     * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+     * once. Represented in the lowest denomination of the subscription currency. `null` when the
+     * subscription has no usage threshold.
+     */
+    public function withUsageThresholdAmount(?int $usageThresholdAmount): self
+    {
+        $self = clone $this;
+        $self['usageThresholdAmount'] = $usageThresholdAmount;
+
+        return $self;
+    }
+
+    /**
+     * The subscription status after a failed threshold payment. Both values use the
+     * current retries and dunning.
+     *
+     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction> $usageThresholdFailureAction
+     */
+    public function withUsageThresholdFailureAction(
+        UsageThresholdFailureAction|string $usageThresholdFailureAction
+    ): self {
+        $self = clone $this;
+        $self['usageThresholdFailureAction'] = $usageThresholdFailureAction;
 
         return $self;
     }

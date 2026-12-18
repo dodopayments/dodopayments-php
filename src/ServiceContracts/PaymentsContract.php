@@ -15,6 +15,8 @@ use Dodopayments\Payments\NewCustomer;
 use Dodopayments\Payments\OneTimeProductCartItem;
 use Dodopayments\Payments\Payment;
 use Dodopayments\Payments\PaymentGetLineItemsResponse;
+use Dodopayments\Payments\PaymentListParams\SortBy;
+use Dodopayments\Payments\PaymentListParams\SortOrder;
 use Dodopayments\Payments\PaymentListParams\Status;
 use Dodopayments\Payments\PaymentListResponse;
 use Dodopayments\Payments\PaymentMethodTypes;
@@ -124,6 +126,16 @@ interface PaymentsContract
      * which forces Postgres to scan and discard every preceding row.
      * @param int $pageSize Page size default is 10 max is 100
      * @param string $productID Filter by product id
+     * @param SortBy|value-of<SortBy> $sortBy The field that sets the order of the list. The default is `created_at`.
+     * With no `currency` filter, `amount` compares the stored USD equivalent of each payment,
+     * at the exchange rate on the payment date. Thus two payments in one currency can be in a
+     * different order than their `total_amount`, because the rates on their dates are different.
+     * For some adaptive pricing payments, the stored value does not include the adaptive pricing
+     * fee.
+     * With a `currency` filter, `amount` compares `total_amount`.
+     * Payments with the same value are in `created_at` order, then in `payment_id` order. These
+     * orders also follow `sort_order`.
+     * @param SortOrder|value-of<SortOrder> $sortOrder The direction of the sort. The default is `desc`.
      * @param Status|value-of<Status> $status Filter by status
      * @param string $subscriptionID Filter by subscription id
      * @param RequestOpts|null $requestOptions
@@ -141,6 +153,8 @@ interface PaymentsContract
         ?int $pageNumber = null,
         ?int $pageSize = null,
         ?string $productID = null,
+        SortBy|string|null $sortBy = null,
+        SortOrder|string|null $sortOrder = null,
         Status|string|null $status = null,
         ?string $subscriptionID = null,
         RequestOptions|array|null $requestOptions = null,
