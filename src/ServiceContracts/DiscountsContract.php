@@ -45,7 +45,8 @@ interface DiscountsContract
      * Must be `<= usage_limit` when both are set.
      * @param bool $preserveOnPlanChange Whether this discount should be preserved when a subscription changes plans.
      * Default: false (discount is removed on plan change)
-     * @param list<string>|null $restrictedTo list of product IDs to restrict usage (if any)
+     * @param list<string>|null $restrictedTo The product IDs and the add-on IDs that the code covers. An ID that starts with `adn_`
+     * is an add-on. The code covers only the listed items. No list covers all items.
      * @param \DateTimeInterface|null $startsAt When the discount becomes active, if scheduled for the future.
      * NULL = active immediately. Must be strictly before `expires_at` when both are set.
      * @param int|null $subscriptionCycles Number of subscription billing cycles this discount is valid for.
@@ -107,8 +108,10 @@ interface DiscountsContract
      * value in effect after this patch) when both are set.
      * @param bool|null $preserveOnPlanChange Whether this discount should be preserved when a subscription changes plans.
      * If not provided, the existing value is kept.
-     * @param list<string>|null $restrictedTo If present, replaces all restricted product IDs with this new set.
-     * To remove all restrictions, send empty array
+     * @param list<string>|null $restrictedTo If present, replaces the full list with these product IDs and add-on IDs. Omit it to keep
+     * the list. Send an empty array to remove all restrictions. A code made before add-on
+     * discounts covers the add-ons of its listed products while the list holds no add-on ID.
+     * A running subscription keeps its coverage until its next plan change.
      * @param \DateTimeInterface|null $startsAt if present, update `starts_at` (double-option: send `null` to clear it)
      * @param int|null $subscriptionCycles Number of subscription billing cycles this discount is valid for.
      * If not provided, the discount will be applied indefinitely to
@@ -147,7 +150,7 @@ interface DiscountsContract
      * @param DiscountType|value-of<DiscountType> $discountType Filter by discount type
      * @param int $pageNumber page number (default = 0)
      * @param int $pageSize page size (default = 10, max = 100)
-     * @param string $productID Filter by product restriction (only discounts that apply to this product)
+     * @param string $productID Filter by restriction: only the discounts that list this product ID or add-on ID
      * @param RequestOpts|null $requestOptions
      *
      * @return DefaultPageNumberPagination<Discount>

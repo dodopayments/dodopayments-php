@@ -19,6 +19,8 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   productID: string,
  *   activationsLimit?: int|null,
  *   expiresAt?: \DateTimeInterface|null,
+ *   externalLicenseID?: string|null,
+ *   subscriptionID?: string|null,
  * }
  */
 final class LicenseKeyCreateParams implements BaseModel
@@ -58,6 +60,21 @@ final class LicenseKeyCreateParams implements BaseModel
     public ?\DateTimeInterface $expiresAt;
 
     /**
+     * The ID of the license key on the platform that you used before Dodo. It must be unique
+     * in your business. The product must have a license key entitlement.
+     */
+    #[Optional('external_license_id', nullable: true)]
+    public ?string $externalLicenseID;
+
+    /**
+     * Links the key to a subscription of the same customer. The key then gets the status of the
+     * subscription, and Dodo makes no second key for it. You cannot send `expires_at` together
+     * with this field.
+     */
+    #[Optional('subscription_id', nullable: true)]
+    public ?string $subscriptionID;
+
+    /**
      * `new LicenseKeyCreateParams()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -90,6 +107,8 @@ final class LicenseKeyCreateParams implements BaseModel
         string $productID,
         ?int $activationsLimit = null,
         ?\DateTimeInterface $expiresAt = null,
+        ?string $externalLicenseID = null,
+        ?string $subscriptionID = null,
     ): self {
         $self = new self;
 
@@ -99,6 +118,8 @@ final class LicenseKeyCreateParams implements BaseModel
 
         null !== $activationsLimit && $self['activationsLimit'] = $activationsLimit;
         null !== $expiresAt && $self['expiresAt'] = $expiresAt;
+        null !== $externalLicenseID && $self['externalLicenseID'] = $externalLicenseID;
+        null !== $subscriptionID && $self['subscriptionID'] = $subscriptionID;
 
         return $self;
     }
@@ -154,6 +175,31 @@ final class LicenseKeyCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['expiresAt'] = $expiresAt;
+
+        return $self;
+    }
+
+    /**
+     * The ID of the license key on the platform that you used before Dodo. It must be unique
+     * in your business. The product must have a license key entitlement.
+     */
+    public function withExternalLicenseID(?string $externalLicenseID): self
+    {
+        $self = clone $this;
+        $self['externalLicenseID'] = $externalLicenseID;
+
+        return $self;
+    }
+
+    /**
+     * Links the key to a subscription of the same customer. The key then gets the status of the
+     * subscription, and Dodo makes no second key for it. You cannot send `expires_at` together
+     * with this field.
+     */
+    public function withSubscriptionID(?string $subscriptionID): self
+    {
+        $self = clone $this;
+        $self['subscriptionID'] = $subscriptionID;
 
         return $self;
     }

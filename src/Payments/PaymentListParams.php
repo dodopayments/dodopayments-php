@@ -9,6 +9,8 @@ use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Concerns\SdkParams;
 use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\Payments\PaymentListParams\Currency;
+use Dodopayments\Payments\PaymentListParams\SortBy;
+use Dodopayments\Payments\PaymentListParams\SortOrder;
 use Dodopayments\Payments\PaymentListParams\Status;
 
 /**
@@ -23,6 +25,8 @@ use Dodopayments\Payments\PaymentListParams\Status;
  *   pageNumber?: int|null,
  *   pageSize?: int|null,
  *   productID?: string|null,
+ *   sortBy?: null|SortBy|value-of<SortBy>,
+ *   sortOrder?: null|SortOrder|value-of<SortOrder>,
  *   status?: null|Status|value-of<Status>,
  *   subscriptionID?: string|null,
  * }
@@ -85,6 +89,30 @@ final class PaymentListParams implements BaseModel
     public ?string $productID;
 
     /**
+     * The field that sets the order of the list. The default is `created_at`.
+     * With no `currency` filter, `amount` compares the stored USD equivalent of each payment,
+     * at the exchange rate on the payment date. Thus two payments in one currency can be in a
+     * different order than their `total_amount`, because the rates on their dates are different.
+     * For some adaptive pricing payments, the stored value does not include the adaptive pricing
+     * fee.
+     * With a `currency` filter, `amount` compares `total_amount`.
+     * Payments with the same value are in `created_at` order, then in `payment_id` order. These
+     * orders also follow `sort_order`.
+     *
+     * @var value-of<SortBy>|null $sortBy
+     */
+    #[Optional(enum: SortBy::class)]
+    public ?string $sortBy;
+
+    /**
+     * The direction of the sort. The default is `desc`.
+     *
+     * @var value-of<SortOrder>|null $sortOrder
+     */
+    #[Optional(enum: SortOrder::class)]
+    public ?string $sortOrder;
+
+    /**
      * Filter by status.
      *
      * @var value-of<Status>|null $status
@@ -109,6 +137,8 @@ final class PaymentListParams implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param Currency|value-of<Currency>|null $currency
+     * @param SortBy|value-of<SortBy>|null $sortBy
+     * @param SortOrder|value-of<SortOrder>|null $sortOrder
      * @param Status|value-of<Status>|null $status
      */
     public static function with(
@@ -120,6 +150,8 @@ final class PaymentListParams implements BaseModel
         ?int $pageNumber = null,
         ?int $pageSize = null,
         ?string $productID = null,
+        SortBy|string|null $sortBy = null,
+        SortOrder|string|null $sortOrder = null,
         Status|string|null $status = null,
         ?string $subscriptionID = null,
     ): self {
@@ -133,6 +165,8 @@ final class PaymentListParams implements BaseModel
         null !== $pageNumber && $self['pageNumber'] = $pageNumber;
         null !== $pageSize && $self['pageSize'] = $pageSize;
         null !== $productID && $self['productID'] = $productID;
+        null !== $sortBy && $self['sortBy'] = $sortBy;
+        null !== $sortOrder && $self['sortOrder'] = $sortOrder;
         null !== $status && $self['status'] = $status;
         null !== $subscriptionID && $self['subscriptionID'] = $subscriptionID;
 
@@ -226,6 +260,40 @@ final class PaymentListParams implements BaseModel
     {
         $self = clone $this;
         $self['productID'] = $productID;
+
+        return $self;
+    }
+
+    /**
+     * The field that sets the order of the list. The default is `created_at`.
+     * With no `currency` filter, `amount` compares the stored USD equivalent of each payment,
+     * at the exchange rate on the payment date. Thus two payments in one currency can be in a
+     * different order than their `total_amount`, because the rates on their dates are different.
+     * For some adaptive pricing payments, the stored value does not include the adaptive pricing
+     * fee.
+     * With a `currency` filter, `amount` compares `total_amount`.
+     * Payments with the same value are in `created_at` order, then in `payment_id` order. These
+     * orders also follow `sort_order`.
+     *
+     * @param SortBy|value-of<SortBy> $sortBy
+     */
+    public function withSortBy(SortBy|string $sortBy): self
+    {
+        $self = clone $this;
+        $self['sortBy'] = $sortBy;
+
+        return $self;
+    }
+
+    /**
+     * The direction of the sort. The default is `desc`.
+     *
+     * @param SortOrder|value-of<SortOrder> $sortOrder
+     */
+    public function withSortOrder(SortOrder|string $sortOrder): self
+    {
+        $self = clone $this;
+        $self['sortOrder'] = $sortOrder;
 
         return $self;
     }

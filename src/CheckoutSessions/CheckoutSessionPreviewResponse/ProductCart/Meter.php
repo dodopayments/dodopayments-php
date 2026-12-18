@@ -14,8 +14,10 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   measurementUnit: string,
  *   name: string,
  *   pricePerUnit: string,
+ *   creditEntitlementID?: string|null,
  *   description?: string|null,
  *   freeThreshold?: int|null,
+ *   meterUnitsPerCredit?: string|null,
  * }
  */
 final class Meter implements BaseModel
@@ -32,11 +34,23 @@ final class Meter implements BaseModel
     #[Required('price_per_unit')]
     public string $pricePerUnit;
 
+    /**
+     * The credit entitlement that the usage draws from. Null when the meter bills in money.
+     */
+    #[Optional('credit_entitlement_id', nullable: true)]
+    public ?string $creditEntitlementID;
+
     #[Optional(nullable: true)]
     public ?string $description;
 
     #[Optional('free_threshold', nullable: true)]
     public ?int $freeThreshold;
+
+    /**
+     * Number of meter units that use one credit.
+     */
+    #[Optional('meter_units_per_credit', nullable: true)]
+    public ?string $meterUnitsPerCredit;
 
     /**
      * `new Meter()` is missing required properties by the API.
@@ -66,8 +80,10 @@ final class Meter implements BaseModel
         string $measurementUnit,
         string $name,
         string $pricePerUnit,
+        ?string $creditEntitlementID = null,
         ?string $description = null,
         ?int $freeThreshold = null,
+        ?string $meterUnitsPerCredit = null,
     ): self {
         $self = new self;
 
@@ -75,8 +91,10 @@ final class Meter implements BaseModel
         $self['name'] = $name;
         $self['pricePerUnit'] = $pricePerUnit;
 
+        null !== $creditEntitlementID && $self['creditEntitlementID'] = $creditEntitlementID;
         null !== $description && $self['description'] = $description;
         null !== $freeThreshold && $self['freeThreshold'] = $freeThreshold;
+        null !== $meterUnitsPerCredit && $self['meterUnitsPerCredit'] = $meterUnitsPerCredit;
 
         return $self;
     }
@@ -105,6 +123,17 @@ final class Meter implements BaseModel
         return $self;
     }
 
+    /**
+     * The credit entitlement that the usage draws from. Null when the meter bills in money.
+     */
+    public function withCreditEntitlementID(?string $creditEntitlementID): self
+    {
+        $self = clone $this;
+        $self['creditEntitlementID'] = $creditEntitlementID;
+
+        return $self;
+    }
+
     public function withDescription(?string $description): self
     {
         $self = clone $this;
@@ -117,6 +146,17 @@ final class Meter implements BaseModel
     {
         $self = clone $this;
         $self['freeThreshold'] = $freeThreshold;
+
+        return $self;
+    }
+
+    /**
+     * Number of meter units that use one credit.
+     */
+    public function withMeterUnitsPerCredit(?string $meterUnitsPerCredit): self
+    {
+        $self = clone $this;
+        $self['meterUnitsPerCredit'] = $meterUnitsPerCredit;
 
         return $self;
     }
