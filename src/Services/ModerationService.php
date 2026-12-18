@@ -63,7 +63,8 @@ final class ModerationService implements ModerationContract
      * balance. A billable screen is a live-mode screen that returns a verdict. Errors and test-mode
      * screens are free. Live-mode screens need a business with live mode and live payments enabled.
      *
-     * **429.** Honour `Retry-After` and retry. A 429 is a throughput limit, not a verdict.
+     * **429.** Honour `Retry-After` and retry. A 429 is a throughput limit, not a verdict. A screen
+     * that the model does not answer in time is also a 429.
      *
      * **Test mode** returns mock verdicts and never calls the model. The default verdict is
      * `allow`. Put one of these strings in `text` to select another outcome: `dodo_mock_flag`

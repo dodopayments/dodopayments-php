@@ -46,6 +46,7 @@ use Dodopayments\Subscriptions\SubscriptionUpdatePaymentMethodParams\PaymentMeth
 use Dodopayments\Subscriptions\SubscriptionUpdatePaymentMethodParams\PaymentMethod\New_;
 use Dodopayments\Subscriptions\SubscriptionUpdatePaymentMethodResponse;
 use Dodopayments\Subscriptions\TimeInterval;
+use Dodopayments\Subscriptions\UsageThresholdFailureAction;
 
 /**
  * @phpstan-import-type CustomerRequestShape from \Dodopayments\Payments\CustomerRequest
@@ -263,6 +264,11 @@ final class SubscriptionsService implements SubscriptionsContract
      * @param TimeInterval|value-of<TimeInterval>|null $subscriptionPeriodInterval New interval unit for the subscription period. When changing the period,
      * this may be supplied alongside `subscription_period_count`; if omitted the
      * existing interval is retained.
+     * @param int|null $usageThresholdAmount When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+     * once. Represented in the lowest denomination of the subscription currency. `null` removes
+     * the usage threshold. No field keeps the current value.
+     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction The subscription status after a failed threshold payment. The subscription must have a
+     * usage threshold. No field keeps the current value.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -285,6 +291,8 @@ final class SubscriptionsService implements SubscriptionsContract
         ?int $subscriptionPeriodCount = null,
         TimeInterval|string|null $subscriptionPeriodInterval = null,
         ?string $taxID = null,
+        ?int $usageThresholdAmount = null,
+        UsageThresholdFailureAction|string|null $usageThresholdFailureAction = null,
         RequestOptions|array|null $requestOptions = null,
     ): Subscription {
         $params = Util::removeNulls(
@@ -305,6 +313,8 @@ final class SubscriptionsService implements SubscriptionsContract
                 'subscriptionPeriodCount' => $subscriptionPeriodCount,
                 'subscriptionPeriodInterval' => $subscriptionPeriodInterval,
                 'taxID' => $taxID,
+                'usageThresholdAmount' => $usageThresholdAmount,
+                'usageThresholdFailureAction' => $usageThresholdFailureAction,
             ],
         );
 

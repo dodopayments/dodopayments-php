@@ -38,6 +38,8 @@ final class LicenseKeysRawService implements LicenseKeysRawContract
      *   productID: string,
      *   activationsLimit?: int|null,
      *   expiresAt?: \DateTimeInterface|null,
+     *   externalLicenseID?: string|null,
+     *   subscriptionID?: string|null,
      * }|LicenseKeyCreateParams $params
      * @param RequestOpts|null $requestOptions
      *
