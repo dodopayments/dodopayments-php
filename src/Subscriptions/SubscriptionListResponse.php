@@ -64,6 +64,8 @@ use Dodopayments\Subscriptions\SubscriptionListResponse\Discount;
  *   scheduledChange?: null|ScheduledPlanChange|ScheduledPlanChangeShape,
  *   taxID?: string|null,
  *   trialAmount?: int|null,
+ *   usageThresholdAmount?: int|null,
+ *   usageThresholdFailureAction?: null|UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>,
  * }
  */
 final class SubscriptionListResponse implements BaseModel
@@ -315,6 +317,27 @@ final class SubscriptionListResponse implements BaseModel
     public ?int $trialAmount;
 
     /**
+     * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+     * once. Represented in the lowest denomination of the subscription currency. `null` when the
+     * subscription has no usage threshold.
+     */
+    #[Optional('usage_threshold_amount', nullable: true)]
+    public ?int $usageThresholdAmount;
+
+    /**
+     * The subscription status after a failed threshold payment. `null` when the subscription has
+     * no usage threshold.
+     *
+     * @var value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
+     */
+    #[Optional(
+        'usage_threshold_failure_action',
+        enum: UsageThresholdFailureAction::class,
+        nullable: true,
+    )]
+    public ?string $usageThresholdFailureAction;
+
+    /**
      * `new SubscriptionListResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -397,6 +420,7 @@ final class SubscriptionListResponse implements BaseModel
      * @param SubscriptionCancelledBy|SubscriptionCancelledByShape|null $cancelledBy
      * @param CollectionMethod|value-of<CollectionMethod>|null $collectionMethod
      * @param ScheduledPlanChange|ScheduledPlanChangeShape|null $scheduledChange
+     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
      */
     public static function with(
         BillingAddress|array $billing,
@@ -435,6 +459,8 @@ final class SubscriptionListResponse implements BaseModel
         ScheduledPlanChange|array|null $scheduledChange = null,
         ?string $taxID = null,
         ?int $trialAmount = null,
+        ?int $usageThresholdAmount = null,
+        UsageThresholdFailureAction|string|null $usageThresholdFailureAction = null,
     ): self {
         $self = new self;
 
@@ -475,6 +501,8 @@ final class SubscriptionListResponse implements BaseModel
         null !== $scheduledChange && $self['scheduledChange'] = $scheduledChange;
         null !== $taxID && $self['taxID'] = $taxID;
         null !== $trialAmount && $self['trialAmount'] = $trialAmount;
+        null !== $usageThresholdAmount && $self['usageThresholdAmount'] = $usageThresholdAmount;
+        null !== $usageThresholdFailureAction && $self['usageThresholdFailureAction'] = $usageThresholdFailureAction;
 
         return $self;
     }
@@ -913,6 +941,34 @@ final class SubscriptionListResponse implements BaseModel
     {
         $self = clone $this;
         $self['trialAmount'] = $trialAmount;
+
+        return $self;
+    }
+
+    /**
+     * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+     * once. Represented in the lowest denomination of the subscription currency. `null` when the
+     * subscription has no usage threshold.
+     */
+    public function withUsageThresholdAmount(?int $usageThresholdAmount): self
+    {
+        $self = clone $this;
+        $self['usageThresholdAmount'] = $usageThresholdAmount;
+
+        return $self;
+    }
+
+    /**
+     * The subscription status after a failed threshold payment. `null` when the subscription has
+     * no usage threshold.
+     *
+     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
+     */
+    public function withUsageThresholdFailureAction(
+        UsageThresholdFailureAction|string|null $usageThresholdFailureAction
+    ): self {
+        $self = clone $this;
+        $self['usageThresholdFailureAction'] = $usageThresholdFailureAction;
 
         return $self;
     }

@@ -29,6 +29,7 @@ use Dodopayments\Misc\TaxCategory;
  *   type: 'addon',
  *   unitPrice: int,
  *   description?: string|null,
+ *   lineTotal?: int|null,
  *   priceBreakdown?: null|PriceBreakdown|PriceBreakdownShape,
  *   tax?: int|null,
  * }
@@ -85,6 +86,15 @@ final class Addon implements BaseModel
 
     #[Optional(nullable: true)]
     public ?string $description;
+
+    /**
+     * The amount of the line in `currency` minor units, before `proration_factor`. Like
+     * `unit_price`, it includes the tax when `tax_inclusive` is true. `tax` holds the tax of
+     * the line. `unit_price` is rounded, so `unit_price` times `quantity` can differ from
+     * this value.
+     */
+    #[Optional('line_total', nullable: true)]
+    public ?int $lineTotal;
 
     /**
      * The tiers that set the line price, in the addon currency. Absent for a flat addon.
@@ -158,6 +168,7 @@ final class Addon implements BaseModel
         float $taxRate,
         int $unitPrice,
         ?string $description = null,
+        ?int $lineTotal = null,
         PriceBreakdown|array|null $priceBreakdown = null,
         ?int $tax = null,
     ): self {
@@ -175,6 +186,7 @@ final class Addon implements BaseModel
         $self['unitPrice'] = $unitPrice;
 
         null !== $description && $self['description'] = $description;
+        null !== $lineTotal && $self['lineTotal'] = $lineTotal;
         null !== $priceBreakdown && $self['priceBreakdown'] = $priceBreakdown;
         null !== $tax && $self['tax'] = $tax;
 
@@ -290,6 +302,20 @@ final class Addon implements BaseModel
     {
         $self = clone $this;
         $self['description'] = $description;
+
+        return $self;
+    }
+
+    /**
+     * The amount of the line in `currency` minor units, before `proration_factor`. Like
+     * `unit_price`, it includes the tax when `tax_inclusive` is true. `tax` holds the tax of
+     * the line. `unit_price` is rounded, so `unit_price` times `quantity` can differ from
+     * this value.
+     */
+    public function withLineTotal(?int $lineTotal): self
+    {
+        $self = clone $this;
+        $self['lineTotal'] = $lineTotal;
 
         return $self;
     }

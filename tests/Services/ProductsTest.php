@@ -74,6 +74,12 @@ final class ProductsTest extends TestCase
                 [
                     'creditEntitlementID' => 'credit_entitlement_id',
                     'creditsAmount' => 'credits_amount',
+                    'autoTopUp' => [
+                        'enabled' => true,
+                        'credits' => 'credits',
+                        'maxRefillsPerPeriod' => 0,
+                        'threshold' => 'threshold',
+                    ],
                     'currency' => Currency::AED,
                     'expiresAfterDays' => 0,
                     'lowBalanceThresholdPercent' => 0,

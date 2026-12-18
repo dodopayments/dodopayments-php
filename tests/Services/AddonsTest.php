@@ -4,6 +4,7 @@ namespace Tests\Services;
 
 use Dodopayments\Addons\AddonPricingModel;
 use Dodopayments\Addons\AddonResponse;
+use Dodopayments\Addons\AddonTrialBilling;
 use Dodopayments\Addons\AddonUpdateImagesResponse;
 use Dodopayments\Client;
 use Dodopayments\Core\Util;
@@ -58,6 +59,7 @@ final class AddonsTest extends TestCase
             price: 0,
             priceTiers: [['min' => 0, 'unitPrice' => 0, 'max' => 0]],
             pricingModel: AddonPricingModel::FLAT,
+            trialBilling: AddonTrialBilling::AT_TRIAL_END,
         );
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
