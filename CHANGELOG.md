@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.40.0](https://github.com/dodopayments/dodopayments-php/compare/v6.39.0...v6.40.0) (2026-12-18)
+
+
+### Features
+
+* **api:** credit auto top-up, manual entitlement grants and usage thresholds; sync spec to prod 1.128.8 ([3162a4b](https://github.com/dodopayments/dodopayments-php/commit/3162a4bd0c18ec2f18c714e46391dd7f95488834))
+
 ## [6.39.0](https://github.com/dodopayments/dodopayments-php/compare/v6.38.0...v6.39.0) (2026-12-13)
 
 
