@@ -129,7 +129,8 @@ final class DiscountCreateParams implements BaseModel
     public ?bool $preserveOnPlanChange;
 
     /**
-     * List of product IDs to restrict usage (if any).
+     * The product IDs and the add-on IDs that the code covers. An ID that starts with `adn_`
+     * is an add-on. The code covers only the listed items. No list covers all items.
      *
      * @var list<string>|null $restrictedTo
      */
@@ -355,7 +356,8 @@ final class DiscountCreateParams implements BaseModel
     }
 
     /**
-     * List of product IDs to restrict usage (if any).
+     * The product IDs and the add-on IDs that the code covers. An ID that starts with `adn_`
+     * is an add-on. The code covers only the listed items. No list covers all items.
      *
      * @param list<string>|null $restrictedTo
      */

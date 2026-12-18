@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Subscriptions;
 
+use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
@@ -12,10 +13,12 @@ use Dodopayments\Subscriptions\SubscriptionPreviewChangePlanResponse\ImmediateCh
 /**
  * @phpstan-import-type ImmediateChargeShape from \Dodopayments\Subscriptions\SubscriptionPreviewChangePlanResponse\ImmediateCharge
  * @phpstan-import-type SubscriptionShape from \Dodopayments\Subscriptions\Subscription
+ * @phpstan-import-type FuturePaymentShape from \Dodopayments\Subscriptions\FuturePayment
  *
  * @phpstan-type SubscriptionPreviewChangePlanResponseShape = array{
  *   immediateCharge: ImmediateCharge|ImmediateChargeShape,
  *   newPlan: Subscription|SubscriptionShape,
+ *   futurePayments?: list<FuturePayment|FuturePaymentShape>|null,
  * }
  */
 final class SubscriptionPreviewChangePlanResponse implements BaseModel
@@ -31,6 +34,15 @@ final class SubscriptionPreviewChangePlanResponse implements BaseModel
      */
     #[Required('new_plan')]
     public Subscription $newPlan;
+
+    /**
+     * The renewals of the new plan, one item each time a code ends. Absent when the add-on
+     * discounts are off.
+     *
+     * @var list<FuturePayment>|null $futurePayments
+     */
+    #[Optional('future_payments', list: FuturePayment::class, nullable: true)]
+    public ?array $futurePayments;
 
     /**
      * `new SubscriptionPreviewChangePlanResponse()` is missing required properties by the API.
@@ -60,15 +72,19 @@ final class SubscriptionPreviewChangePlanResponse implements BaseModel
      *
      * @param ImmediateCharge|ImmediateChargeShape $immediateCharge
      * @param Subscription|SubscriptionShape $newPlan
+     * @param list<FuturePayment|FuturePaymentShape>|null $futurePayments
      */
     public static function with(
         ImmediateCharge|array $immediateCharge,
-        Subscription|array $newPlan
+        Subscription|array $newPlan,
+        ?array $futurePayments = null,
     ): self {
         $self = new self;
 
         $self['immediateCharge'] = $immediateCharge;
         $self['newPlan'] = $newPlan;
+
+        null !== $futurePayments && $self['futurePayments'] = $futurePayments;
 
         return $self;
     }
@@ -94,6 +110,20 @@ final class SubscriptionPreviewChangePlanResponse implements BaseModel
     {
         $self = clone $this;
         $self['newPlan'] = $newPlan;
+
+        return $self;
+    }
+
+    /**
+     * The renewals of the new plan, one item each time a code ends. Absent when the add-on
+     * discounts are off.
+     *
+     * @param list<FuturePayment|FuturePaymentShape>|null $futurePayments
+     */
+    public function withFuturePayments(?array $futurePayments): self
+    {
+        $self = clone $this;
+        $self['futurePayments'] = $futurePayments;
 
         return $self;
     }

@@ -10,6 +10,7 @@ use Dodopayments\Addons\AddonPriceTier;
 use Dodopayments\Addons\AddonPricingModel;
 use Dodopayments\Addons\AddonResponse;
 use Dodopayments\Addons\AddonRetrieveParams;
+use Dodopayments\Addons\AddonTrialBilling;
 use Dodopayments\Addons\AddonUpdateImagesResponse;
 use Dodopayments\Addons\AddonUpdateParams;
 use Dodopayments\Client;
@@ -47,6 +48,7 @@ final class AddonsRawService implements AddonsRawContract
      *   price?: int|null,
      *   priceTiers?: list<AddonPriceTier|AddonPriceTierShape>|null,
      *   pricingModel?: AddonPricingModel|value-of<AddonPricingModel>,
+     *   trialBilling?: AddonTrialBilling|value-of<AddonTrialBilling>,
      * }|AddonCreateParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -119,6 +121,7 @@ final class AddonsRawService implements AddonsRawContract
      *   priceTiers?: list<AddonPriceTier|AddonPriceTierShape>|null,
      *   pricingModel?: AddonPricingModel|value-of<AddonPricingModel>|null,
      *   taxCategory?: TaxCategory|value-of<TaxCategory>|null,
+     *   trialBilling?: AddonTrialBilling|value-of<AddonTrialBilling>|null,
      * }|AddonUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *

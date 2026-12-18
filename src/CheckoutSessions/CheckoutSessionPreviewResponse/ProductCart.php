@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse;
 
+use Dodopayments\CheckoutSessions\AppliedDiscount;
 use Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart\Addon;
 use Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart\CreditEntitlement;
 use Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart\Meter;
@@ -18,6 +19,7 @@ use Dodopayments\Misc\TaxCategory;
  * @phpstan-import-type CreditEntitlementShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart\CreditEntitlement
  * @phpstan-import-type MeterShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart\Meter
  * @phpstan-import-type AddonShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart\Addon
+ * @phpstan-import-type AppliedDiscountShape from \Dodopayments\CheckoutSessions\AppliedDiscount
  *
  * @phpstan-type ProductCartShape = array{
  *   creditEntitlements: list<CreditEntitlement|CreditEntitlementShape>,
@@ -34,11 +36,13 @@ use Dodopayments\Misc\TaxCategory;
  *   taxInclusive: bool,
  *   taxRate: int,
  *   addons?: list<Addon|AddonShape>|null,
+ *   appliedDiscounts?: list<AppliedDiscount|AppliedDiscountShape>|null,
  *   description?: string|null,
  *   discountAmount?: int|null,
  *   discountCycle?: int|null,
  *   monthlyEquivalent?: int|null,
  *   name?: string|null,
+ *   stackedDiscountBps?: int|null,
  *   tax?: int|null,
  * }
  */
@@ -132,6 +136,15 @@ final class ProductCart implements BaseModel
     #[Optional(list: Addon::class, nullable: true)]
     public ?array $addons;
 
+    /**
+     * The codes that reduce the product line, with the deduction of each code on the line.
+     * Absent when the add-on discounts are off.
+     *
+     * @var list<AppliedDiscount>|null $appliedDiscounts
+     */
+    #[Optional('applied_discounts', list: AppliedDiscount::class, nullable: true)]
+    public ?array $appliedDiscounts;
+
     #[Optional(nullable: true)]
     public ?string $description;
 
@@ -161,6 +174,13 @@ final class ProductCart implements BaseModel
      */
     #[Optional(nullable: true)]
     public ?string $name;
+
+    /**
+     * The saving of all the applied discount codes together, in basis points of the unit price
+     * before the codes, rounded down. Null when no code changes the price.
+     */
+    #[Optional('stacked_discount_bps', nullable: true)]
+    public ?int $stackedDiscountBps;
 
     /**
      * total tax.
@@ -225,6 +245,7 @@ final class ProductCart implements BaseModel
      * @param Currency|value-of<Currency> $ogCurrency
      * @param TaxCategory|value-of<TaxCategory> $taxCategory
      * @param list<Addon|AddonShape>|null $addons
+     * @param list<AppliedDiscount|AppliedDiscountShape>|null $appliedDiscounts
      */
     public static function with(
         array $creditEntitlements,
@@ -241,11 +262,13 @@ final class ProductCart implements BaseModel
         bool $taxInclusive,
         int $taxRate,
         ?array $addons = null,
+        ?array $appliedDiscounts = null,
         ?string $description = null,
         ?int $discountAmount = null,
         ?int $discountCycle = null,
         ?int $monthlyEquivalent = null,
         ?string $name = null,
+        ?int $stackedDiscountBps = null,
         ?int $tax = null,
     ): self {
         $self = new self;
@@ -265,11 +288,13 @@ final class ProductCart implements BaseModel
         $self['taxRate'] = $taxRate;
 
         null !== $addons && $self['addons'] = $addons;
+        null !== $appliedDiscounts && $self['appliedDiscounts'] = $appliedDiscounts;
         null !== $description && $self['description'] = $description;
         null !== $discountAmount && $self['discountAmount'] = $discountAmount;
         null !== $discountCycle && $self['discountCycle'] = $discountCycle;
         null !== $monthlyEquivalent && $self['monthlyEquivalent'] = $monthlyEquivalent;
         null !== $name && $self['name'] = $name;
+        null !== $stackedDiscountBps && $self['stackedDiscountBps'] = $stackedDiscountBps;
         null !== $tax && $self['tax'] = $tax;
 
         return $self;
@@ -434,6 +459,20 @@ final class ProductCart implements BaseModel
         return $self;
     }
 
+    /**
+     * The codes that reduce the product line, with the deduction of each code on the line.
+     * Absent when the add-on discounts are off.
+     *
+     * @param list<AppliedDiscount|AppliedDiscountShape>|null $appliedDiscounts
+     */
+    public function withAppliedDiscounts(?array $appliedDiscounts): self
+    {
+        $self = clone $this;
+        $self['appliedDiscounts'] = $appliedDiscounts;
+
+        return $self;
+    }
+
     public function withDescription(?string $description): self
     {
         $self = clone $this;
@@ -485,6 +524,18 @@ final class ProductCart implements BaseModel
     {
         $self = clone $this;
         $self['name'] = $name;
+
+        return $self;
+    }
+
+    /**
+     * The saving of all the applied discount codes together, in basis points of the unit price
+     * before the codes, rounded down. Null when no code changes the price.
+     */
+    public function withStackedDiscountBps(?int $stackedDiscountBps): self
+    {
+        $self = clone $this;
+        $self['stackedDiscountBps'] = $stackedDiscountBps;
 
         return $self;
     }

@@ -22,6 +22,7 @@ use Dodopayments\LicenseKeys\LicenseKeyStatus;
  *   status: LicenseKeyStatus|value-of<LicenseKeyStatus>,
  *   activationsLimit?: int|null,
  *   expiresAt?: \DateTimeInterface|null,
+ *   externalLicenseID?: string|null,
  * }
  */
 final class LicenseKeyGrant implements BaseModel
@@ -70,6 +71,13 @@ final class LicenseKeyGrant implements BaseModel
     public ?\DateTimeInterface $expiresAt;
 
     /**
+     * The ID of the license key on the platform that the business used before Dodo, if it
+     * gave one. The customer portal always sends null.
+     */
+    #[Optional('external_license_id', nullable: true)]
+    public ?string $externalLicenseID;
+
+    /**
      * `new LicenseKeyGrant()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -106,6 +114,7 @@ final class LicenseKeyGrant implements BaseModel
         LicenseKeyStatus|string $status,
         ?int $activationsLimit = null,
         ?\DateTimeInterface $expiresAt = null,
+        ?string $externalLicenseID = null,
     ): self {
         $self = new self;
 
@@ -116,6 +125,7 @@ final class LicenseKeyGrant implements BaseModel
 
         null !== $activationsLimit && $self['activationsLimit'] = $activationsLimit;
         null !== $expiresAt && $self['expiresAt'] = $expiresAt;
+        null !== $externalLicenseID && $self['externalLicenseID'] = $externalLicenseID;
 
         return $self;
     }
@@ -186,6 +196,18 @@ final class LicenseKeyGrant implements BaseModel
     {
         $self = clone $this;
         $self['expiresAt'] = $expiresAt;
+
+        return $self;
+    }
+
+    /**
+     * The ID of the license key on the platform that the business used before Dodo, if it
+     * gave one. The customer portal always sends null.
+     */
+    public function withExternalLicenseID(?string $externalLicenseID): self
+    {
+        $self = clone $this;
+        $self['externalLicenseID'] = $externalLicenseID;
 
         return $self;
     }
