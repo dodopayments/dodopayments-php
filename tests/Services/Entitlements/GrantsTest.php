@@ -29,6 +29,57 @@ final class GrantsTest extends TestCase
     }
 
     #[Test]
+    public function testCreate(): void
+    {
+        $result = $this->client->entitlements->grants->create(
+            'ent_jt7jcvI79Xh8eehqgWdcm',
+            customerID: 'customer_id'
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(EntitlementGrant::class, $result);
+    }
+
+    #[Test]
+    public function testCreateWithOptionalParams(): void
+    {
+        $result = $this->client->entitlements->grants->create(
+            'ent_jt7jcvI79Xh8eehqgWdcm',
+            customerID: 'customer_id',
+            subscriptionID: 'subscription_id',
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(EntitlementGrant::class, $result);
+    }
+
+    #[Test]
+    public function testUpdate(): void
+    {
+        $result = $this->client->entitlements->grants->update(
+            'entg_w0ZCJZgNXuNDdMVzvja6p',
+            id: 'ent_jt7jcvI79Xh8eehqgWdcm'
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(EntitlementGrant::class, $result);
+    }
+
+    #[Test]
+    public function testUpdateWithOptionalParams(): void
+    {
+        $result = $this->client->entitlements->grants->update(
+            'entg_w0ZCJZgNXuNDdMVzvja6p',
+            id: 'ent_jt7jcvI79Xh8eehqgWdcm',
+            licenseKey: ['externalLicenseID' => 'external_license_id'],
+            subscriptionID: 'subscription_id',
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(EntitlementGrant::class, $result);
+    }
+
+    #[Test]
     public function testList(): void
     {
         $page = $this->client->entitlements->grants->list(
@@ -68,6 +119,20 @@ final class GrantsTest extends TestCase
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(EntitlementGrant::class, $result);
+    }
+
+    #[Test]
+    public function testListAll(): void
+    {
+        $page = $this->client->entitlements->grants->listAll();
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(DefaultPageNumberPagination::class, $page);
+
+        if ($item = $page->getItems()[0] ?? null) {
+            // @phpstan-ignore-next-line method.alreadyNarrowedType
+            $this->assertInstanceOf(EntitlementGrant::class, $item);
+        }
     }
 
     #[Test]

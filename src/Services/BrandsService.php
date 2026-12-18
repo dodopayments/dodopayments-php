@@ -149,15 +149,15 @@ final class BrandsService implements BrandsContract
     /**
      * @api
      *
-     * Archive a brand. Its products, live subscriptions, and product collections
-     * move to the `move_products_to` brand. Archive is permanent.
+     * Archive a brand. Its products, live subscriptions, product collections, and
+     * active website domains move to the `move_products_to` brand. Archive is permanent.
      *
      * @param string $id Brand Id
-     * @param string|null $moveProductsTo Brand that takes over the products and the live subscriptions of the
-     * brand you archive. It must be a brand of the same business, and it must
-     * not be archived. The primary brand (its brand id is the business id) is
-     * a valid target. Omit this field only when the brand holds no products
-     * and no live subscriptions.
+     * @param string|null $moveProductsTo The brand that gets the products, the live subscriptions, the product
+     * collections and the active website domains of the brand that you archive.
+     * It must be a brand of the same business, and it must not be archived. The
+     * primary brand (its brand id is the business id) is a valid target. Omit
+     * this field only when the brand has none of these records.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

@@ -107,9 +107,15 @@ enum WebhookEventType: string
 
     case CREDIT_BALANCE_LOW = 'credit.balance_low';
 
+    case CREDIT_AUTO_TOP_UP_SUCCEEDED = 'credit.auto_top_up.succeeded';
+
+    case CREDIT_AUTO_TOP_UP_FAILED = 'credit.auto_top_up.failed';
+
     case ABANDONED_CHECKOUT_DETECTED = 'abandoned_checkout.detected';
 
     case ABANDONED_CHECKOUT_RECOVERED = 'abandoned_checkout.recovered';
+
+    case CHECKOUT_SESSION_BLOCKED = 'checkout_session.blocked';
 
     case DUNNING_STARTED = 'dunning.started';
 

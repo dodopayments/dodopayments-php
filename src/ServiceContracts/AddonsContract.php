@@ -7,6 +7,7 @@ namespace Dodopayments\ServiceContracts;
 use Dodopayments\Addons\AddonPriceTier;
 use Dodopayments\Addons\AddonPricingModel;
 use Dodopayments\Addons\AddonResponse;
+use Dodopayments\Addons\AddonTrialBilling;
 use Dodopayments\Addons\AddonUpdateImagesResponse;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\DefaultPageNumberPagination;
@@ -38,6 +39,9 @@ interface AddonsContract
      * tier has a null max. A volume tier needs a unit_price of 1 or more. A graduated
      * tier can have a unit_price of 0, but not all tiers.
      * @param AddonPricingModel|value-of<AddonPricingModel> $pricingModel The pricing model of the addon. The default is `flat`.
+     * @param AddonTrialBilling|value-of<AddonTrialBilling> $trialBilling When the addon bills in a trial of its subscription. `at_trial_end` (the default) bills it
+     * with the plan at the trial end. `upfront` charges it at signup and at each change in the
+     * trial, for the time until the trial end.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -52,6 +56,7 @@ interface AddonsContract
         ?int $price = null,
         ?array $priceTiers = null,
         AddonPricingModel|string|null $pricingModel = null,
+        AddonTrialBilling|string|null $trialBilling = null,
         RequestOptions|array|null $requestOptions = null,
     ): AddonResponse;
 
@@ -97,6 +102,8 @@ interface AddonsContract
      * @param AddonPricingModel|value-of<AddonPricingModel>|null $pricingModel The pricing model of the addon. Omit it to keep the current model. A change applies to new
      * carts and later changes, not to renewals.
      * @param TaxCategory|value-of<TaxCategory>|null $taxCategory tax category of the Addon
+     * @param AddonTrialBilling|value-of<AddonTrialBilling>|null $trialBilling When the addon bills in a trial of its subscription. Omit it to keep the current value.
+     * A change applies to new signups and later changes, not to complete charges.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -113,6 +120,7 @@ interface AddonsContract
         ?array $priceTiers = null,
         AddonPricingModel|string|null $pricingModel = null,
         TaxCategory|string|null $taxCategory = null,
+        AddonTrialBilling|string|null $trialBilling = null,
         RequestOptions|array|null $requestOptions = null,
     ): AddonResponse;
 
