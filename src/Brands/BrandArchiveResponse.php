@@ -16,6 +16,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   collectionsMoved: int,
  *   productsMoved: int,
  *   subscriptionsMoved: int,
+ *   websiteDomainsMoved: int,
  *   movedToBrandID?: string|null,
  * }
  */
@@ -55,6 +56,12 @@ final class BrandArchiveResponse implements BaseModel
     public int $subscriptionsMoved;
 
     /**
+     * The number of active website domains that moved to the target brand.
+     */
+    #[Required('website_domains_moved')]
+    public int $websiteDomainsMoved;
+
+    /**
      * Brand that received the moved records. Null when no target was given.
      */
     #[Optional('moved_to_brand_id', nullable: true)]
@@ -71,6 +78,7 @@ final class BrandArchiveResponse implements BaseModel
      *   collectionsMoved: ...,
      *   productsMoved: ...,
      *   subscriptionsMoved: ...,
+     *   websiteDomainsMoved: ...,
      * )
      * ```
      *
@@ -83,6 +91,7 @@ final class BrandArchiveResponse implements BaseModel
      *   ->withCollectionsMoved(...)
      *   ->withProductsMoved(...)
      *   ->withSubscriptionsMoved(...)
+     *   ->withWebsiteDomainsMoved(...)
      * ```
      */
     public function __construct()
@@ -101,6 +110,7 @@ final class BrandArchiveResponse implements BaseModel
         int $collectionsMoved,
         int $productsMoved,
         int $subscriptionsMoved,
+        int $websiteDomainsMoved,
         ?string $movedToBrandID = null,
     ): self {
         $self = new self;
@@ -110,6 +120,7 @@ final class BrandArchiveResponse implements BaseModel
         $self['collectionsMoved'] = $collectionsMoved;
         $self['productsMoved'] = $productsMoved;
         $self['subscriptionsMoved'] = $subscriptionsMoved;
+        $self['websiteDomainsMoved'] = $websiteDomainsMoved;
 
         null !== $movedToBrandID && $self['movedToBrandID'] = $movedToBrandID;
 
@@ -167,6 +178,17 @@ final class BrandArchiveResponse implements BaseModel
     {
         $self = clone $this;
         $self['subscriptionsMoved'] = $subscriptionsMoved;
+
+        return $self;
+    }
+
+    /**
+     * The number of active website domains that moved to the target brand.
+     */
+    public function withWebsiteDomainsMoved(int $websiteDomainsMoved): self
+    {
+        $self = clone $this;
+        $self['websiteDomainsMoved'] = $websiteDomainsMoved;
 
         return $self;
     }

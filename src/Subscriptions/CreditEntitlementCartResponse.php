@@ -8,12 +8,16 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\CreditEntitlements\AutoTopUpResponse;
 use Dodopayments\CreditEntitlements\CbbOverageBehavior;
 
 /**
  * Response struct representing credit entitlement cart details for a subscription.
  *
+ * @phpstan-import-type AutoTopUpResponseShape from \Dodopayments\CreditEntitlements\AutoTopUpResponse
+ *
  * @phpstan-type CreditEntitlementCartResponseShape = array{
+ *   autoTopUp: AutoTopUpResponse|AutoTopUpResponseShape,
  *   creditEntitlementID: string,
  *   creditEntitlementName: string,
  *   creditsAmount: string,
@@ -24,6 +28,8 @@ use Dodopayments\CreditEntitlements\CbbOverageBehavior;
  *   remainingBalance: string,
  *   rolloverEnabled: bool,
  *   unit: string,
+ *   autoTopUpPaused?: bool|null,
+ *   autoTopUpRefillsThisPeriod?: int|null,
  *   expiresAfterDays?: int|null,
  *   lowBalanceThresholdPercent?: int|null,
  *   maxRolloverCount?: int|null,
@@ -37,6 +43,12 @@ final class CreditEntitlementCartResponse implements BaseModel
 {
     /** @use SdkModel<CreditEntitlementCartResponseShape> */
     use SdkModel;
+
+    /**
+     * Auto top-up settings of this credit entitlement on the subscription.
+     */
+    #[Required('auto_top_up')]
+    public AutoTopUpResponse $autoTopUp;
 
     #[Required('credit_entitlement_id')]
     public string $creditEntitlementID;
@@ -89,6 +101,20 @@ final class CreditEntitlementCartResponse implements BaseModel
     #[Required]
     public string $unit;
 
+    /**
+     * True after 3 failed auto top-up refills in sequence. A new payment method or a turn on
+     * ends the pause. Only `GET /subscriptions/{subscription_id}` returns it.
+     */
+    #[Optional('auto_top_up_paused', nullable: true)]
+    public ?bool $autoTopUpPaused;
+
+    /**
+     * The auto top-up refills of the current billing period that count toward the cap.
+     * Only `GET /subscriptions/{subscription_id}` returns it.
+     */
+    #[Optional('auto_top_up_refills_this_period', nullable: true)]
+    public ?int $autoTopUpRefillsThisPeriod;
+
     #[Optional('expires_after_days', nullable: true)]
     public ?int $expiresAfterDays;
 
@@ -125,6 +151,7 @@ final class CreditEntitlementCartResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * CreditEntitlementCartResponse::with(
+     *   autoTopUp: ...,
      *   creditEntitlementID: ...,
      *   creditEntitlementName: ...,
      *   creditsAmount: ...,
@@ -142,6 +169,7 @@ final class CreditEntitlementCartResponse implements BaseModel
      *
      * ```
      * (new CreditEntitlementCartResponse)
+     *   ->withAutoTopUp(...)
      *   ->withCreditEntitlementID(...)
      *   ->withCreditEntitlementName(...)
      *   ->withCreditsAmount(...)
@@ -164,10 +192,12 @@ final class CreditEntitlementCartResponse implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param AutoTopUpResponse|AutoTopUpResponseShape $autoTopUp
      * @param CbbOverageBehavior|value-of<CbbOverageBehavior> $overageBehavior
      * @param TimeInterval|value-of<TimeInterval>|null $rolloverTimeframeInterval
      */
     public static function with(
+        AutoTopUpResponse|array $autoTopUp,
         string $creditEntitlementID,
         string $creditEntitlementName,
         string $creditsAmount,
@@ -178,6 +208,8 @@ final class CreditEntitlementCartResponse implements BaseModel
         string $remainingBalance,
         bool $rolloverEnabled,
         string $unit,
+        ?bool $autoTopUpPaused = null,
+        ?int $autoTopUpRefillsThisPeriod = null,
         ?int $expiresAfterDays = null,
         ?int $lowBalanceThresholdPercent = null,
         ?int $maxRolloverCount = null,
@@ -188,6 +220,7 @@ final class CreditEntitlementCartResponse implements BaseModel
     ): self {
         $self = new self;
 
+        $self['autoTopUp'] = $autoTopUp;
         $self['creditEntitlementID'] = $creditEntitlementID;
         $self['creditEntitlementName'] = $creditEntitlementName;
         $self['creditsAmount'] = $creditsAmount;
@@ -199,6 +232,8 @@ final class CreditEntitlementCartResponse implements BaseModel
         $self['rolloverEnabled'] = $rolloverEnabled;
         $self['unit'] = $unit;
 
+        null !== $autoTopUpPaused && $self['autoTopUpPaused'] = $autoTopUpPaused;
+        null !== $autoTopUpRefillsThisPeriod && $self['autoTopUpRefillsThisPeriod'] = $autoTopUpRefillsThisPeriod;
         null !== $expiresAfterDays && $self['expiresAfterDays'] = $expiresAfterDays;
         null !== $lowBalanceThresholdPercent && $self['lowBalanceThresholdPercent'] = $lowBalanceThresholdPercent;
         null !== $maxRolloverCount && $self['maxRolloverCount'] = $maxRolloverCount;
@@ -206,6 +241,19 @@ final class CreditEntitlementCartResponse implements BaseModel
         null !== $rolloverPercentage && $self['rolloverPercentage'] = $rolloverPercentage;
         null !== $rolloverTimeframeCount && $self['rolloverTimeframeCount'] = $rolloverTimeframeCount;
         null !== $rolloverTimeframeInterval && $self['rolloverTimeframeInterval'] = $rolloverTimeframeInterval;
+
+        return $self;
+    }
+
+    /**
+     * Auto top-up settings of this credit entitlement on the subscription.
+     *
+     * @param AutoTopUpResponse|AutoTopUpResponseShape $autoTopUp
+     */
+    public function withAutoTopUp(AutoTopUpResponse|array $autoTopUp): self
+    {
+        $self = clone $this;
+        $self['autoTopUp'] = $autoTopUp;
 
         return $self;
     }
@@ -309,6 +357,31 @@ final class CreditEntitlementCartResponse implements BaseModel
     {
         $self = clone $this;
         $self['unit'] = $unit;
+
+        return $self;
+    }
+
+    /**
+     * True after 3 failed auto top-up refills in sequence. A new payment method or a turn on
+     * ends the pause. Only `GET /subscriptions/{subscription_id}` returns it.
+     */
+    public function withAutoTopUpPaused(?bool $autoTopUpPaused): self
+    {
+        $self = clone $this;
+        $self['autoTopUpPaused'] = $autoTopUpPaused;
+
+        return $self;
+    }
+
+    /**
+     * The auto top-up refills of the current billing period that count toward the cap.
+     * Only `GET /subscriptions/{subscription_id}` returns it.
+     */
+    public function withAutoTopUpRefillsThisPeriod(
+        ?int $autoTopUpRefillsThisPeriod
+    ): self {
+        $self = clone $this;
+        $self['autoTopUpRefillsThisPeriod'] = $autoTopUpRefillsThisPeriod;
 
         return $self;
     }

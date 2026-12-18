@@ -9,6 +9,8 @@ use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\WebhookEvents\WebhookPayload\Data;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\AbandonedCheckout;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\CheckoutSessionBlocked;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditAutoTopUp;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditBalanceLow;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditLedgerEntry;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Dispute;
@@ -46,7 +48,7 @@ final class WebhookPayload implements BaseModel
      * @var DataVariants $data
      */
     #[Required(union: Data::class)]
-    public Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice $data;
+    public Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked $data;
 
     /**
      * The timestamp of when the event occurred (not necessarily the same of when it was delivered).
@@ -95,7 +97,7 @@ final class WebhookPayload implements BaseModel
      */
     public static function with(
         string $businessID,
-        Payment|array|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice $data,
+        Payment|array|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked $data,
         \DateTimeInterface $timestamp,
         WebhookEventType|string $type,
     ): self {
@@ -123,7 +125,7 @@ final class WebhookPayload implements BaseModel
      * @param DataShape $data
      */
     public function withData(
-        Payment|array|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice $data,
+        Payment|array|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked $data,
     ): self {
         $self = clone $this;
         $self['data'] = $data;
