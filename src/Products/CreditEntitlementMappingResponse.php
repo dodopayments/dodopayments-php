@@ -25,6 +25,7 @@ use Dodopayments\Subscriptions\TimeInterval;
  *   creditEntitlementName: string,
  *   creditEntitlementUnit: string,
  *   creditsAmount: string,
+ *   expiresAtRenewal: bool,
  *   overageBehavior: CbbOverageBehavior|value-of<CbbOverageBehavior>,
  *   overageEnabled: bool,
  *   prorationBehavior: CbbProrationBehavior|value-of<CbbProrationBehavior>,
@@ -82,6 +83,12 @@ final class CreditEntitlementMappingResponse implements BaseModel
      */
     #[Required('credits_amount')]
     public string $creditsAmount;
+
+    /**
+     * Whether the unused subscription credits expire at the next renewal or plan change.
+     */
+    #[Required('expires_at_renewal')]
+    public bool $expiresAtRenewal;
 
     /**
      * Controls how overage is handled at billing cycle end.
@@ -197,6 +204,7 @@ final class CreditEntitlementMappingResponse implements BaseModel
      *   creditEntitlementName: ...,
      *   creditEntitlementUnit: ...,
      *   creditsAmount: ...,
+     *   expiresAtRenewal: ...,
      *   overageBehavior: ...,
      *   overageEnabled: ...,
      *   prorationBehavior: ...,
@@ -215,6 +223,7 @@ final class CreditEntitlementMappingResponse implements BaseModel
      *   ->withCreditEntitlementName(...)
      *   ->withCreditEntitlementUnit(...)
      *   ->withCreditsAmount(...)
+     *   ->withExpiresAtRenewal(...)
      *   ->withOverageBehavior(...)
      *   ->withOverageEnabled(...)
      *   ->withProrationBehavior(...)
@@ -245,6 +254,7 @@ final class CreditEntitlementMappingResponse implements BaseModel
         string $creditEntitlementName,
         string $creditEntitlementUnit,
         string $creditsAmount,
+        bool $expiresAtRenewal,
         CbbOverageBehavior|string $overageBehavior,
         bool $overageEnabled,
         CbbProrationBehavior|string $prorationBehavior,
@@ -269,6 +279,7 @@ final class CreditEntitlementMappingResponse implements BaseModel
         $self['creditEntitlementName'] = $creditEntitlementName;
         $self['creditEntitlementUnit'] = $creditEntitlementUnit;
         $self['creditsAmount'] = $creditsAmount;
+        $self['expiresAtRenewal'] = $expiresAtRenewal;
         $self['overageBehavior'] = $overageBehavior;
         $self['overageEnabled'] = $overageEnabled;
         $self['prorationBehavior'] = $prorationBehavior;
@@ -355,6 +366,17 @@ final class CreditEntitlementMappingResponse implements BaseModel
     {
         $self = clone $this;
         $self['creditsAmount'] = $creditsAmount;
+
+        return $self;
+    }
+
+    /**
+     * Whether the unused subscription credits expire at the next renewal or plan change.
+     */
+    public function withExpiresAtRenewal(bool $expiresAtRenewal): self
+    {
+        $self = clone $this;
+        $self['expiresAtRenewal'] = $expiresAtRenewal;
 
         return $self;
     }

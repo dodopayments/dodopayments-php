@@ -18,6 +18,9 @@ use Dodopayments\Customers\CustomerListEntitlementGrantsParams\IntegrationType;
 use Dodopayments\Customers\CustomerListEntitlementGrantsParams\Status;
 use Dodopayments\Customers\CustomerListEntitlementsResponse;
 use Dodopayments\Customers\CustomerListParams;
+use Dodopayments\Customers\CustomerListParams\BillingCountry;
+use Dodopayments\Customers\CustomerListParams\SortBy;
+use Dodopayments\Customers\CustomerListParams\SortOrder;
 use Dodopayments\Customers\CustomerRetrievePaymentMethodsParams;
 use Dodopayments\Customers\CustomerUpdateParams;
 use Dodopayments\DefaultPageNumberPagination;
@@ -139,12 +142,18 @@ final class CustomersRawService implements CustomersRawContract
      * @api
      *
      * @param array{
+     *   billingCountry?: list<BillingCountry|value-of<BillingCountry>>,
      *   createdAtGte?: \DateTimeInterface,
      *   createdAtLte?: \DateTimeInterface,
      *   email?: string,
+     *   hasActiveSubscription?: bool,
+     *   hasSucceededPayment?: bool,
      *   name?: string,
      *   pageNumber?: int,
      *   pageSize?: int,
+     *   q?: string,
+     *   sortBy?: SortBy|value-of<SortBy>,
+     *   sortOrder?: SortOrder|value-of<SortOrder>,
      * }|CustomerListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -168,10 +177,15 @@ final class CustomersRawService implements CustomersRawContract
             query: Util::array_transform_keys(
                 $parsed,
                 [
+                    'billingCountry' => 'billing_country',
                     'createdAtGte' => 'created_at_gte',
                     'createdAtLte' => 'created_at_lte',
+                    'hasActiveSubscription' => 'has_active_subscription',
+                    'hasSucceededPayment' => 'has_succeeded_payment',
                     'pageNumber' => 'page_number',
                     'pageSize' => 'page_size',
+                    'sortBy' => 'sort_by',
+                    'sortOrder' => 'sort_order',
                 ],
             ),
             options: $options,

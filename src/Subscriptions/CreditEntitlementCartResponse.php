@@ -21,6 +21,7 @@ use Dodopayments\CreditEntitlements\CbbOverageBehavior;
  *   creditEntitlementID: string,
  *   creditEntitlementName: string,
  *   creditsAmount: string,
+ *   expiresAtRenewal: bool,
  *   overageBalance: string,
  *   overageBehavior: CbbOverageBehavior|value-of<CbbOverageBehavior>,
  *   overageEnabled: bool,
@@ -58,6 +59,12 @@ final class CreditEntitlementCartResponse implements BaseModel
 
     #[Required('credits_amount')]
     public string $creditsAmount;
+
+    /**
+     * Whether the unused credits expire at the next renewal or plan change.
+     */
+    #[Required('expires_at_renewal')]
+    public bool $expiresAtRenewal;
 
     /**
      * Customer's current overage balance for this entitlement.
@@ -155,6 +162,7 @@ final class CreditEntitlementCartResponse implements BaseModel
      *   creditEntitlementID: ...,
      *   creditEntitlementName: ...,
      *   creditsAmount: ...,
+     *   expiresAtRenewal: ...,
      *   overageBalance: ...,
      *   overageBehavior: ...,
      *   overageEnabled: ...,
@@ -173,6 +181,7 @@ final class CreditEntitlementCartResponse implements BaseModel
      *   ->withCreditEntitlementID(...)
      *   ->withCreditEntitlementName(...)
      *   ->withCreditsAmount(...)
+     *   ->withExpiresAtRenewal(...)
      *   ->withOverageBalance(...)
      *   ->withOverageBehavior(...)
      *   ->withOverageEnabled(...)
@@ -201,6 +210,7 @@ final class CreditEntitlementCartResponse implements BaseModel
         string $creditEntitlementID,
         string $creditEntitlementName,
         string $creditsAmount,
+        bool $expiresAtRenewal,
         string $overageBalance,
         CbbOverageBehavior|string $overageBehavior,
         bool $overageEnabled,
@@ -224,6 +234,7 @@ final class CreditEntitlementCartResponse implements BaseModel
         $self['creditEntitlementID'] = $creditEntitlementID;
         $self['creditEntitlementName'] = $creditEntitlementName;
         $self['creditsAmount'] = $creditsAmount;
+        $self['expiresAtRenewal'] = $expiresAtRenewal;
         $self['overageBalance'] = $overageBalance;
         $self['overageBehavior'] = $overageBehavior;
         $self['overageEnabled'] = $overageEnabled;
@@ -279,6 +290,17 @@ final class CreditEntitlementCartResponse implements BaseModel
     {
         $self = clone $this;
         $self['creditsAmount'] = $creditsAmount;
+
+        return $self;
+    }
+
+    /**
+     * Whether the unused credits expire at the next renewal or plan change.
+     */
+    public function withExpiresAtRenewal(bool $expiresAtRenewal): self
+    {
+        $self = clone $this;
+        $self['expiresAtRenewal'] = $expiresAtRenewal;
 
         return $self;
     }
