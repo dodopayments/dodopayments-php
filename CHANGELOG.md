@@ -1,5 +1,13 @@
 # Changelog
 
+## [6.41.0](https://github.com/dodopayments/dodopayments-php/compare/v6.40.0...v6.41.0) (2026-12-21)
+
+
+### Features
+
+* **api:** list search, sort and filters, dispute and refund fees; sync spec to prod 1.128.10 ([2bc426b](https://github.com/dodopayments/dodopayments-php/commit/2bc426b1e8e2ea06dd75936b3bb3d8d63d4d2020))
+* **api:** list search, sort and filters, dispute and refund fees; sync spec to prod 1.128.10 ([cec2996](https://github.com/dodopayments/dodopayments-php/commit/cec299613b23603703bd127a6264b46debd89295))
+
 ## [6.40.0](https://github.com/dodopayments/dodopayments-php/compare/v6.39.0...v6.40.0) (2026-12-18)
 
 
