@@ -13,7 +13,6 @@ use Dodopayments\Payments\PaymentListParams\Currency;
 use Dodopayments\Payments\PaymentListParams\SortBy;
 use Dodopayments\Payments\PaymentListParams\SortOrder;
 use Dodopayments\Payments\PaymentListParams\Status;
-use Dodopayments\Payments\PaymentListParams\Status1;
 
 /**
  * @see Dodopayments\Services\PaymentsService::list()
@@ -36,7 +35,7 @@ use Dodopayments\Payments\PaymentListParams\Status1;
  *   sortBy?: null|SortBy|value-of<SortBy>,
  *   sortOrder?: null|SortOrder|value-of<SortOrder>,
  *   status?: null|Status|value-of<Status>,
- *   statuses?: list<Status1|value-of<Status1>>|null,
+ *   statuses?: list<IntentStatus|value-of<IntentStatus>>|null,
  *   subscriptionID?: string|null,
  *   totalAmountGte?: int|null,
  *   totalAmountLte?: int|null,
@@ -182,9 +181,9 @@ final class PaymentListParams implements BaseModel
      * Filter by more than one status. Each payment in the list has one of these statuses.
      * With `status`, each payment must also have that status.
      *
-     * @var list<value-of<Status1>>|null $statuses
+     * @var list<value-of<IntentStatus>>|null $statuses
      */
-    #[Optional(list: Status1::class)]
+    #[Optional(list: IntentStatus::class)]
     public ?array $statuses;
 
     /**
@@ -224,7 +223,7 @@ final class PaymentListParams implements BaseModel
      * @param SortBy|value-of<SortBy>|null $sortBy
      * @param SortOrder|value-of<SortOrder>|null $sortOrder
      * @param Status|value-of<Status>|null $status
-     * @param list<Status1|value-of<Status1>>|null $statuses
+     * @param list<IntentStatus|value-of<IntentStatus>>|null $statuses
      */
     public static function with(
         ?array $billingCountry = null,
@@ -495,7 +494,7 @@ final class PaymentListParams implements BaseModel
      * Filter by more than one status. Each payment in the list has one of these statuses.
      * With `status`, each payment must also have that status.
      *
-     * @param list<Status1|value-of<Status1>> $statuses
+     * @param list<IntentStatus|value-of<IntentStatus>> $statuses
      */
     public function withStatuses(array $statuses): self
     {

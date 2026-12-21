@@ -19,7 +19,7 @@ use Dodopayments\Refunds\RefundListParams\BillingCountry;
 use Dodopayments\Refunds\RefundListParams\SortBy;
 use Dodopayments\Refunds\RefundListParams\SortOrder;
 use Dodopayments\Refunds\RefundListParams\Status;
-use Dodopayments\Refunds\RefundListParams\Status1;
+use Dodopayments\Refunds\RefundStatus;
 use Dodopayments\RequestOptions;
 use Dodopayments\ServiceContracts\RefundsRawContract;
 
@@ -111,7 +111,7 @@ final class RefundsRawService implements RefundsRawContract
      *   sortBy?: SortBy|value-of<SortBy>,
      *   sortOrder?: SortOrder|value-of<SortOrder>,
      *   status?: Status|value-of<Status>,
-     *   statuses?: list<Status1|value-of<Status1>>,
+     *   statuses?: list<RefundStatus|value-of<RefundStatus>>,
      *   subscriptionID?: string,
      * }|RefundListParams $params
      * @param RequestOpts|null $requestOptions

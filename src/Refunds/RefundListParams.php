@@ -13,7 +13,6 @@ use Dodopayments\Refunds\RefundListParams\Currency;
 use Dodopayments\Refunds\RefundListParams\SortBy;
 use Dodopayments\Refunds\RefundListParams\SortOrder;
 use Dodopayments\Refunds\RefundListParams\Status;
-use Dodopayments\Refunds\RefundListParams\Status1;
 
 /**
  * @see Dodopayments\Services\RefundsService::list()
@@ -32,7 +31,7 @@ use Dodopayments\Refunds\RefundListParams\Status1;
  *   sortBy?: null|SortBy|value-of<SortBy>,
  *   sortOrder?: null|SortOrder|value-of<SortOrder>,
  *   status?: null|Status|value-of<Status>,
- *   statuses?: list<Status1|value-of<Status1>>|null,
+ *   statuses?: list<RefundStatus|value-of<RefundStatus>>|null,
  *   subscriptionID?: string|null,
  * }
  */
@@ -141,9 +140,9 @@ final class RefundListParams implements BaseModel
      * Filter by more than one status. Each refund in the list has one of these statuses.
      * With `status`, each refund must also have that status.
      *
-     * @var list<value-of<Status1>>|null $statuses
+     * @var list<value-of<RefundStatus>>|null $statuses
      */
-    #[Optional(list: Status1::class)]
+    #[Optional(list: RefundStatus::class)]
     public ?array $statuses;
 
     /**
@@ -167,7 +166,7 @@ final class RefundListParams implements BaseModel
      * @param SortBy|value-of<SortBy>|null $sortBy
      * @param SortOrder|value-of<SortOrder>|null $sortOrder
      * @param Status|value-of<Status>|null $status
-     * @param list<Status1|value-of<Status1>>|null $statuses
+     * @param list<RefundStatus|value-of<RefundStatus>>|null $statuses
      */
     public static function with(
         ?int $amountGte = null,
@@ -371,7 +370,7 @@ final class RefundListParams implements BaseModel
      * Filter by more than one status. Each refund in the list has one of these statuses.
      * With `status`, each refund must also have that status.
      *
-     * @param list<Status1|value-of<Status1>> $statuses
+     * @param list<RefundStatus|value-of<RefundStatus>> $statuses
      */
     public function withStatuses(array $statuses): self
     {

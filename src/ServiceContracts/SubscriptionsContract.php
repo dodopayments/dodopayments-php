@@ -33,7 +33,6 @@ use Dodopayments\Subscriptions\SubscriptionListParams\PaymentFrequencyInterval;
 use Dodopayments\Subscriptions\SubscriptionListParams\SortBy;
 use Dodopayments\Subscriptions\SubscriptionListParams\SortOrder;
 use Dodopayments\Subscriptions\SubscriptionListParams\Status;
-use Dodopayments\Subscriptions\SubscriptionListParams\Status1;
 use Dodopayments\Subscriptions\SubscriptionListResponse;
 use Dodopayments\Subscriptions\SubscriptionNewResponse;
 use Dodopayments\Subscriptions\SubscriptionPreviewChangePlanResponse;
@@ -279,7 +278,7 @@ interface SubscriptionsContract
      * `subscription_id` order. These orders also follow `sort_order`.
      * @param SortOrder|value-of<SortOrder> $sortOrder The direction of the sort. The default is `desc`.
      * @param Status|value-of<Status> $status Filter by status
-     * @param list<Status1|value-of<Status1>> $statuses Filter by more than one status. Each subscription in the list has one of these
+     * @param list<SubscriptionStatus|value-of<SubscriptionStatus>> $statuses Filter by more than one status. Each subscription in the list has one of these
      * statuses. With `status`, each subscription must also have that status.
      * @param RequestOpts|null $requestOptions
      *

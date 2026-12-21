@@ -11,6 +11,7 @@ use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Misc\Currency;
 use Dodopayments\Payments\AttachExistingCustomer;
 use Dodopayments\Payments\BillingAddress;
+use Dodopayments\Payments\IntentStatus;
 use Dodopayments\Payments\ManualRetry;
 use Dodopayments\Payments\ManualRetryState;
 use Dodopayments\Payments\NewCustomer;
@@ -21,7 +22,6 @@ use Dodopayments\Payments\PaymentListParams\BillingCountry;
 use Dodopayments\Payments\PaymentListParams\SortBy;
 use Dodopayments\Payments\PaymentListParams\SortOrder;
 use Dodopayments\Payments\PaymentListParams\Status;
-use Dodopayments\Payments\PaymentListParams\Status1;
 use Dodopayments\Payments\PaymentListResponse;
 use Dodopayments\Payments\PaymentMethodTypes;
 use Dodopayments\Payments\PaymentNewResponse;
@@ -200,7 +200,7 @@ final class PaymentsService implements PaymentsContract
      * orders also follow `sort_order`.
      * @param SortOrder|value-of<SortOrder> $sortOrder The direction of the sort. The default is `desc`.
      * @param Status|value-of<Status> $status Filter by status
-     * @param list<Status1|value-of<Status1>> $statuses Filter by more than one status. Each payment in the list has one of these statuses.
+     * @param list<IntentStatus|value-of<IntentStatus>> $statuses Filter by more than one status. Each payment in the list has one of these statuses.
      * With `status`, each payment must also have that status.
      * @param string $subscriptionID Filter by subscription id
      * @param int $totalAmountGte get the payments with a `total_amount` that is equal to or more than this value,

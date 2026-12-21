@@ -14,7 +14,6 @@ use Dodopayments\Subscriptions\SubscriptionListParams\PaymentFrequencyInterval;
 use Dodopayments\Subscriptions\SubscriptionListParams\SortBy;
 use Dodopayments\Subscriptions\SubscriptionListParams\SortOrder;
 use Dodopayments\Subscriptions\SubscriptionListParams\Status;
-use Dodopayments\Subscriptions\SubscriptionListParams\Status1;
 
 /**
  * @see Dodopayments\Services\SubscriptionsService::list()
@@ -40,7 +39,7 @@ use Dodopayments\Subscriptions\SubscriptionListParams\Status1;
  *   sortBy?: null|SortBy|value-of<SortBy>,
  *   sortOrder?: null|SortOrder|value-of<SortOrder>,
  *   status?: null|Status|value-of<Status>,
- *   statuses?: list<Status1|value-of<Status1>>|null,
+ *   statuses?: list<SubscriptionStatus|value-of<SubscriptionStatus>>|null,
  * }
  */
 final class SubscriptionListParams implements BaseModel
@@ -197,9 +196,9 @@ final class SubscriptionListParams implements BaseModel
      * Filter by more than one status. Each subscription in the list has one of these
      * statuses. With `status`, each subscription must also have that status.
      *
-     * @var list<value-of<Status1>>|null $statuses
+     * @var list<value-of<SubscriptionStatus>>|null $statuses
      */
-    #[Optional(list: Status1::class)]
+    #[Optional(list: SubscriptionStatus::class)]
     public ?array $statuses;
 
     public function __construct()
@@ -218,7 +217,7 @@ final class SubscriptionListParams implements BaseModel
      * @param SortBy|value-of<SortBy>|null $sortBy
      * @param SortOrder|value-of<SortOrder>|null $sortOrder
      * @param Status|value-of<Status>|null $status
-     * @param list<Status1|value-of<Status1>>|null $statuses
+     * @param list<SubscriptionStatus|value-of<SubscriptionStatus>>|null $statuses
      */
     public static function with(
         ?array $billingCountry = null,
@@ -524,7 +523,7 @@ final class SubscriptionListParams implements BaseModel
      * Filter by more than one status. Each subscription in the list has one of these
      * statuses. With `status`, each subscription must also have that status.
      *
-     * @param list<Status1|value-of<Status1>> $statuses
+     * @param list<SubscriptionStatus|value-of<SubscriptionStatus>> $statuses
      */
     public function withStatuses(array $statuses): self
     {

@@ -38,7 +38,6 @@ use Dodopayments\Subscriptions\SubscriptionListParams\PaymentFrequencyInterval;
 use Dodopayments\Subscriptions\SubscriptionListParams\SortBy;
 use Dodopayments\Subscriptions\SubscriptionListParams\SortOrder;
 use Dodopayments\Subscriptions\SubscriptionListParams\Status;
-use Dodopayments\Subscriptions\SubscriptionListParams\Status1;
 use Dodopayments\Subscriptions\SubscriptionListResponse;
 use Dodopayments\Subscriptions\SubscriptionNewResponse;
 use Dodopayments\Subscriptions\SubscriptionPreviewChangePlanParams;
@@ -244,7 +243,7 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
      *   sortBy?: SortBy|value-of<SortBy>,
      *   sortOrder?: SortOrder|value-of<SortOrder>,
      *   status?: value-of<Status>,
-     *   statuses?: list<Status1|value-of<Status1>>,
+     *   statuses?: list<SubscriptionStatus|value-of<SubscriptionStatus>>,
      * }|SubscriptionListParams $params
      * @param RequestOpts|null $requestOptions
      *

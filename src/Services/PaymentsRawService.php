@@ -10,6 +10,7 @@ use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
 use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Payments\BillingAddress;
+use Dodopayments\Payments\IntentStatus;
 use Dodopayments\Payments\ManualRetry;
 use Dodopayments\Payments\ManualRetryState;
 use Dodopayments\Payments\OneTimeProductCartItem;
@@ -22,7 +23,6 @@ use Dodopayments\Payments\PaymentListParams\Currency;
 use Dodopayments\Payments\PaymentListParams\SortBy;
 use Dodopayments\Payments\PaymentListParams\SortOrder;
 use Dodopayments\Payments\PaymentListParams\Status;
-use Dodopayments\Payments\PaymentListParams\Status1;
 use Dodopayments\Payments\PaymentListResponse;
 use Dodopayments\Payments\PaymentMethodTypes;
 use Dodopayments\Payments\PaymentNewResponse;
@@ -140,7 +140,7 @@ final class PaymentsRawService implements PaymentsRawContract
      *   sortBy?: SortBy|value-of<SortBy>,
      *   sortOrder?: SortOrder|value-of<SortOrder>,
      *   status?: value-of<Status>,
-     *   statuses?: list<Status1|value-of<Status1>>,
+     *   statuses?: list<IntentStatus|value-of<IntentStatus>>,
      *   subscriptionID?: string,
      *   totalAmountGte?: int,
      *   totalAmountLte?: int,

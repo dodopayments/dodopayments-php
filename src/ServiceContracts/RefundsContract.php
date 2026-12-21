@@ -14,7 +14,7 @@ use Dodopayments\Refunds\RefundListParams\BillingCountry;
 use Dodopayments\Refunds\RefundListParams\SortBy;
 use Dodopayments\Refunds\RefundListParams\SortOrder;
 use Dodopayments\Refunds\RefundListParams\Status;
-use Dodopayments\Refunds\RefundListParams\Status1;
+use Dodopayments\Refunds\RefundStatus;
 use Dodopayments\RequestOptions;
 
 /**
@@ -82,7 +82,7 @@ interface RefundsContract
      * order, then in `refund_id` order. These orders also follow `sort_order`.
      * @param SortOrder|value-of<SortOrder> $sortOrder The direction of the sort. The default is `desc`.
      * @param Status|value-of<Status> $status Filter by status
-     * @param list<Status1|value-of<Status1>> $statuses Filter by more than one status. Each refund in the list has one of these statuses.
+     * @param list<RefundStatus|value-of<RefundStatus>> $statuses Filter by more than one status. Each refund in the list has one of these statuses.
      * With `status`, each refund must also have that status.
      * @param string $subscriptionID Filter by subscription id
      * @param RequestOpts|null $requestOptions
