@@ -74,8 +74,15 @@ final class ProductsTest extends TestCase
                 [
                     'creditEntitlementID' => 'credit_entitlement_id',
                     'creditsAmount' => 'credits_amount',
+                    'autoTopUp' => [
+                        'enabled' => true,
+                        'credits' => 'credits',
+                        'maxRefillsPerPeriod' => 0,
+                        'threshold' => 'threshold',
+                    ],
                     'currency' => Currency::AED,
                     'expiresAfterDays' => 0,
+                    'expiresAtRenewal' => true,
                     'lowBalanceThresholdPercent' => 0,
                     'maxRolloverCount' => 0,
                     'overageBehavior' => CbbOverageBehavior::FORGIVE_AT_RESET,

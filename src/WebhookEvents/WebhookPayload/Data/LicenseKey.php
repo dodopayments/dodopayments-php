@@ -25,6 +25,7 @@ use Dodopayments\LicenseKeys\LicenseKeyStatus;
  *   status: LicenseKeyStatus|value-of<LicenseKeyStatus>,
  *   activationsLimit?: int|null,
  *   expiresAt?: \DateTimeInterface|null,
+ *   externalLicenseID?: string|null,
  *   paymentID?: string|null,
  *   subscriptionID?: string|null,
  *   payloadType: 'LicenseKey',
@@ -112,6 +113,12 @@ final class LicenseKey implements BaseModel
     public ?\DateTimeInterface $expiresAt;
 
     /**
+     * The ID of the license key on the platform that you used before Dodo, if you gave one.
+     */
+    #[Optional('external_license_id', nullable: true)]
+    public ?string $externalLicenseID;
+
+    /**
      * The unique identifier of the payment associated with the license key, if any.
      */
     #[Optional('payment_id', nullable: true)]
@@ -184,6 +191,7 @@ final class LicenseKey implements BaseModel
         LicenseKeyStatus|string $status,
         ?int $activationsLimit = null,
         ?\DateTimeInterface $expiresAt = null,
+        ?string $externalLicenseID = null,
         ?string $paymentID = null,
         ?string $subscriptionID = null,
     ): self {
@@ -202,6 +210,7 @@ final class LicenseKey implements BaseModel
 
         null !== $activationsLimit && $self['activationsLimit'] = $activationsLimit;
         null !== $expiresAt && $self['expiresAt'] = $expiresAt;
+        null !== $externalLicenseID && $self['externalLicenseID'] = $externalLicenseID;
         null !== $paymentID && $self['paymentID'] = $paymentID;
         null !== $subscriptionID && $self['subscriptionID'] = $subscriptionID;
 
@@ -338,6 +347,17 @@ final class LicenseKey implements BaseModel
     {
         $self = clone $this;
         $self['expiresAt'] = $expiresAt;
+
+        return $self;
+    }
+
+    /**
+     * The ID of the license key on the platform that you used before Dodo, if you gave one.
+     */
+    public function withExternalLicenseID(?string $externalLicenseID): self
+    {
+        $self = clone $this;
+        $self['externalLicenseID'] = $externalLicenseID;
 
         return $self;
     }

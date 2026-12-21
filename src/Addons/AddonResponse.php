@@ -24,6 +24,7 @@ use Dodopayments\Misc\TaxCategory;
  *   price: int,
  *   pricingModel: AddonPricingModel|value-of<AddonPricingModel>,
  *   taxCategory: TaxCategory|value-of<TaxCategory>,
+ *   trialBilling: AddonTrialBilling|value-of<AddonTrialBilling>,
  *   updatedAt: \DateTimeInterface,
  *   description?: string|null,
  *   image?: string|null,
@@ -99,6 +100,14 @@ final class AddonResponse implements BaseModel
     public string $taxCategory;
 
     /**
+     * When the addon bills in a trial of its subscription.
+     *
+     * @var value-of<AddonTrialBilling> $trialBilling
+     */
+    #[Required('trial_billing', enum: AddonTrialBilling::class)]
+    public string $trialBilling;
+
+    /**
      * Updated time.
      */
     #[Required('updated_at')]
@@ -145,6 +154,7 @@ final class AddonResponse implements BaseModel
      *   price: ...,
      *   pricingModel: ...,
      *   taxCategory: ...,
+     *   trialBilling: ...,
      *   updatedAt: ...,
      * )
      * ```
@@ -162,6 +172,7 @@ final class AddonResponse implements BaseModel
      *   ->withPrice(...)
      *   ->withPricingModel(...)
      *   ->withTaxCategory(...)
+     *   ->withTrialBilling(...)
      *   ->withUpdatedAt(...)
      * ```
      */
@@ -178,6 +189,7 @@ final class AddonResponse implements BaseModel
      * @param Currency|value-of<Currency> $currency
      * @param AddonPricingModel|value-of<AddonPricingModel> $pricingModel
      * @param TaxCategory|value-of<TaxCategory> $taxCategory
+     * @param AddonTrialBilling|value-of<AddonTrialBilling> $trialBilling
      * @param list<AddonPriceTier|AddonPriceTierShape>|null $priceTiers
      */
     public static function with(
@@ -190,6 +202,7 @@ final class AddonResponse implements BaseModel
         int $price,
         AddonPricingModel|string $pricingModel,
         TaxCategory|string $taxCategory,
+        AddonTrialBilling|string $trialBilling,
         \DateTimeInterface $updatedAt,
         ?string $description = null,
         ?string $image = null,
@@ -207,6 +220,7 @@ final class AddonResponse implements BaseModel
         $self['price'] = $price;
         $self['pricingModel'] = $pricingModel;
         $self['taxCategory'] = $taxCategory;
+        $self['trialBilling'] = $trialBilling;
         $self['updatedAt'] = $updatedAt;
 
         null !== $description && $self['description'] = $description;
@@ -321,6 +335,20 @@ final class AddonResponse implements BaseModel
     {
         $self = clone $this;
         $self['taxCategory'] = $taxCategory;
+
+        return $self;
+    }
+
+    /**
+     * When the addon bills in a trial of its subscription.
+     *
+     * @param AddonTrialBilling|value-of<AddonTrialBilling> $trialBilling
+     */
+    public function withTrialBilling(
+        AddonTrialBilling|string $trialBilling
+    ): self {
+        $self = clone $this;
+        $self['trialBilling'] = $trialBilling;
 
         return $self;
     }

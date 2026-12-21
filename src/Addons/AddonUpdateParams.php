@@ -27,6 +27,7 @@ use Dodopayments\Misc\TaxCategory;
  *   priceTiers?: list<AddonPriceTier|AddonPriceTierShape>|null,
  *   pricingModel?: null|AddonPricingModel|value-of<AddonPricingModel>,
  *   taxCategory?: null|TaxCategory|value-of<TaxCategory>,
+ *   trialBilling?: null|AddonTrialBilling|value-of<AddonTrialBilling>,
  * }
  */
 final class AddonUpdateParams implements BaseModel
@@ -111,6 +112,15 @@ final class AddonUpdateParams implements BaseModel
     #[Optional('tax_category', enum: TaxCategory::class, nullable: true)]
     public ?string $taxCategory;
 
+    /**
+     * When the addon bills in a trial of its subscription. Omit it to keep the current value.
+     * A change applies to new signups and later changes, not to complete charges.
+     *
+     * @var value-of<AddonTrialBilling>|null $trialBilling
+     */
+    #[Optional('trial_billing', enum: AddonTrialBilling::class, nullable: true)]
+    public ?string $trialBilling;
+
     public function __construct()
     {
         $this->initialize();
@@ -125,6 +135,7 @@ final class AddonUpdateParams implements BaseModel
      * @param list<AddonPriceTier|AddonPriceTierShape>|null $priceTiers
      * @param AddonPricingModel|value-of<AddonPricingModel>|null $pricingModel
      * @param TaxCategory|value-of<TaxCategory>|null $taxCategory
+     * @param AddonTrialBilling|value-of<AddonTrialBilling>|null $trialBilling
      */
     public static function with(
         Currency|string|null $currency = null,
@@ -137,6 +148,7 @@ final class AddonUpdateParams implements BaseModel
         ?array $priceTiers = null,
         AddonPricingModel|string|null $pricingModel = null,
         TaxCategory|string|null $taxCategory = null,
+        AddonTrialBilling|string|null $trialBilling = null,
     ): self {
         $self = new self;
 
@@ -150,6 +162,7 @@ final class AddonUpdateParams implements BaseModel
         null !== $priceTiers && $self['priceTiers'] = $priceTiers;
         null !== $pricingModel && $self['pricingModel'] = $pricingModel;
         null !== $taxCategory && $self['taxCategory'] = $taxCategory;
+        null !== $trialBilling && $self['trialBilling'] = $trialBilling;
 
         return $self;
     }
@@ -277,6 +290,21 @@ final class AddonUpdateParams implements BaseModel
     {
         $self = clone $this;
         $self['taxCategory'] = $taxCategory;
+
+        return $self;
+    }
+
+    /**
+     * When the addon bills in a trial of its subscription. Omit it to keep the current value.
+     * A change applies to new signups and later changes, not to complete charges.
+     *
+     * @param AddonTrialBilling|value-of<AddonTrialBilling>|null $trialBilling
+     */
+    public function withTrialBilling(
+        AddonTrialBilling|string|null $trialBilling
+    ): self {
+        $self = clone $this;
+        $self['trialBilling'] = $trialBilling;
 
         return $self;
     }

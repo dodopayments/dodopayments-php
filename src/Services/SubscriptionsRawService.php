@@ -10,7 +10,6 @@ use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
 use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Invoices\CollectionMethod;
-use Dodopayments\Misc\Currency;
 use Dodopayments\Payments\OneTimeProductCartItem;
 use Dodopayments\Payments\PaymentMethodTypes;
 use Dodopayments\RequestOptions;
@@ -33,7 +32,13 @@ use Dodopayments\Subscriptions\SubscriptionCreateParams;
 use Dodopayments\Subscriptions\SubscriptionGetCreditUsageResponse;
 use Dodopayments\Subscriptions\SubscriptionGetUsageHistoryResponse;
 use Dodopayments\Subscriptions\SubscriptionListParams;
+use Dodopayments\Subscriptions\SubscriptionListParams\BillingCountry;
+use Dodopayments\Subscriptions\SubscriptionListParams\Currency;
+use Dodopayments\Subscriptions\SubscriptionListParams\PaymentFrequencyInterval;
+use Dodopayments\Subscriptions\SubscriptionListParams\SortBy;
+use Dodopayments\Subscriptions\SubscriptionListParams\SortOrder;
 use Dodopayments\Subscriptions\SubscriptionListParams\Status;
+use Dodopayments\Subscriptions\SubscriptionListParams\Status1;
 use Dodopayments\Subscriptions\SubscriptionListResponse;
 use Dodopayments\Subscriptions\SubscriptionNewResponse;
 use Dodopayments\Subscriptions\SubscriptionPreviewChangePlanParams;
@@ -51,6 +56,7 @@ use Dodopayments\Subscriptions\SubscriptionUpdateParams\DisableOnDemand;
 use Dodopayments\Subscriptions\SubscriptionUpdatePaymentMethodParams;
 use Dodopayments\Subscriptions\SubscriptionUpdatePaymentMethodResponse;
 use Dodopayments\Subscriptions\TimeInterval;
+use Dodopayments\Subscriptions\UsageThresholdFailureAction;
 
 /**
  * @phpstan-import-type CustomerRequestShape from \Dodopayments\Payments\CustomerRequest
@@ -89,7 +95,7 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
      *   quantity: int,
      *   addons?: list<AttachAddon|AttachAddonShape>|null,
      *   allowedPaymentMethodTypes?: list<PaymentMethodTypes|value-of<PaymentMethodTypes>>|null,
-     *   billingCurrency?: value-of<Currency>,
+     *   billingCurrency?: value-of<\Dodopayments\Misc\Currency>,
      *   customerBusinessName?: string|null,
      *   discountCode?: string|null,
      *   discountCodes?: list<string>|null,
@@ -185,6 +191,8 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
      *   subscriptionPeriodCount?: int|null,
      *   subscriptionPeriodInterval?: TimeInterval|value-of<TimeInterval>|null,
      *   taxID?: string|null,
+     *   usageThresholdAmount?: int|null,
+     *   usageThresholdFailureAction?: UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null,
      * }|SubscriptionUpdateParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -216,16 +224,27 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
      * @api
      *
      * @param array{
+     *   billingCountry?: list<BillingCountry|value-of<BillingCountry>>,
      *   brandID?: string,
      *   cancelAtNextBillingDate?: bool,
      *   createdAtGte?: \DateTimeInterface,
      *   createdAtLte?: \DateTimeInterface,
+     *   currency?: value-of<Currency>,
      *   customerID?: string,
      *   locale?: string,
+     *   nextBillingDateGte?: \DateTimeInterface,
+     *   nextBillingDateLte?: \DateTimeInterface,
      *   pageNumber?: int,
      *   pageSize?: int,
+     *   paymentFrequencyInterval?: list<PaymentFrequencyInterval|value-of<PaymentFrequencyInterval>>,
      *   productID?: string,
+     *   q?: string,
+     *   recurringPreTaxAmountGte?: int,
+     *   recurringPreTaxAmountLte?: int,
+     *   sortBy?: SortBy|value-of<SortBy>,
+     *   sortOrder?: SortOrder|value-of<SortOrder>,
      *   status?: value-of<Status>,
+     *   statuses?: list<Status1|value-of<Status1>>,
      * }|SubscriptionListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -249,14 +268,22 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
             query: Util::array_transform_keys(
                 $parsed,
                 [
+                    'billingCountry' => 'billing_country',
                     'brandID' => 'brand_id',
                     'cancelAtNextBillingDate' => 'cancel_at_next_billing_date',
                     'createdAtGte' => 'created_at_gte',
                     'createdAtLte' => 'created_at_lte',
                     'customerID' => 'customer_id',
+                    'nextBillingDateGte' => 'next_billing_date_gte',
+                    'nextBillingDateLte' => 'next_billing_date_lte',
                     'pageNumber' => 'page_number',
                     'pageSize' => 'page_size',
+                    'paymentFrequencyInterval' => 'payment_frequency_interval',
                     'productID' => 'product_id',
+                    'recurringPreTaxAmountGte' => 'recurring_pre_tax_amount_gte',
+                    'recurringPreTaxAmountLte' => 'recurring_pre_tax_amount_lte',
+                    'sortBy' => 'sort_by',
+                    'sortOrder' => 'sort_order',
                 ],
             ),
             options: $options,
@@ -345,7 +372,7 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
      *   adaptiveCurrencyFeesInclusive?: bool|null,
      *   customerBalanceConfig?: CustomerBalanceConfig|CustomerBalanceConfigShape|null,
      *   metadata?: array<string,MetadataItemShape>|null,
-     *   productCurrency?: value-of<Currency>,
+     *   productCurrency?: value-of<\Dodopayments\Misc\Currency>,
      *   productDescription?: string|null,
      * }|SubscriptionChargeParams $params
      * @param RequestOpts|null $requestOptions
@@ -560,7 +587,7 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
      *
      * @param array{
      *   collectionMethod: CollectionMethod|value-of<CollectionMethod>,
-     *   currency: value-of<Currency>,
+     *   currency: value-of<\Dodopayments\Misc\Currency>,
      *   customerID: string,
      *   productID: string,
      *   billingAddress?: BillingAddress|BillingAddressShape|null,

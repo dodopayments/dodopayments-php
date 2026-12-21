@@ -8,11 +8,15 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\CreditEntitlements\AutoTopUpRequest;
 use Dodopayments\Subscriptions\TimeInterval;
 
 /**
+ * @phpstan-import-type AutoTopUpRequestShape from \Dodopayments\CreditEntitlements\AutoTopUpRequest
+ *
  * @phpstan-type CreditEntitlementCartShape = array{
  *   creditEntitlementID: string,
+ *   autoTopUp?: null|AutoTopUpRequest|AutoTopUpRequestShape,
  *   creditsAmount?: string|null,
  *   expiresAfterDays?: int|null,
  *   lowBalanceThresholdPercent?: int|null,
@@ -33,9 +37,21 @@ final class CreditEntitlementCart implements BaseModel
     #[Required('credit_entitlement_id')]
     public string $creditEntitlementID;
 
+    /**
+     * Auto top-up settings of this credit entitlement on the subscription. The object
+     * replaces all 4 settings.
+     */
+    #[Optional('auto_top_up', nullable: true)]
+    public ?AutoTopUpRequest $autoTopUp;
+
     #[Optional('credits_amount', nullable: true)]
     public ?string $creditsAmount;
 
+    /**
+     * The number of days until the credits of each new grant expire. On a row with
+     * `expires_at_renewal`, the credits also expire at the next renewal or plan change. The
+     * earlier time applies.
+     */
     #[Optional('expires_after_days', nullable: true)]
     public ?int $expiresAfterDays;
 
@@ -96,10 +112,12 @@ final class CreditEntitlementCart implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param AutoTopUpRequest|AutoTopUpRequestShape|null $autoTopUp
      * @param TimeInterval|value-of<TimeInterval>|null $rolloverTimeframeInterval
      */
     public static function with(
         string $creditEntitlementID,
+        AutoTopUpRequest|array|null $autoTopUp = null,
         ?string $creditsAmount = null,
         ?int $expiresAfterDays = null,
         ?int $lowBalanceThresholdPercent = null,
@@ -115,6 +133,7 @@ final class CreditEntitlementCart implements BaseModel
 
         $self['creditEntitlementID'] = $creditEntitlementID;
 
+        null !== $autoTopUp && $self['autoTopUp'] = $autoTopUp;
         null !== $creditsAmount && $self['creditsAmount'] = $creditsAmount;
         null !== $expiresAfterDays && $self['expiresAfterDays'] = $expiresAfterDays;
         null !== $lowBalanceThresholdPercent && $self['lowBalanceThresholdPercent'] = $lowBalanceThresholdPercent;
@@ -137,6 +156,20 @@ final class CreditEntitlementCart implements BaseModel
         return $self;
     }
 
+    /**
+     * Auto top-up settings of this credit entitlement on the subscription. The object
+     * replaces all 4 settings.
+     *
+     * @param AutoTopUpRequest|AutoTopUpRequestShape|null $autoTopUp
+     */
+    public function withAutoTopUp(AutoTopUpRequest|array|null $autoTopUp): self
+    {
+        $self = clone $this;
+        $self['autoTopUp'] = $autoTopUp;
+
+        return $self;
+    }
+
     public function withCreditsAmount(?string $creditsAmount): self
     {
         $self = clone $this;
@@ -145,6 +178,11 @@ final class CreditEntitlementCart implements BaseModel
         return $self;
     }
 
+    /**
+     * The number of days until the credits of each new grant expire. On a row with
+     * `expires_at_renewal`, the credits also expire at the next renewal or plan change. The
+     * earlier time applies.
+     */
     public function withExpiresAfterDays(?int $expiresAfterDays): self
     {
         $self = clone $this;

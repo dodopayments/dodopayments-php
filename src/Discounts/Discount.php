@@ -97,7 +97,7 @@ final class Discount implements BaseModel
     public bool $preserveOnPlanChange;
 
     /**
-     * List of product IDs to which this discount is restricted.
+     * The product IDs and the add-on IDs that this discount covers. Empty covers all items.
      *
      * @var list<string> $restrictedTo
      */
@@ -358,7 +358,7 @@ final class Discount implements BaseModel
     }
 
     /**
-     * List of product IDs to which this discount is restricted.
+     * The product IDs and the add-on IDs that this discount covers. Empty covers all items.
      *
      * @param list<string> $restrictedTo
      */

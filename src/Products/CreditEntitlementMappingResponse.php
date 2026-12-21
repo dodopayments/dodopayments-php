@@ -8,6 +8,7 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\CreditEntitlements\AutoTopUpResponse;
 use Dodopayments\CreditEntitlements\CbbOverageBehavior;
 use Dodopayments\Misc\Currency;
 use Dodopayments\Subscriptions\TimeInterval;
@@ -15,12 +16,16 @@ use Dodopayments\Subscriptions\TimeInterval;
 /**
  * Response struct for credit entitlement mapping.
  *
+ * @phpstan-import-type AutoTopUpResponseShape from \Dodopayments\CreditEntitlements\AutoTopUpResponse
+ *
  * @phpstan-type CreditEntitlementMappingResponseShape = array{
  *   id: string,
+ *   autoTopUp: AutoTopUpResponse|AutoTopUpResponseShape,
  *   creditEntitlementID: string,
  *   creditEntitlementName: string,
  *   creditEntitlementUnit: string,
  *   creditsAmount: string,
+ *   expiresAtRenewal: bool,
  *   overageBehavior: CbbOverageBehavior|value-of<CbbOverageBehavior>,
  *   overageEnabled: bool,
  *   prorationBehavior: CbbProrationBehavior|value-of<CbbProrationBehavior>,
@@ -50,6 +55,12 @@ final class CreditEntitlementMappingResponse implements BaseModel
     public string $id;
 
     /**
+     * Auto top-up defaults of the credit entitlement.
+     */
+    #[Required('auto_top_up')]
+    public AutoTopUpResponse $autoTopUp;
+
+    /**
      * ID of the credit entitlement.
      */
     #[Required('credit_entitlement_id')]
@@ -72,6 +83,12 @@ final class CreditEntitlementMappingResponse implements BaseModel
      */
     #[Required('credits_amount')]
     public string $creditsAmount;
+
+    /**
+     * Whether the unused subscription credits expire at the next renewal or plan change.
+     */
+    #[Required('expires_at_renewal')]
+    public bool $expiresAtRenewal;
 
     /**
      * Controls how overage is handled at billing cycle end.
@@ -182,10 +199,12 @@ final class CreditEntitlementMappingResponse implements BaseModel
      * ```
      * CreditEntitlementMappingResponse::with(
      *   id: ...,
+     *   autoTopUp: ...,
      *   creditEntitlementID: ...,
      *   creditEntitlementName: ...,
      *   creditEntitlementUnit: ...,
      *   creditsAmount: ...,
+     *   expiresAtRenewal: ...,
      *   overageBehavior: ...,
      *   overageEnabled: ...,
      *   prorationBehavior: ...,
@@ -199,10 +218,12 @@ final class CreditEntitlementMappingResponse implements BaseModel
      * ```
      * (new CreditEntitlementMappingResponse)
      *   ->withID(...)
+     *   ->withAutoTopUp(...)
      *   ->withCreditEntitlementID(...)
      *   ->withCreditEntitlementName(...)
      *   ->withCreditEntitlementUnit(...)
      *   ->withCreditsAmount(...)
+     *   ->withExpiresAtRenewal(...)
      *   ->withOverageBehavior(...)
      *   ->withOverageEnabled(...)
      *   ->withProrationBehavior(...)
@@ -220,6 +241,7 @@ final class CreditEntitlementMappingResponse implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param AutoTopUpResponse|AutoTopUpResponseShape $autoTopUp
      * @param CbbOverageBehavior|value-of<CbbOverageBehavior> $overageBehavior
      * @param CbbProrationBehavior|value-of<CbbProrationBehavior> $prorationBehavior
      * @param Currency|value-of<Currency>|null $currency
@@ -227,10 +249,12 @@ final class CreditEntitlementMappingResponse implements BaseModel
      */
     public static function with(
         string $id,
+        AutoTopUpResponse|array $autoTopUp,
         string $creditEntitlementID,
         string $creditEntitlementName,
         string $creditEntitlementUnit,
         string $creditsAmount,
+        bool $expiresAtRenewal,
         CbbOverageBehavior|string $overageBehavior,
         bool $overageEnabled,
         CbbProrationBehavior|string $prorationBehavior,
@@ -250,10 +274,12 @@ final class CreditEntitlementMappingResponse implements BaseModel
         $self = new self;
 
         $self['id'] = $id;
+        $self['autoTopUp'] = $autoTopUp;
         $self['creditEntitlementID'] = $creditEntitlementID;
         $self['creditEntitlementName'] = $creditEntitlementName;
         $self['creditEntitlementUnit'] = $creditEntitlementUnit;
         $self['creditsAmount'] = $creditsAmount;
+        $self['expiresAtRenewal'] = $expiresAtRenewal;
         $self['overageBehavior'] = $overageBehavior;
         $self['overageEnabled'] = $overageEnabled;
         $self['prorationBehavior'] = $prorationBehavior;
@@ -281,6 +307,19 @@ final class CreditEntitlementMappingResponse implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * Auto top-up defaults of the credit entitlement.
+     *
+     * @param AutoTopUpResponse|AutoTopUpResponseShape $autoTopUp
+     */
+    public function withAutoTopUp(AutoTopUpResponse|array $autoTopUp): self
+    {
+        $self = clone $this;
+        $self['autoTopUp'] = $autoTopUp;
 
         return $self;
     }
@@ -327,6 +366,17 @@ final class CreditEntitlementMappingResponse implements BaseModel
     {
         $self = clone $this;
         $self['creditsAmount'] = $creditsAmount;
+
+        return $self;
+    }
+
+    /**
+     * Whether the unused subscription credits expire at the next renewal or plan change.
+     */
+    public function withExpiresAtRenewal(bool $expiresAtRenewal): self
+    {
+        $self = clone $this;
+        $self['expiresAtRenewal'] = $expiresAtRenewal;
 
         return $self;
     }

@@ -8,6 +8,7 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\CreditEntitlements\AutoTopUpRequest;
 use Dodopayments\CreditEntitlements\CbbOverageBehavior;
 use Dodopayments\Misc\Currency;
 use Dodopayments\Subscriptions\TimeInterval;
@@ -15,11 +16,15 @@ use Dodopayments\Subscriptions\TimeInterval;
 /**
  * Request struct for attaching a credit entitlement to a product.
  *
+ * @phpstan-import-type AutoTopUpRequestShape from \Dodopayments\CreditEntitlements\AutoTopUpRequest
+ *
  * @phpstan-type AttachCreditEntitlementShape = array{
  *   creditEntitlementID: string,
  *   creditsAmount: string,
+ *   autoTopUp?: null|AutoTopUpRequest|AutoTopUpRequestShape,
  *   currency?: null|Currency|value-of<Currency>,
  *   expiresAfterDays?: int|null,
+ *   expiresAtRenewal?: bool|null,
  *   lowBalanceThresholdPercent?: int|null,
  *   maxRolloverCount?: int|null,
  *   overageBehavior?: null|CbbOverageBehavior|value-of<CbbOverageBehavior>,
@@ -53,6 +58,12 @@ final class AttachCreditEntitlement implements BaseModel
     public string $creditsAmount;
 
     /**
+     * Auto top-up defaults. A new subscription copies them. Null turns auto top-up off.
+     */
+    #[Optional('auto_top_up', nullable: true)]
+    public ?AutoTopUpRequest $autoTopUp;
+
+    /**
      * Currency for credit-related pricing.
      *
      * @var value-of<Currency>|null $currency
@@ -65,6 +76,16 @@ final class AttachCreditEntitlement implements BaseModel
      */
     #[Optional('expires_after_days', nullable: true)]
     public ?int $expiresAfterDays;
+
+    /**
+     * When true, the unused subscription credits expire at the next renewal or plan change, in
+     * the same step that grants the new credits. Do not set it with `expires_after_days`. Only
+     * for a subscription product. With `trial_credits`, `trial_credits_expire_after_trial` must be
+     * true. A subscription copies this value when it starts. When the subscription ends, the
+     * unused credits of its last allocation stay.
+     */
+    #[Optional('expires_at_renewal', nullable: true)]
+    public ?bool $expiresAtRenewal;
 
     /**
      * Balance threshold percentage for low balance notifications (0-100).
@@ -188,6 +209,7 @@ final class AttachCreditEntitlement implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param AutoTopUpRequest|AutoTopUpRequestShape|null $autoTopUp
      * @param Currency|value-of<Currency>|null $currency
      * @param CbbOverageBehavior|value-of<CbbOverageBehavior>|null $overageBehavior
      * @param CbbProrationBehavior|value-of<CbbProrationBehavior>|null $prorationBehavior
@@ -196,8 +218,10 @@ final class AttachCreditEntitlement implements BaseModel
     public static function with(
         string $creditEntitlementID,
         string $creditsAmount,
+        AutoTopUpRequest|array|null $autoTopUp = null,
         Currency|string|null $currency = null,
         ?int $expiresAfterDays = null,
+        ?bool $expiresAtRenewal = null,
         ?int $lowBalanceThresholdPercent = null,
         ?int $maxRolloverCount = null,
         CbbOverageBehavior|string|null $overageBehavior = null,
@@ -217,8 +241,10 @@ final class AttachCreditEntitlement implements BaseModel
         $self['creditEntitlementID'] = $creditEntitlementID;
         $self['creditsAmount'] = $creditsAmount;
 
+        null !== $autoTopUp && $self['autoTopUp'] = $autoTopUp;
         null !== $currency && $self['currency'] = $currency;
         null !== $expiresAfterDays && $self['expiresAfterDays'] = $expiresAfterDays;
+        null !== $expiresAtRenewal && $self['expiresAtRenewal'] = $expiresAtRenewal;
         null !== $lowBalanceThresholdPercent && $self['lowBalanceThresholdPercent'] = $lowBalanceThresholdPercent;
         null !== $maxRolloverCount && $self['maxRolloverCount'] = $maxRolloverCount;
         null !== $overageBehavior && $self['overageBehavior'] = $overageBehavior;
@@ -259,6 +285,19 @@ final class AttachCreditEntitlement implements BaseModel
     }
 
     /**
+     * Auto top-up defaults. A new subscription copies them. Null turns auto top-up off.
+     *
+     * @param AutoTopUpRequest|AutoTopUpRequestShape|null $autoTopUp
+     */
+    public function withAutoTopUp(AutoTopUpRequest|array|null $autoTopUp): self
+    {
+        $self = clone $this;
+        $self['autoTopUp'] = $autoTopUp;
+
+        return $self;
+    }
+
+    /**
      * Currency for credit-related pricing.
      *
      * @param Currency|value-of<Currency>|null $currency
@@ -278,6 +317,21 @@ final class AttachCreditEntitlement implements BaseModel
     {
         $self = clone $this;
         $self['expiresAfterDays'] = $expiresAfterDays;
+
+        return $self;
+    }
+
+    /**
+     * When true, the unused subscription credits expire at the next renewal or plan change, in
+     * the same step that grants the new credits. Do not set it with `expires_after_days`. Only
+     * for a subscription product. With `trial_credits`, `trial_credits_expire_after_trial` must be
+     * true. A subscription copies this value when it starts. When the subscription ends, the
+     * unused credits of its last allocation stay.
+     */
+    public function withExpiresAtRenewal(?bool $expiresAtRenewal): self
+    {
+        $self = clone $this;
+        $self['expiresAtRenewal'] = $expiresAtRenewal;
 
         return $self;
     }
