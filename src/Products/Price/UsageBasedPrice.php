@@ -11,6 +11,7 @@ use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\Misc\Currency;
 use Dodopayments\Products\AddMeterToPrice;
 use Dodopayments\Subscriptions\TimeInterval;
+use Dodopayments\Subscriptions\UsageThresholdFailureAction;
 
 /**
  * Usage Based price details.
@@ -30,6 +31,8 @@ use Dodopayments\Subscriptions\TimeInterval;
  *   meters?: list<AddMeterToPrice|AddMeterToPriceShape>|null,
  *   purchasingPowerParity?: bool|null,
  *   taxInclusive?: bool|null,
+ *   usageThresholdAmount?: int|null,
+ *   usageThresholdFailureAction?: null|UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>,
  * }
  */
 final class UsageBasedPrice implements BaseModel
@@ -144,6 +147,28 @@ final class UsageBasedPrice implements BaseModel
     public ?bool $taxInclusive;
 
     /**
+     * When the unbilled usage of a subscription reaches this amount, Dodo Payments charges the
+     * unbilled usage at once. Represented in the lowest denomination of the currency.
+     * A new subscription copies this value. Null turns it off. In a `PATCH`, no field keeps the
+     * current value.
+     */
+    #[Optional('usage_threshold_amount', nullable: true)]
+    public ?int $usageThresholdAmount;
+
+    /**
+     * The subscription status after a failed threshold payment. A new subscription copies this
+     * value. Defaults to `continue`. In a `PATCH`, no field keeps the current value.
+     *
+     * @var value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
+     */
+    #[Optional(
+        'usage_threshold_failure_action',
+        enum: UsageThresholdFailureAction::class,
+        nullable: true,
+    )]
+    public ?string $usageThresholdFailureAction;
+
+    /**
      * `new UsageBasedPrice()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -184,6 +209,7 @@ final class UsageBasedPrice implements BaseModel
      * @param TimeInterval|value-of<TimeInterval> $paymentFrequencyInterval
      * @param TimeInterval|value-of<TimeInterval> $subscriptionPeriodInterval
      * @param list<AddMeterToPrice|AddMeterToPriceShape>|null $meters
+     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
      */
     public static function with(
         Currency|string $currency,
@@ -197,6 +223,8 @@ final class UsageBasedPrice implements BaseModel
         ?array $meters = null,
         ?bool $purchasingPowerParity = null,
         ?bool $taxInclusive = null,
+        ?int $usageThresholdAmount = null,
+        UsageThresholdFailureAction|string|null $usageThresholdFailureAction = null,
     ): self {
         $self = new self;
 
@@ -212,6 +240,8 @@ final class UsageBasedPrice implements BaseModel
         null !== $meters && $self['meters'] = $meters;
         null !== $purchasingPowerParity && $self['purchasingPowerParity'] = $purchasingPowerParity;
         null !== $taxInclusive && $self['taxInclusive'] = $taxInclusive;
+        null !== $usageThresholdAmount && $self['usageThresholdAmount'] = $usageThresholdAmount;
+        null !== $usageThresholdFailureAction && $self['usageThresholdFailureAction'] = $usageThresholdFailureAction;
 
         return $self;
     }
@@ -383,6 +413,35 @@ final class UsageBasedPrice implements BaseModel
     {
         $self = clone $this;
         $self['taxInclusive'] = $taxInclusive;
+
+        return $self;
+    }
+
+    /**
+     * When the unbilled usage of a subscription reaches this amount, Dodo Payments charges the
+     * unbilled usage at once. Represented in the lowest denomination of the currency.
+     * A new subscription copies this value. Null turns it off. In a `PATCH`, no field keeps the
+     * current value.
+     */
+    public function withUsageThresholdAmount(?int $usageThresholdAmount): self
+    {
+        $self = clone $this;
+        $self['usageThresholdAmount'] = $usageThresholdAmount;
+
+        return $self;
+    }
+
+    /**
+     * The subscription status after a failed threshold payment. A new subscription copies this
+     * value. Defaults to `continue`. In a `PATCH`, no field keeps the current value.
+     *
+     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction
+     */
+    public function withUsageThresholdFailureAction(
+        UsageThresholdFailureAction|string|null $usageThresholdFailureAction
+    ): self {
+        $self = clone $this;
+        $self['usageThresholdFailureAction'] = $usageThresholdFailureAction;
 
         return $self;
     }

@@ -6,6 +6,7 @@ namespace Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCa
 
 use Dodopayments\Addons\AddonPricingModel;
 use Dodopayments\Addons\PriceBreakdown;
+use Dodopayments\CheckoutSessions\AppliedDiscount;
 use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
@@ -14,6 +15,7 @@ use Dodopayments\Misc\Currency;
 use Dodopayments\Misc\TaxCategory;
 
 /**
+ * @phpstan-import-type AppliedDiscountShape from \Dodopayments\CheckoutSessions\AppliedDiscount
  * @phpstan-import-type PriceBreakdownShape from \Dodopayments\Addons\PriceBreakdown
  *
  * @phpstan-type AddonShape = array{
@@ -30,6 +32,8 @@ use Dodopayments\Misc\TaxCategory;
  *   taxCategory: TaxCategory|value-of<TaxCategory>,
  *   taxInclusive: bool,
  *   taxRate: int,
+ *   appliedDiscounts?: list<AppliedDiscount|AppliedDiscountShape>|null,
+ *   billingStartsAt?: \DateTimeInterface|null,
  *   description?: string|null,
  *   discountAmount?: int|null,
  *   priceBreakdown?: null|PriceBreakdown|PriceBreakdownShape,
@@ -101,6 +105,22 @@ final class Addon implements BaseModel
 
     #[Required('tax_rate')]
     public int $taxRate;
+
+    /**
+     * The codes that reduce this add-on line, with the deduction of each code on the line.
+     * Absent when the add-on discounts are off.
+     *
+     * @var list<AppliedDiscount>|null $appliedDiscounts
+     */
+    #[Optional('applied_discounts', list: AppliedDiscount::class, nullable: true)]
+    public ?array $appliedDiscounts;
+
+    /**
+     * The trial end, when the add-on bills from the trial end: an At trial end add-on of a
+     * subscription in a trial. Absent in each other case.
+     */
+    #[Optional('billing_starts_at', nullable: true)]
+    public ?\DateTimeInterface $billingStartsAt;
 
     #[Optional(nullable: true)]
     public ?string $description;
@@ -176,6 +196,7 @@ final class Addon implements BaseModel
      * @param Currency|value-of<Currency> $ogCurrency
      * @param AddonPricingModel|value-of<AddonPricingModel> $pricingModel
      * @param TaxCategory|value-of<TaxCategory> $taxCategory
+     * @param list<AppliedDiscount|AppliedDiscountShape>|null $appliedDiscounts
      * @param PriceBreakdown|PriceBreakdownShape|null $priceBreakdown
      */
     public static function with(
@@ -192,6 +213,8 @@ final class Addon implements BaseModel
         TaxCategory|string $taxCategory,
         bool $taxInclusive,
         int $taxRate,
+        ?array $appliedDiscounts = null,
+        ?\DateTimeInterface $billingStartsAt = null,
         ?string $description = null,
         ?int $discountAmount = null,
         PriceBreakdown|array|null $priceBreakdown = null,
@@ -213,6 +236,8 @@ final class Addon implements BaseModel
         $self['taxInclusive'] = $taxInclusive;
         $self['taxRate'] = $taxRate;
 
+        null !== $appliedDiscounts && $self['appliedDiscounts'] = $appliedDiscounts;
+        null !== $billingStartsAt && $self['billingStartsAt'] = $billingStartsAt;
         null !== $description && $self['description'] = $description;
         null !== $discountAmount && $self['discountAmount'] = $discountAmount;
         null !== $priceBreakdown && $self['priceBreakdown'] = $priceBreakdown;
@@ -348,6 +373,33 @@ final class Addon implements BaseModel
     {
         $self = clone $this;
         $self['taxRate'] = $taxRate;
+
+        return $self;
+    }
+
+    /**
+     * The codes that reduce this add-on line, with the deduction of each code on the line.
+     * Absent when the add-on discounts are off.
+     *
+     * @param list<AppliedDiscount|AppliedDiscountShape>|null $appliedDiscounts
+     */
+    public function withAppliedDiscounts(?array $appliedDiscounts): self
+    {
+        $self = clone $this;
+        $self['appliedDiscounts'] = $appliedDiscounts;
+
+        return $self;
+    }
+
+    /**
+     * The trial end, when the add-on bills from the trial end: an At trial end add-on of a
+     * subscription in a trial. Absent in each other case.
+     */
+    public function withBillingStartsAt(
+        ?\DateTimeInterface $billingStartsAt
+    ): self {
+        $self = clone $this;
+        $self['billingStartsAt'] = $billingStartsAt;
 
         return $self;
     }

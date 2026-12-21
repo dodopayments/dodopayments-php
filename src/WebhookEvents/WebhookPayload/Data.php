@@ -8,6 +8,8 @@ use Dodopayments\Core\Concerns\SdkUnion;
 use Dodopayments\Core\Conversion\Contracts\Converter;
 use Dodopayments\Core\Conversion\Contracts\ConverterSource;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\AbandonedCheckout;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\CheckoutSessionBlocked;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditAutoTopUp;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditBalanceLow;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditLedgerEntry;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Dispute;
@@ -31,13 +33,15 @@ use Dodopayments\WebhookEvents\WebhookPayload\Data\Subscription;
  * @phpstan-import-type PayoutShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\Payout
  * @phpstan-import-type CreditLedgerEntryShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\CreditLedgerEntry
  * @phpstan-import-type CreditBalanceLowShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\CreditBalanceLow
+ * @phpstan-import-type CreditAutoTopUpShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\CreditAutoTopUp
  * @phpstan-import-type AbandonedCheckoutShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\AbandonedCheckout
  * @phpstan-import-type DunningAttemptShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\DunningAttempt
  * @phpstan-import-type EntitlementGrantShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\EntitlementGrant
  * @phpstan-import-type InvoiceShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\Invoice
+ * @phpstan-import-type CheckoutSessionBlockedShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\CheckoutSessionBlocked
  *
- * @phpstan-type DataVariants = Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice
- * @phpstan-type DataShape = DataVariants|PaymentShape|SubscriptionShape|RefundShape|DisputeShape|LicenseKeyShape|PayoutShape|CreditLedgerEntryShape|CreditBalanceLowShape|AbandonedCheckoutShape|DunningAttemptShape|EntitlementGrantShape|InvoiceShape
+ * @phpstan-type DataVariants = Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked
+ * @phpstan-type DataShape = DataVariants|PaymentShape|SubscriptionShape|RefundShape|DisputeShape|LicenseKeyShape|PayoutShape|CreditLedgerEntryShape|CreditBalanceLowShape|CreditAutoTopUpShape|AbandonedCheckoutShape|DunningAttemptShape|EntitlementGrantShape|InvoiceShape|CheckoutSessionBlockedShape
  */
 final class Data implements ConverterSource
 {
@@ -62,10 +66,12 @@ final class Data implements ConverterSource
             'Payout' => Payout::class,
             'CreditLedgerEntry' => CreditLedgerEntry::class,
             'CreditBalanceLow' => CreditBalanceLow::class,
+            'CreditAutoTopUp' => CreditAutoTopUp::class,
             'AbandonedCheckout' => AbandonedCheckout::class,
             'DunningAttempt' => DunningAttempt::class,
             'EntitlementGrant' => EntitlementGrant::class,
             'Invoice' => Invoice::class,
+            'CheckoutSessionBlocked' => CheckoutSessionBlocked::class,
         ];
     }
 }

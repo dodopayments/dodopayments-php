@@ -27,6 +27,7 @@ use Dodopayments\Misc\TaxCategory;
  *   price?: int|null,
  *   priceTiers?: list<AddonPriceTier|AddonPriceTierShape>|null,
  *   pricingModel?: null|AddonPricingModel|value-of<AddonPricingModel>,
+ *   trialBilling?: null|AddonTrialBilling|value-of<AddonTrialBilling>,
  * }
  */
 final class AddonCreateParams implements BaseModel
@@ -104,6 +105,16 @@ final class AddonCreateParams implements BaseModel
     public ?string $pricingModel;
 
     /**
+     * When the addon bills in a trial of its subscription. `at_trial_end` (the default) bills it
+     * with the plan at the trial end. `upfront` charges it at signup and at each change in the
+     * trial, for the time until the trial end.
+     *
+     * @var value-of<AddonTrialBilling>|null $trialBilling
+     */
+    #[Optional('trial_billing', enum: AddonTrialBilling::class)]
+    public ?string $trialBilling;
+
+    /**
      * `new AddonCreateParams()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -131,6 +142,7 @@ final class AddonCreateParams implements BaseModel
      * @param TaxCategory|value-of<TaxCategory> $taxCategory
      * @param list<AddonPriceTier|AddonPriceTierShape>|null $priceTiers
      * @param AddonPricingModel|value-of<AddonPricingModel>|null $pricingModel
+     * @param AddonTrialBilling|value-of<AddonTrialBilling>|null $trialBilling
      */
     public static function with(
         Currency|string $currency,
@@ -142,6 +154,7 @@ final class AddonCreateParams implements BaseModel
         ?int $price = null,
         ?array $priceTiers = null,
         AddonPricingModel|string|null $pricingModel = null,
+        AddonTrialBilling|string|null $trialBilling = null,
     ): self {
         $self = new self;
 
@@ -155,6 +168,7 @@ final class AddonCreateParams implements BaseModel
         null !== $price && $self['price'] = $price;
         null !== $priceTiers && $self['priceTiers'] = $priceTiers;
         null !== $pricingModel && $self['pricingModel'] = $pricingModel;
+        null !== $trialBilling && $self['trialBilling'] = $trialBilling;
 
         return $self;
     }
@@ -269,6 +283,22 @@ final class AddonCreateParams implements BaseModel
     ): self {
         $self = clone $this;
         $self['pricingModel'] = $pricingModel;
+
+        return $self;
+    }
+
+    /**
+     * When the addon bills in a trial of its subscription. `at_trial_end` (the default) bills it
+     * with the plan at the trial end. `upfront` charges it at signup and at each change in the
+     * trial, for the time until the trial end.
+     *
+     * @param AddonTrialBilling|value-of<AddonTrialBilling> $trialBilling
+     */
+    public function withTrialBilling(
+        AddonTrialBilling|string $trialBilling
+    ): self {
+        $self = clone $this;
+        $self['trialBilling'] = $trialBilling;
 
         return $self;
     }

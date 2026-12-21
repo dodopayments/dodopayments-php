@@ -14,12 +14,15 @@ use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\Misc\CountryCode;
 use Dodopayments\Misc\Currency;
+use Dodopayments\Subscriptions\FuturePayment;
 
 /**
  * Data returned by the calculate checkout session API.
  *
  * @phpstan-import-type CurrentBreakupShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\CurrentBreakup
  * @phpstan-import-type ProductCartShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart
+ * @phpstan-import-type DiscountCoverageShape from \Dodopayments\CheckoutSessions\DiscountCoverage
+ * @phpstan-import-type FuturePaymentShape from \Dodopayments\Subscriptions\FuturePayment
  * @phpstan-import-type RecurringBreakupShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\RecurringBreakup
  * @phpstan-import-type SubscriptionShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\Subscription
  *
@@ -31,6 +34,8 @@ use Dodopayments\Misc\Currency;
  *   paymentMethodRequired: bool,
  *   productCart: list<ProductCart|ProductCartShape>,
  *   totalPrice: int,
+ *   discountCoverage?: list<DiscountCoverage|DiscountCoverageShape>|null,
+ *   futurePayments?: list<FuturePayment|FuturePaymentShape>|null,
  *   nextBillingDate?: \DateTimeInterface|null,
  *   recurringBreakup?: null|RecurringBreakup|RecurringBreakupShape,
  *   subscriptions?: list<Subscription|SubscriptionShape>|null,
@@ -99,6 +104,28 @@ final class CheckoutSessionPreviewResponse implements BaseModel
      */
     #[Required('total_price')]
     public int $totalPrice;
+
+    /**
+     * The lines that each code covers. Absent when the add-on discounts are off.
+     *
+     * @var list<DiscountCoverage>|null $discountCoverage
+     */
+    #[Optional(
+        'discount_coverage',
+        list: DiscountCoverage::class,
+        nullable: true
+    )]
+    public ?array $discountCoverage;
+
+    /**
+     * The renewals of the subscription, one item each time a code ends. Empty for a cart of
+     * more than one subscription: `subscriptions` gives the renewals of each one. Absent when the
+     * add-on discounts are off.
+     *
+     * @var list<FuturePayment>|null $futurePayments
+     */
+    #[Optional('future_payments', list: FuturePayment::class, nullable: true)]
+    public ?array $futurePayments;
 
     /**
      * The upcoming billing date for subscriptions, computed relative to now:
@@ -211,6 +238,8 @@ final class CheckoutSessionPreviewResponse implements BaseModel
      * @param Currency|value-of<Currency> $currency
      * @param CurrentBreakup|CurrentBreakupShape $currentBreakup
      * @param list<ProductCart|ProductCartShape> $productCart
+     * @param list<DiscountCoverage|DiscountCoverageShape>|null $discountCoverage
+     * @param list<FuturePayment|FuturePaymentShape>|null $futurePayments
      * @param RecurringBreakup|RecurringBreakupShape|null $recurringBreakup
      * @param list<Subscription|SubscriptionShape>|null $subscriptions
      */
@@ -222,6 +251,8 @@ final class CheckoutSessionPreviewResponse implements BaseModel
         bool $paymentMethodRequired,
         array $productCart,
         int $totalPrice,
+        ?array $discountCoverage = null,
+        ?array $futurePayments = null,
         ?\DateTimeInterface $nextBillingDate = null,
         RecurringBreakup|array|null $recurringBreakup = null,
         ?array $subscriptions = null,
@@ -242,6 +273,8 @@ final class CheckoutSessionPreviewResponse implements BaseModel
         $self['productCart'] = $productCart;
         $self['totalPrice'] = $totalPrice;
 
+        null !== $discountCoverage && $self['discountCoverage'] = $discountCoverage;
+        null !== $futurePayments && $self['futurePayments'] = $futurePayments;
         null !== $nextBillingDate && $self['nextBillingDate'] = $nextBillingDate;
         null !== $recurringBreakup && $self['recurringBreakup'] = $recurringBreakup;
         null !== $subscriptions && $self['subscriptions'] = $subscriptions;
@@ -342,6 +375,34 @@ final class CheckoutSessionPreviewResponse implements BaseModel
     {
         $self = clone $this;
         $self['totalPrice'] = $totalPrice;
+
+        return $self;
+    }
+
+    /**
+     * The lines that each code covers. Absent when the add-on discounts are off.
+     *
+     * @param list<DiscountCoverage|DiscountCoverageShape>|null $discountCoverage
+     */
+    public function withDiscountCoverage(?array $discountCoverage): self
+    {
+        $self = clone $this;
+        $self['discountCoverage'] = $discountCoverage;
+
+        return $self;
+    }
+
+    /**
+     * The renewals of the subscription, one item each time a code ends. Empty for a cart of
+     * more than one subscription: `subscriptions` gives the renewals of each one. Absent when the
+     * add-on discounts are off.
+     *
+     * @param list<FuturePayment|FuturePaymentShape>|null $futurePayments
+     */
+    public function withFuturePayments(?array $futurePayments): self
+    {
+        $self = clone $this;
+        $self['futurePayments'] = $futurePayments;
 
         return $self;
     }

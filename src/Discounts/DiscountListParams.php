@@ -64,7 +64,7 @@ final class DiscountListParams implements BaseModel
     public ?int $pageSize;
 
     /**
-     * Filter by product restriction (only discounts that apply to this product).
+     * Filter by restriction: only the discounts that list this product ID or add-on ID.
      */
     #[Optional]
     public ?string $productID;
@@ -161,7 +161,7 @@ final class DiscountListParams implements BaseModel
     }
 
     /**
-     * Filter by product restriction (only discounts that apply to this product).
+     * Filter by restriction: only the discounts that list this product ID or add-on ID.
      */
     public function withProductID(string $productID): self
     {

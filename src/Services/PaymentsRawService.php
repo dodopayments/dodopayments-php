@@ -18,6 +18,8 @@ use Dodopayments\Payments\PaymentCreateParams;
 use Dodopayments\Payments\PaymentGetLineItemsResponse;
 use Dodopayments\Payments\PaymentListParams;
 use Dodopayments\Payments\PaymentListParams\Currency;
+use Dodopayments\Payments\PaymentListParams\SortBy;
+use Dodopayments\Payments\PaymentListParams\SortOrder;
 use Dodopayments\Payments\PaymentListParams\Status;
 use Dodopayments\Payments\PaymentListResponse;
 use Dodopayments\Payments\PaymentMethodTypes;
@@ -127,6 +129,8 @@ final class PaymentsRawService implements PaymentsRawContract
      *   pageNumber?: int,
      *   pageSize?: int,
      *   productID?: string,
+     *   sortBy?: SortBy|value-of<SortBy>,
+     *   sortOrder?: SortOrder|value-of<SortOrder>,
      *   status?: value-of<Status>,
      *   subscriptionID?: string,
      * }|PaymentListParams $params
@@ -159,6 +163,8 @@ final class PaymentsRawService implements PaymentsRawContract
                     'pageNumber' => 'page_number',
                     'pageSize' => 'page_size',
                     'productID' => 'product_id',
+                    'sortBy' => 'sort_by',
+                    'sortOrder' => 'sort_order',
                     'subscriptionID' => 'subscription_id',
                 ],
             ),

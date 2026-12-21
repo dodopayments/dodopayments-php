@@ -10,14 +10,19 @@ use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
 use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Entitlements\Grants\EntitlementGrant;
+use Dodopayments\Entitlements\Grants\GrantCreateParams;
 use Dodopayments\Entitlements\Grants\GrantFulfillLicenseKeyParams;
+use Dodopayments\Entitlements\Grants\GrantListAllParams;
 use Dodopayments\Entitlements\Grants\GrantListParams;
 use Dodopayments\Entitlements\Grants\GrantListParams\Status;
 use Dodopayments\Entitlements\Grants\GrantRevokeParams;
+use Dodopayments\Entitlements\Grants\GrantUpdateParams;
+use Dodopayments\Entitlements\Grants\GrantUpdateParams\LicenseKey;
 use Dodopayments\RequestOptions;
 use Dodopayments\ServiceContracts\Entitlements\GrantsRawContract;
 
 /**
+ * @phpstan-import-type LicenseKeyShape from \Dodopayments\Entitlements\Grants\GrantUpdateParams\LicenseKey
  * @phpstan-import-type RequestOpts from \Dodopayments\RequestOptions
  */
 final class GrantsRawService implements GrantsRawContract
@@ -31,11 +36,88 @@ final class GrantsRawService implements GrantsRawContract
     /**
      * @api
      *
+     * POST /entitlements/{id}/grants (public API). Gives a digital files or feature flag
+     * entitlement to a customer with no payment, for example to a customer that you imported.
+     *
+     * @param string $id Entitlement ID
+     * @param array{
+     *   customerID: string, subscriptionID?: string|null
+     * }|GrantCreateParams $params
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<EntitlementGrant>
+     *
+     * @throws APIException
+     */
+    public function create(
+        string $id,
+        array|GrantCreateParams $params,
+        RequestOptions|array|null $requestOptions = null,
+    ): BaseResponse {
+        [$parsed, $options] = GrantCreateParams::parseRequest(
+            $params,
+            $requestOptions,
+        );
+
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'post',
+            path: ['entitlements/%1$s/grants', $id],
+            body: (object) $parsed,
+            options: $options,
+            convert: EntitlementGrant::class,
+        );
+    }
+
+    /**
+     * @api
+     *
+     * PATCH /entitlements/{id}/grants/{grant_id} (public API). Only a license key grant that has a
+     * key accepts it.
+     *
+     * @param string $grantID Path param: Grant ID
+     * @param array{
+     *   id: string,
+     *   licenseKey?: LicenseKey|LicenseKeyShape|null,
+     *   subscriptionID?: string|null,
+     * }|GrantUpdateParams $params
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<EntitlementGrant>
+     *
+     * @throws APIException
+     */
+    public function update(
+        string $grantID,
+        array|GrantUpdateParams $params,
+        RequestOptions|array|null $requestOptions = null,
+    ): BaseResponse {
+        [$parsed, $options] = GrantUpdateParams::parseRequest(
+            $params,
+            $requestOptions,
+        );
+        $id = $parsed['id'];
+        unset($parsed['id']);
+
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'patch',
+            path: ['entitlements/%1$s/grants/%2$s', $id, $grantID],
+            body: (object) array_diff_key($parsed, array_flip(['id'])),
+            options: $options,
+            convert: EntitlementGrant::class,
+        );
+    }
+
+    /**
+     * @api
+     *
      * GET /entitlements/{id}/grants (public API)
      *
      * @param string $id Entitlement ID
      * @param array{
      *   customerID?: string,
+     *   externalLicenseID?: string,
      *   pageNumber?: int,
      *   pageSize?: int,
      *   status?: Status|value-of<Status>,
@@ -64,6 +146,7 @@ final class GrantsRawService implements GrantsRawContract
                 $parsed,
                 [
                     'customerID' => 'customer_id',
+                    'externalLicenseID' => 'external_license_id',
                     'pageNumber' => 'page_number',
                     'pageSize' => 'page_size',
                 ],
@@ -110,6 +193,47 @@ final class GrantsRawService implements GrantsRawContract
             body: (object) $parsed,
             options: $options,
             convert: EntitlementGrant::class,
+        );
+    }
+
+    /**
+     * @api
+     *
+     * GET /entitlements/grants (public API)
+     *
+     * @param array{
+     *   externalLicenseID?: string, pageNumber?: int, pageSize?: int
+     * }|GrantListAllParams $params
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<DefaultPageNumberPagination<EntitlementGrant>>
+     *
+     * @throws APIException
+     */
+    public function listAll(
+        array|GrantListAllParams $params,
+        RequestOptions|array|null $requestOptions = null,
+    ): BaseResponse {
+        [$parsed, $options] = GrantListAllParams::parseRequest(
+            $params,
+            $requestOptions,
+        );
+
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'get',
+            path: 'entitlements/grants',
+            query: Util::array_transform_keys(
+                $parsed,
+                [
+                    'externalLicenseID' => 'external_license_id',
+                    'pageNumber' => 'page_number',
+                    'pageSize' => 'page_size',
+                ],
+            ),
+            options: $options,
+            convert: EntitlementGrant::class,
+            page: DefaultPageNumberPagination::class,
         );
     }
 
