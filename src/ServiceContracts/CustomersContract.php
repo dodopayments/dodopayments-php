@@ -11,6 +11,9 @@ use Dodopayments\Customers\CustomerListCreditEntitlementsResponse;
 use Dodopayments\Customers\CustomerListEntitlementGrantsParams\IntegrationType;
 use Dodopayments\Customers\CustomerListEntitlementGrantsParams\Status;
 use Dodopayments\Customers\CustomerListEntitlementsResponse;
+use Dodopayments\Customers\CustomerListParams\BillingCountry;
+use Dodopayments\Customers\CustomerListParams\SortBy;
+use Dodopayments\Customers\CustomerListParams\SortOrder;
 use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Entitlements\Grants\EntitlementGrant;
 use Dodopayments\Misc\CountryCode;
@@ -81,12 +84,25 @@ interface CustomersContract
     /**
      * @api
      *
+     * @param list<BillingCountry|value-of<BillingCountry>> $billingCountry Filter by billing country. Each customer in the list has a minimum of one payment
+     * with one of these countries.
      * @param \DateTimeInterface $createdAtGte Filter customers created on or after this timestamp
      * @param \DateTimeInterface $createdAtLte Filter customers created on or before this timestamp
      * @param string $email Filter by customer email
+     * @param bool $hasActiveSubscription With `true`, the list has only the customers with a minimum of one subscription that
+     * gives access: status `active` or `past_due`. With `false`, the list has only the
+     * customers with no such subscription.
+     * @param bool $hasSucceededPayment With `true`, the list has only the customers with a minimum of one succeeded payment.
+     * With `false`, the list has only the customers with no succeeded payment.
      * @param string $name Filter by customer name (partial match, case-insensitive)
      * @param int $pageNumber Page number default is 0
      * @param int $pageSize Page size default is 10 max is 100
+     * @param string $q Find the customers that contain this text in the customer id, the name or the email.
+     * The text has 3 to 100 characters.
+     * @param SortBy|value-of<SortBy> $sortBy The field that sets the order of the list. The default is `created_at`. Customers with
+     * the same value are in `created_at` order, then in `customer_id` order. These orders also
+     * follow `sort_order`.
+     * @param SortOrder|value-of<SortOrder> $sortOrder The direction of the sort. The default is `desc`.
      * @param RequestOpts|null $requestOptions
      *
      * @return DefaultPageNumberPagination<Customer>
@@ -94,12 +110,18 @@ interface CustomersContract
      * @throws APIException
      */
     public function list(
+        ?array $billingCountry = null,
         ?\DateTimeInterface $createdAtGte = null,
         ?\DateTimeInterface $createdAtLte = null,
         ?string $email = null,
+        ?bool $hasActiveSubscription = null,
+        ?bool $hasSucceededPayment = null,
         ?string $name = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
+        ?string $q = null,
+        SortBy|string|null $sortBy = null,
+        SortOrder|string|null $sortOrder = null,
         RequestOptions|array|null $requestOptions = null,
     ): DefaultPageNumberPagination;
 

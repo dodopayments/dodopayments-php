@@ -9,12 +9,14 @@ use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\Disputes\GetDispute\PaymentProvider;
+use Dodopayments\Misc\FeeAmount;
 use Dodopayments\Payments\AcceptedPolicy;
 use Dodopayments\Payments\CustomerLimitedDetails;
 
 /**
  * @phpstan-import-type AcceptedPolicyShape from \Dodopayments\Payments\AcceptedPolicy
  * @phpstan-import-type CustomerLimitedDetailsShape from \Dodopayments\Payments\CustomerLimitedDetails
+ * @phpstan-import-type FeeAmountShape from \Dodopayments\Misc\FeeAmount
  *
  * @phpstan-type GetDisputeShape = array{
  *   acceptedPolicies: list<AcceptedPolicy|AcceptedPolicyShape>,
@@ -30,6 +32,7 @@ use Dodopayments\Payments\CustomerLimitedDetails;
  *   paymentID: string,
  *   paymentProvider: PaymentProvider|value-of<PaymentProvider>,
  *   respondBy: \DateTimeInterface,
+ *   fee?: null|FeeAmount|FeeAmountShape,
  *   isResolvedByRdr?: bool|null,
  *   reason?: string|null,
  *   remarks?: string|null,
@@ -131,6 +134,13 @@ final class GetDispute implements BaseModel
     public \DateTimeInterface $respondBy;
 
     /**
+     * Dodo's fee for this dispute, net of reversals. It changes when the dispute is resolved
+     * through Visa RDR. Null when no fee applies.
+     */
+    #[Optional(nullable: true)]
+    public ?FeeAmount $fee;
+
+    /**
      * Whether the dispute was resolved by Rapid Dispute Resolution.
      */
     #[Optional('is_resolved_by_rdr', nullable: true)]
@@ -212,6 +222,7 @@ final class GetDispute implements BaseModel
      * @param DisputeStage|value-of<DisputeStage> $disputeStage
      * @param DisputeStatus|value-of<DisputeStatus> $disputeStatus
      * @param PaymentProvider|value-of<PaymentProvider> $paymentProvider
+     * @param FeeAmount|FeeAmountShape|null $fee
      */
     public static function with(
         array $acceptedPolicies,
@@ -227,6 +238,7 @@ final class GetDispute implements BaseModel
         string $paymentID,
         PaymentProvider|string $paymentProvider,
         \DateTimeInterface $respondBy,
+        FeeAmount|array|null $fee = null,
         ?bool $isResolvedByRdr = null,
         ?string $reason = null,
         ?string $remarks = null,
@@ -248,6 +260,7 @@ final class GetDispute implements BaseModel
         $self['paymentProvider'] = $paymentProvider;
         $self['respondBy'] = $respondBy;
 
+        null !== $fee && $self['fee'] = $fee;
         null !== $isResolvedByRdr && $self['isResolvedByRdr'] = $isResolvedByRdr;
         null !== $reason && $self['reason'] = $reason;
         null !== $remarks && $self['remarks'] = $remarks;
@@ -409,6 +422,20 @@ final class GetDispute implements BaseModel
     {
         $self = clone $this;
         $self['respondBy'] = $respondBy;
+
+        return $self;
+    }
+
+    /**
+     * Dodo's fee for this dispute, net of reversals. It changes when the dispute is resolved
+     * through Visa RDR. Null when no fee applies.
+     *
+     * @param FeeAmount|FeeAmountShape|null $fee
+     */
+    public function withFee(FeeAmount|array|null $fee): self
+    {
+        $self = clone $this;
+        $self['fee'] = $fee;
 
         return $self;
     }
