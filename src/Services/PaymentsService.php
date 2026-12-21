@@ -11,12 +11,14 @@ use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Misc\Currency;
 use Dodopayments\Payments\AttachExistingCustomer;
 use Dodopayments\Payments\BillingAddress;
+use Dodopayments\Payments\IntentStatus;
 use Dodopayments\Payments\ManualRetry;
 use Dodopayments\Payments\ManualRetryState;
 use Dodopayments\Payments\NewCustomer;
 use Dodopayments\Payments\OneTimeProductCartItem;
 use Dodopayments\Payments\Payment;
 use Dodopayments\Payments\PaymentGetLineItemsResponse;
+use Dodopayments\Payments\PaymentListParams\BillingCountry;
 use Dodopayments\Payments\PaymentListParams\SortBy;
 use Dodopayments\Payments\PaymentListParams\SortOrder;
 use Dodopayments\Payments\PaymentListParams\Status;
@@ -167,15 +169,26 @@ final class PaymentsService implements PaymentsContract
     /**
      * @api
      *
+     * @param list<BillingCountry|value-of<BillingCountry>> $billingCountry Filter by the billing country. Each payment in the list has one of these countries.
      * @param string $brandID filter by Brand id
+     * @param list<string> $cardNetwork Filter by the card network, for example `Visa` or `Mastercard`. The filter ignores
+     * the case of letters. Each payment in the list has one of these networks.
      * @param \DateTimeInterface $createdAtGte Get events after this created time
      * @param \DateTimeInterface $createdAtLte Get events created before this time
      * @param \Dodopayments\Payments\PaymentListParams\Currency|value-of<\Dodopayments\Payments\PaymentListParams\Currency> $currency Filter by currency
      * @param string $customerID Filter by customer id
+     * @param bool $hasDispute With `true`, the list has only the payments with a minimum of one dispute.
+     * With `false`, the list has only the payments with no dispute.
+     * @param bool $hasRefund With `true`, the list has only the payments with a minimum of one succeeded refund.
+     * With `false`, the list has only the payments with no succeeded refund.
      * @param int $pageNumber Page number default is 0. Capped to bound OFFSET-based deep pagination,
      * which forces Postgres to scan and discard every preceding row.
      * @param int $pageSize Page size default is 10 max is 100
+     * @param list<string> $paymentMethodType Filter by the payment method type, for example `credit`, `apple_pay` or `upi_collect`.
+     * Each payment in the list has one of these types.
      * @param string $productID Filter by product id
+     * @param string $q Find the payments that contain this text in the payment id, the metadata, or the id,
+     * name or email of the customer. The text has 3 to 100 characters.
      * @param SortBy|value-of<SortBy> $sortBy The field that sets the order of the list. The default is `created_at`.
      * With no `currency` filter, `amount` compares the stored USD equivalent of each payment,
      * at the exchange rate on the payment date. Thus two payments in one currency can be in a
@@ -187,7 +200,13 @@ final class PaymentsService implements PaymentsContract
      * orders also follow `sort_order`.
      * @param SortOrder|value-of<SortOrder> $sortOrder The direction of the sort. The default is `desc`.
      * @param Status|value-of<Status> $status Filter by status
+     * @param list<IntentStatus|value-of<IntentStatus>> $statuses Filter by more than one status. Each payment in the list has one of these statuses.
+     * With `status`, each payment must also have that status.
      * @param string $subscriptionID Filter by subscription id
+     * @param int $totalAmountGte get the payments with a `total_amount` that is equal to or more than this value,
+     * in the smallest unit of the payment currency
+     * @param int $totalAmountLte get the payments with a `total_amount` that is equal to or less than this value,
+     * in the smallest unit of the payment currency
      * @param RequestOpts|null $requestOptions
      *
      * @return DefaultPageNumberPagination<PaymentListResponse>
@@ -195,34 +214,52 @@ final class PaymentsService implements PaymentsContract
      * @throws APIException
      */
     public function list(
+        ?array $billingCountry = null,
         ?string $brandID = null,
+        ?array $cardNetwork = null,
         ?\DateTimeInterface $createdAtGte = null,
         ?\DateTimeInterface $createdAtLte = null,
         \Dodopayments\Payments\PaymentListParams\Currency|string|null $currency = null,
         ?string $customerID = null,
+        ?bool $hasDispute = null,
+        ?bool $hasRefund = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
+        ?array $paymentMethodType = null,
         ?string $productID = null,
+        ?string $q = null,
         SortBy|string|null $sortBy = null,
         SortOrder|string|null $sortOrder = null,
         Status|string|null $status = null,
+        ?array $statuses = null,
         ?string $subscriptionID = null,
+        ?int $totalAmountGte = null,
+        ?int $totalAmountLte = null,
         RequestOptions|array|null $requestOptions = null,
     ): DefaultPageNumberPagination {
         $params = Util::removeNulls(
             [
+                'billingCountry' => $billingCountry,
                 'brandID' => $brandID,
+                'cardNetwork' => $cardNetwork,
                 'createdAtGte' => $createdAtGte,
                 'createdAtLte' => $createdAtLte,
                 'currency' => $currency,
                 'customerID' => $customerID,
+                'hasDispute' => $hasDispute,
+                'hasRefund' => $hasRefund,
                 'pageNumber' => $pageNumber,
                 'pageSize' => $pageSize,
+                'paymentMethodType' => $paymentMethodType,
                 'productID' => $productID,
+                'q' => $q,
                 'sortBy' => $sortBy,
                 'sortOrder' => $sortOrder,
                 'status' => $status,
+                'statuses' => $statuses,
                 'subscriptionID' => $subscriptionID,
+                'totalAmountGte' => $totalAmountGte,
+                'totalAmountLte' => $totalAmountLte,
             ],
         );
 

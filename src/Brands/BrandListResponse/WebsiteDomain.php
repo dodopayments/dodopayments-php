@@ -18,6 +18,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   appealAllowed: bool,
  *   brandID: string,
  *   canAppeal: bool,
+ *   canResubmit: bool,
  *   createdAt: \DateTimeInterface,
  *   domainName: string,
  *   sharedHost: bool,
@@ -50,6 +51,13 @@ final class WebsiteDomain implements BaseModel
      */
     #[Required('can_appeal')]
     public bool $canAppeal;
+
+    /**
+     * True when the reviewer lets the merchant change this on hold or failed domain and submit
+     * it again. The merchant deletes it and adds the changed domain, which gets a new review.
+     */
+    #[Required('can_resubmit')]
+    public bool $canResubmit;
 
     #[Required('created_at')]
     public \DateTimeInterface $createdAt;
@@ -105,6 +113,7 @@ final class WebsiteDomain implements BaseModel
      *   appealAllowed: ...,
      *   brandID: ...,
      *   canAppeal: ...,
+     *   canResubmit: ...,
      *   createdAt: ...,
      *   domainName: ...,
      *   sharedHost: ...,
@@ -120,6 +129,7 @@ final class WebsiteDomain implements BaseModel
      *   ->withAppealAllowed(...)
      *   ->withBrandID(...)
      *   ->withCanAppeal(...)
+     *   ->withCanResubmit(...)
      *   ->withCreatedAt(...)
      *   ->withDomainName(...)
      *   ->withSharedHost(...)
@@ -144,6 +154,7 @@ final class WebsiteDomain implements BaseModel
         bool $appealAllowed,
         string $brandID,
         bool $canAppeal,
+        bool $canResubmit,
         \DateTimeInterface $createdAt,
         string $domainName,
         bool $sharedHost,
@@ -158,6 +169,7 @@ final class WebsiteDomain implements BaseModel
         $self['appealAllowed'] = $appealAllowed;
         $self['brandID'] = $brandID;
         $self['canAppeal'] = $canAppeal;
+        $self['canResubmit'] = $canResubmit;
         $self['createdAt'] = $createdAt;
         $self['domainName'] = $domainName;
         $self['sharedHost'] = $sharedHost;
@@ -200,6 +212,18 @@ final class WebsiteDomain implements BaseModel
     {
         $self = clone $this;
         $self['canAppeal'] = $canAppeal;
+
+        return $self;
+    }
+
+    /**
+     * True when the reviewer lets the merchant change this on hold or failed domain and submit
+     * it again. The merchant deletes it and adds the changed domain, which gets a new review.
+     */
+    public function withCanResubmit(bool $canResubmit): self
+    {
+        $self = clone $this;
+        $self['canResubmit'] = $canResubmit;
 
         return $self;
     }

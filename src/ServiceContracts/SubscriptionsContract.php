@@ -28,6 +28,10 @@ use Dodopayments\Subscriptions\SubscriptionChargeParams\CustomerBalanceConfig;
 use Dodopayments\Subscriptions\SubscriptionChargeResponse;
 use Dodopayments\Subscriptions\SubscriptionGetCreditUsageResponse;
 use Dodopayments\Subscriptions\SubscriptionGetUsageHistoryResponse;
+use Dodopayments\Subscriptions\SubscriptionListParams\BillingCountry;
+use Dodopayments\Subscriptions\SubscriptionListParams\PaymentFrequencyInterval;
+use Dodopayments\Subscriptions\SubscriptionListParams\SortBy;
+use Dodopayments\Subscriptions\SubscriptionListParams\SortOrder;
 use Dodopayments\Subscriptions\SubscriptionListParams\Status;
 use Dodopayments\Subscriptions\SubscriptionListResponse;
 use Dodopayments\Subscriptions\SubscriptionNewResponse;
@@ -242,10 +246,12 @@ interface SubscriptionsContract
     /**
      * @api
      *
+     * @param list<BillingCountry|value-of<BillingCountry>> $billingCountry Filter by the billing country. Each subscription in the list has one of these countries.
      * @param string $brandID filter by Brand id
      * @param bool $cancelAtNextBillingDate Filter by cancel_at_next_billing_date (subscriptions scheduled for cancellation)
      * @param \DateTimeInterface $createdAtGte Get events after this created time
      * @param \DateTimeInterface $createdAtLte Get events created before this time
+     * @param \Dodopayments\Subscriptions\SubscriptionListParams\Currency|value-of<\Dodopayments\Subscriptions\SubscriptionListParams\Currency> $currency Filter by currency
      * @param string $customerID Filter by customer id
      * @param string $locale Shows the translated name, description and unit of the catalog entities in this
      * locale. The value must be a code from `GET /locales`, for example `fr`.
@@ -253,10 +259,27 @@ interface SubscriptionsContract
      *
      * Do not send a text from a localized response back in a create or update request.
      * The base text then changes to the translated text.
+     * @param \DateTimeInterface $nextBillingDateGte Get the subscriptions with a next billing date at or after this time
+     * @param \DateTimeInterface $nextBillingDateLte Get the subscriptions with a next billing date at or before this time
      * @param int $pageNumber Page number default is 0
      * @param int $pageSize Page size default is 10 max is 100
+     * @param list<PaymentFrequencyInterval|value-of<PaymentFrequencyInterval>> $paymentFrequencyInterval Filter by the payment interval, for example `Month` or `Year`. Each subscription in
+     * the list has one of these intervals.
      * @param string $productID Filter by product id
+     * @param string $q Find the subscriptions that contain this text in the subscription id, the metadata, or
+     * the id, name or email of the customer. The text has 3 to 100 characters.
+     * @param int $recurringPreTaxAmountGte get the subscriptions with a `recurring_pre_tax_amount` that is equal to or more than
+     * this value, in the smallest unit of the subscription currency
+     * @param int $recurringPreTaxAmountLte get the subscriptions with a `recurring_pre_tax_amount` that is equal to or less than
+     * this value, in the smallest unit of the subscription currency
+     * @param SortBy|value-of<SortBy> $sortBy The field that sets the order of the list. The default is `created_at`.
+     * `amount` compares `recurring_pre_tax_amount`, and it needs a `currency` filter.
+     * Subscriptions with the same value are in `created_at` order, then in
+     * `subscription_id` order. These orders also follow `sort_order`.
+     * @param SortOrder|value-of<SortOrder> $sortOrder The direction of the sort. The default is `desc`.
      * @param Status|value-of<Status> $status Filter by status
+     * @param list<SubscriptionStatus|value-of<SubscriptionStatus>> $statuses Filter by more than one status. Each subscription in the list has one of these
+     * statuses. With `status`, each subscription must also have that status.
      * @param RequestOpts|null $requestOptions
      *
      * @return DefaultPageNumberPagination<SubscriptionListResponse>
@@ -264,16 +287,27 @@ interface SubscriptionsContract
      * @throws APIException
      */
     public function list(
+        ?array $billingCountry = null,
         ?string $brandID = null,
         ?bool $cancelAtNextBillingDate = null,
         ?\DateTimeInterface $createdAtGte = null,
         ?\DateTimeInterface $createdAtLte = null,
+        \Dodopayments\Subscriptions\SubscriptionListParams\Currency|string|null $currency = null,
         ?string $customerID = null,
         ?string $locale = null,
+        ?\DateTimeInterface $nextBillingDateGte = null,
+        ?\DateTimeInterface $nextBillingDateLte = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
+        ?array $paymentFrequencyInterval = null,
         ?string $productID = null,
+        ?string $q = null,
+        ?int $recurringPreTaxAmountGte = null,
+        ?int $recurringPreTaxAmountLte = null,
+        SortBy|string|null $sortBy = null,
+        SortOrder|string|null $sortOrder = null,
         Status|string|null $status = null,
+        ?array $statuses = null,
         RequestOptions|array|null $requestOptions = null,
     ): DefaultPageNumberPagination;
 
