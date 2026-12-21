@@ -15,7 +15,11 @@ use Dodopayments\Refunds\Refund;
 use Dodopayments\Refunds\RefundCreateParams;
 use Dodopayments\Refunds\RefundCreateParams\Item;
 use Dodopayments\Refunds\RefundListParams;
+use Dodopayments\Refunds\RefundListParams\BillingCountry;
+use Dodopayments\Refunds\RefundListParams\SortBy;
+use Dodopayments\Refunds\RefundListParams\SortOrder;
 use Dodopayments\Refunds\RefundListParams\Status;
+use Dodopayments\Refunds\RefundStatus;
 use Dodopayments\RequestOptions;
 use Dodopayments\ServiceContracts\RefundsRawContract;
 
@@ -94,12 +98,20 @@ final class RefundsRawService implements RefundsRawContract
      * @api
      *
      * @param array{
+     *   amountGte?: int,
+     *   amountLte?: int,
+     *   billingCountry?: list<BillingCountry|value-of<BillingCountry>>,
      *   createdAtGte?: \DateTimeInterface,
      *   createdAtLte?: \DateTimeInterface,
+     *   currency?: value-of<RefundListParams\Currency>,
      *   customerID?: string,
      *   pageNumber?: int,
      *   pageSize?: int,
+     *   q?: string,
+     *   sortBy?: SortBy|value-of<SortBy>,
+     *   sortOrder?: SortOrder|value-of<SortOrder>,
      *   status?: Status|value-of<Status>,
+     *   statuses?: list<RefundStatus|value-of<RefundStatus>>,
      *   subscriptionID?: string,
      * }|RefundListParams $params
      * @param RequestOpts|null $requestOptions
@@ -124,11 +136,16 @@ final class RefundsRawService implements RefundsRawContract
             query: Util::array_transform_keys(
                 $parsed,
                 [
+                    'amountGte' => 'amount_gte',
+                    'amountLte' => 'amount_lte',
+                    'billingCountry' => 'billing_country',
                     'createdAtGte' => 'created_at_gte',
                     'createdAtLte' => 'created_at_lte',
                     'customerID' => 'customer_id',
                     'pageNumber' => 'page_number',
                     'pageSize' => 'page_size',
+                    'sortBy' => 'sort_by',
+                    'sortOrder' => 'sort_order',
                     'subscriptionID' => 'subscription_id',
                 ],
             ),

@@ -86,6 +86,7 @@ use Dodopayments\Payments\ThreeDSStatus;
  *   paymentMethodType?: string|null,
  *   productCart?: list<ProductCart|ProductCartShape>|null,
  *   refundStatus?: null|PaymentRefundStatus|value-of<PaymentRefundStatus>,
+ *   settlementFee?: int|null,
  *   settlementTax?: int|null,
  *   status?: null|IntentStatus|value-of<IntentStatus>,
  *   subscriptionID?: string|null,
@@ -447,6 +448,16 @@ final class Payment implements BaseModel
     public ?string $refundStatus;
 
     /**
+     * Dodo's fees for this payment, less any fee credit, in `settlement_currency`. It is null
+     * until the fees are posted. Normally they are posted when the payment succeeds. For IC++
+     * pricing, it is null until the processor settles the payment. It is also null when a fee
+     * row is in another currency, for example the USD BYOP fee of a payment that settles in
+     * another currency.
+     */
+    #[Optional('settlement_fee', nullable: true)]
+    public ?int $settlementFee;
+
+    /**
      * This represents the portion of settlement_amount that corresponds to taxes collected.
      * Especially relevant for adaptive pricing where the tax component must be tracked separately
      * in your Dodo balance.
@@ -646,6 +657,7 @@ final class Payment implements BaseModel
         ?string $paymentMethodType = null,
         ?array $productCart = null,
         PaymentRefundStatus|string|null $refundStatus = null,
+        ?int $settlementFee = null,
         ?int $settlementTax = null,
         IntentStatus|string|null $status = null,
         ?string $subscriptionID = null,
@@ -704,6 +716,7 @@ final class Payment implements BaseModel
         null !== $paymentMethodType && $self['paymentMethodType'] = $paymentMethodType;
         null !== $productCart && $self['productCart'] = $productCart;
         null !== $refundStatus && $self['refundStatus'] = $refundStatus;
+        null !== $settlementFee && $self['settlementFee'] = $settlementFee;
         null !== $settlementTax && $self['settlementTax'] = $settlementTax;
         null !== $status && $self['status'] = $status;
         null !== $subscriptionID && $self['subscriptionID'] = $subscriptionID;
@@ -1286,6 +1299,21 @@ final class Payment implements BaseModel
     ): self {
         $self = clone $this;
         $self['refundStatus'] = $refundStatus;
+
+        return $self;
+    }
+
+    /**
+     * Dodo's fees for this payment, less any fee credit, in `settlement_currency`. It is null
+     * until the fees are posted. Normally they are posted when the payment succeeds. For IC++
+     * pricing, it is null until the processor settles the payment. It is also null when a fee
+     * row is in another currency, for example the USD BYOP fee of a payment that settles in
+     * another currency.
+     */
+    public function withSettlementFee(?int $settlementFee): self
+    {
+        $self = clone $this;
+        $self['settlementFee'] = $settlementFee;
 
         return $self;
     }
