@@ -82,6 +82,7 @@ final class ProductsTest extends TestCase
                     ],
                     'currency' => Currency::AED,
                     'expiresAfterDays' => 0,
+                    'expiresAtRenewal' => true,
                     'lowBalanceThresholdPercent' => 0,
                     'maxRolloverCount' => 0,
                     'overageBehavior' => CbbOverageBehavior::FORGIVE_AT_RESET,

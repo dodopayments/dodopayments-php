@@ -17,10 +17,12 @@ use Dodopayments\Payments\Payment;
 use Dodopayments\Payments\PaymentCreateParams;
 use Dodopayments\Payments\PaymentGetLineItemsResponse;
 use Dodopayments\Payments\PaymentListParams;
+use Dodopayments\Payments\PaymentListParams\BillingCountry;
 use Dodopayments\Payments\PaymentListParams\Currency;
 use Dodopayments\Payments\PaymentListParams\SortBy;
 use Dodopayments\Payments\PaymentListParams\SortOrder;
 use Dodopayments\Payments\PaymentListParams\Status;
+use Dodopayments\Payments\PaymentListParams\Status1;
 use Dodopayments\Payments\PaymentListResponse;
 use Dodopayments\Payments\PaymentMethodTypes;
 use Dodopayments\Payments\PaymentNewResponse;
@@ -121,18 +123,27 @@ final class PaymentsRawService implements PaymentsRawContract
      * @api
      *
      * @param array{
+     *   billingCountry?: list<BillingCountry|value-of<BillingCountry>>,
      *   brandID?: string,
+     *   cardNetwork?: list<string>,
      *   createdAtGte?: \DateTimeInterface,
      *   createdAtLte?: \DateTimeInterface,
      *   currency?: value-of<Currency>,
      *   customerID?: string,
+     *   hasDispute?: bool,
+     *   hasRefund?: bool,
      *   pageNumber?: int,
      *   pageSize?: int,
+     *   paymentMethodType?: list<string>,
      *   productID?: string,
+     *   q?: string,
      *   sortBy?: SortBy|value-of<SortBy>,
      *   sortOrder?: SortOrder|value-of<SortOrder>,
      *   status?: value-of<Status>,
+     *   statuses?: list<Status1|value-of<Status1>>,
      *   subscriptionID?: string,
+     *   totalAmountGte?: int,
+     *   totalAmountLte?: int,
      * }|PaymentListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -156,16 +167,23 @@ final class PaymentsRawService implements PaymentsRawContract
             query: Util::array_transform_keys(
                 $parsed,
                 [
+                    'billingCountry' => 'billing_country',
                     'brandID' => 'brand_id',
+                    'cardNetwork' => 'card_network',
                     'createdAtGte' => 'created_at_gte',
                     'createdAtLte' => 'created_at_lte',
                     'customerID' => 'customer_id',
+                    'hasDispute' => 'has_dispute',
+                    'hasRefund' => 'has_refund',
                     'pageNumber' => 'page_number',
                     'pageSize' => 'page_size',
+                    'paymentMethodType' => 'payment_method_type',
                     'productID' => 'product_id',
                     'sortBy' => 'sort_by',
                     'sortOrder' => 'sort_order',
                     'subscriptionID' => 'subscription_id',
+                    'totalAmountGte' => 'total_amount_gte',
+                    'totalAmountLte' => 'total_amount_lte',
                 ],
             ),
             options: $options,

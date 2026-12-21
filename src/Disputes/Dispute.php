@@ -8,8 +8,11 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\Misc\FeeAmount;
 
 /**
+ * @phpstan-import-type FeeAmountShape from \Dodopayments\Misc\FeeAmount
+ *
  * @phpstan-type DisputeShape = array{
  *   amount: string,
  *   businessID: string,
@@ -20,6 +23,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   disputeStatus: DisputeStatus|value-of<DisputeStatus>,
  *   paymentID: string,
  *   respondBy: \DateTimeInterface,
+ *   fee?: null|FeeAmount|FeeAmountShape,
  *   isResolvedByRdr?: bool|null,
  *   remarks?: string|null,
  * }
@@ -89,6 +93,13 @@ final class Dispute implements BaseModel
     public \DateTimeInterface $respondBy;
 
     /**
+     * Dodo's fee for this dispute, net of reversals. It changes when the dispute is resolved
+     * through Visa RDR. Null when no fee applies.
+     */
+    #[Optional(nullable: true)]
+    public ?FeeAmount $fee;
+
+    /**
      * Whether the dispute was resolved by Rapid Dispute Resolution.
      */
     #[Optional('is_resolved_by_rdr', nullable: true)]
@@ -145,6 +156,7 @@ final class Dispute implements BaseModel
      *
      * @param DisputeStage|value-of<DisputeStage> $disputeStage
      * @param DisputeStatus|value-of<DisputeStatus> $disputeStatus
+     * @param FeeAmount|FeeAmountShape|null $fee
      */
     public static function with(
         string $amount,
@@ -156,6 +168,7 @@ final class Dispute implements BaseModel
         DisputeStatus|string $disputeStatus,
         string $paymentID,
         \DateTimeInterface $respondBy,
+        FeeAmount|array|null $fee = null,
         ?bool $isResolvedByRdr = null,
         ?string $remarks = null,
     ): self {
@@ -171,6 +184,7 @@ final class Dispute implements BaseModel
         $self['paymentID'] = $paymentID;
         $self['respondBy'] = $respondBy;
 
+        null !== $fee && $self['fee'] = $fee;
         null !== $isResolvedByRdr && $self['isResolvedByRdr'] = $isResolvedByRdr;
         null !== $remarks && $self['remarks'] = $remarks;
 
@@ -277,6 +291,20 @@ final class Dispute implements BaseModel
     {
         $self = clone $this;
         $self['respondBy'] = $respondBy;
+
+        return $self;
+    }
+
+    /**
+     * Dodo's fee for this dispute, net of reversals. It changes when the dispute is resolved
+     * through Visa RDR. Null when no fee applies.
+     *
+     * @param FeeAmount|FeeAmountShape|null $fee
+     */
+    public function withFee(FeeAmount|array|null $fee): self
+    {
+        $self = clone $this;
+        $self['fee'] = $fee;
 
         return $self;
     }

@@ -47,6 +47,11 @@ final class CreditEntitlementCart implements BaseModel
     #[Optional('credits_amount', nullable: true)]
     public ?string $creditsAmount;
 
+    /**
+     * The number of days until the credits of each new grant expire. On a row with
+     * `expires_at_renewal`, the credits also expire at the next renewal or plan change. The
+     * earlier time applies.
+     */
     #[Optional('expires_after_days', nullable: true)]
     public ?int $expiresAfterDays;
 
@@ -173,6 +178,11 @@ final class CreditEntitlementCart implements BaseModel
         return $self;
     }
 
+    /**
+     * The number of days until the credits of each new grant expire. On a row with
+     * `expires_at_renewal`, the credits also expire at the next renewal or plan change. The
+     * earlier time applies.
+     */
     public function withExpiresAfterDays(?int $expiresAfterDays): self
     {
         $self = clone $this;

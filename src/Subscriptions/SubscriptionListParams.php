@@ -8,22 +8,39 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Concerns\SdkParams;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\Subscriptions\SubscriptionListParams\BillingCountry;
+use Dodopayments\Subscriptions\SubscriptionListParams\Currency;
+use Dodopayments\Subscriptions\SubscriptionListParams\PaymentFrequencyInterval;
+use Dodopayments\Subscriptions\SubscriptionListParams\SortBy;
+use Dodopayments\Subscriptions\SubscriptionListParams\SortOrder;
 use Dodopayments\Subscriptions\SubscriptionListParams\Status;
+use Dodopayments\Subscriptions\SubscriptionListParams\Status1;
 
 /**
  * @see Dodopayments\Services\SubscriptionsService::list()
  *
  * @phpstan-type SubscriptionListParamsShape = array{
+ *   billingCountry?: list<BillingCountry|value-of<BillingCountry>>|null,
  *   brandID?: string|null,
  *   cancelAtNextBillingDate?: bool|null,
  *   createdAtGte?: \DateTimeInterface|null,
  *   createdAtLte?: \DateTimeInterface|null,
+ *   currency?: null|Currency|value-of<Currency>,
  *   customerID?: string|null,
  *   locale?: string|null,
+ *   nextBillingDateGte?: \DateTimeInterface|null,
+ *   nextBillingDateLte?: \DateTimeInterface|null,
  *   pageNumber?: int|null,
  *   pageSize?: int|null,
+ *   paymentFrequencyInterval?: list<PaymentFrequencyInterval|value-of<PaymentFrequencyInterval>>|null,
  *   productID?: string|null,
+ *   q?: string|null,
+ *   recurringPreTaxAmountGte?: int|null,
+ *   recurringPreTaxAmountLte?: int|null,
+ *   sortBy?: null|SortBy|value-of<SortBy>,
+ *   sortOrder?: null|SortOrder|value-of<SortOrder>,
  *   status?: null|Status|value-of<Status>,
+ *   statuses?: list<Status1|value-of<Status1>>|null,
  * }
  */
 final class SubscriptionListParams implements BaseModel
@@ -31,6 +48,14 @@ final class SubscriptionListParams implements BaseModel
     /** @use SdkModel<SubscriptionListParamsShape> */
     use SdkModel;
     use SdkParams;
+
+    /**
+     * Filter by the billing country. Each subscription in the list has one of these countries.
+     *
+     * @var list<value-of<BillingCountry>>|null $billingCountry
+     */
+    #[Optional(list: BillingCountry::class)]
+    public ?array $billingCountry;
 
     /**
      * filter by Brand id.
@@ -57,6 +82,14 @@ final class SubscriptionListParams implements BaseModel
     public ?\DateTimeInterface $createdAtLte;
 
     /**
+     * Filter by currency.
+     *
+     * @var value-of<Currency>|null $currency
+     */
+    #[Optional(enum: Currency::class)]
+    public ?string $currency;
+
+    /**
      * Filter by customer id.
      */
     #[Optional]
@@ -74,6 +107,18 @@ final class SubscriptionListParams implements BaseModel
     public ?string $locale;
 
     /**
+     * Get the subscriptions with a next billing date at or after this time.
+     */
+    #[Optional]
+    public ?\DateTimeInterface $nextBillingDateGte;
+
+    /**
+     * Get the subscriptions with a next billing date at or before this time.
+     */
+    #[Optional]
+    public ?\DateTimeInterface $nextBillingDateLte;
+
+    /**
      * Page number default is 0.
      */
     #[Optional]
@@ -86,10 +131,59 @@ final class SubscriptionListParams implements BaseModel
     public ?int $pageSize;
 
     /**
+     * Filter by the payment interval, for example `Month` or `Year`. Each subscription in
+     * the list has one of these intervals.
+     *
+     * @var list<value-of<PaymentFrequencyInterval>>|null $paymentFrequencyInterval
+     */
+    #[Optional(list: PaymentFrequencyInterval::class)]
+    public ?array $paymentFrequencyInterval;
+
+    /**
      * Filter by product id.
      */
     #[Optional]
     public ?string $productID;
+
+    /**
+     * Find the subscriptions that contain this text in the subscription id, the metadata, or
+     * the id, name or email of the customer. The text has 3 to 100 characters.
+     */
+    #[Optional]
+    public ?string $q;
+
+    /**
+     * Get the subscriptions with a `recurring_pre_tax_amount` that is equal to or more than
+     * this value, in the smallest unit of the subscription currency.
+     */
+    #[Optional]
+    public ?int $recurringPreTaxAmountGte;
+
+    /**
+     * Get the subscriptions with a `recurring_pre_tax_amount` that is equal to or less than
+     * this value, in the smallest unit of the subscription currency.
+     */
+    #[Optional]
+    public ?int $recurringPreTaxAmountLte;
+
+    /**
+     * The field that sets the order of the list. The default is `created_at`.
+     * `amount` compares `recurring_pre_tax_amount`, and it needs a `currency` filter.
+     * Subscriptions with the same value are in `created_at` order, then in
+     * `subscription_id` order. These orders also follow `sort_order`.
+     *
+     * @var value-of<SortBy>|null $sortBy
+     */
+    #[Optional(enum: SortBy::class)]
+    public ?string $sortBy;
+
+    /**
+     * The direction of the sort. The default is `desc`.
+     *
+     * @var value-of<SortOrder>|null $sortOrder
+     */
+    #[Optional(enum: SortOrder::class)]
+    public ?string $sortOrder;
 
     /**
      * Filter by status.
@@ -98,6 +192,15 @@ final class SubscriptionListParams implements BaseModel
      */
     #[Optional(enum: Status::class)]
     public ?string $status;
+
+    /**
+     * Filter by more than one status. Each subscription in the list has one of these
+     * statuses. With `status`, each subscription must also have that status.
+     *
+     * @var list<value-of<Status1>>|null $statuses
+     */
+    #[Optional(list: Status1::class)]
+    public ?array $statuses;
 
     public function __construct()
     {
@@ -109,32 +212,73 @@ final class SubscriptionListParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param list<BillingCountry|value-of<BillingCountry>>|null $billingCountry
+     * @param Currency|value-of<Currency>|null $currency
+     * @param list<PaymentFrequencyInterval|value-of<PaymentFrequencyInterval>>|null $paymentFrequencyInterval
+     * @param SortBy|value-of<SortBy>|null $sortBy
+     * @param SortOrder|value-of<SortOrder>|null $sortOrder
      * @param Status|value-of<Status>|null $status
+     * @param list<Status1|value-of<Status1>>|null $statuses
      */
     public static function with(
+        ?array $billingCountry = null,
         ?string $brandID = null,
         ?bool $cancelAtNextBillingDate = null,
         ?\DateTimeInterface $createdAtGte = null,
         ?\DateTimeInterface $createdAtLte = null,
+        Currency|string|null $currency = null,
         ?string $customerID = null,
         ?string $locale = null,
+        ?\DateTimeInterface $nextBillingDateGte = null,
+        ?\DateTimeInterface $nextBillingDateLte = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
+        ?array $paymentFrequencyInterval = null,
         ?string $productID = null,
+        ?string $q = null,
+        ?int $recurringPreTaxAmountGte = null,
+        ?int $recurringPreTaxAmountLte = null,
+        SortBy|string|null $sortBy = null,
+        SortOrder|string|null $sortOrder = null,
         Status|string|null $status = null,
+        ?array $statuses = null,
     ): self {
         $self = new self;
 
+        null !== $billingCountry && $self['billingCountry'] = $billingCountry;
         null !== $brandID && $self['brandID'] = $brandID;
         null !== $cancelAtNextBillingDate && $self['cancelAtNextBillingDate'] = $cancelAtNextBillingDate;
         null !== $createdAtGte && $self['createdAtGte'] = $createdAtGte;
         null !== $createdAtLte && $self['createdAtLte'] = $createdAtLte;
+        null !== $currency && $self['currency'] = $currency;
         null !== $customerID && $self['customerID'] = $customerID;
         null !== $locale && $self['locale'] = $locale;
+        null !== $nextBillingDateGte && $self['nextBillingDateGte'] = $nextBillingDateGte;
+        null !== $nextBillingDateLte && $self['nextBillingDateLte'] = $nextBillingDateLte;
         null !== $pageNumber && $self['pageNumber'] = $pageNumber;
         null !== $pageSize && $self['pageSize'] = $pageSize;
+        null !== $paymentFrequencyInterval && $self['paymentFrequencyInterval'] = $paymentFrequencyInterval;
         null !== $productID && $self['productID'] = $productID;
+        null !== $q && $self['q'] = $q;
+        null !== $recurringPreTaxAmountGte && $self['recurringPreTaxAmountGte'] = $recurringPreTaxAmountGte;
+        null !== $recurringPreTaxAmountLte && $self['recurringPreTaxAmountLte'] = $recurringPreTaxAmountLte;
+        null !== $sortBy && $self['sortBy'] = $sortBy;
+        null !== $sortOrder && $self['sortOrder'] = $sortOrder;
         null !== $status && $self['status'] = $status;
+        null !== $statuses && $self['statuses'] = $statuses;
+
+        return $self;
+    }
+
+    /**
+     * Filter by the billing country. Each subscription in the list has one of these countries.
+     *
+     * @param list<BillingCountry|value-of<BillingCountry>> $billingCountry
+     */
+    public function withBillingCountry(array $billingCountry): self
+    {
+        $self = clone $this;
+        $self['billingCountry'] = $billingCountry;
 
         return $self;
     }
@@ -185,6 +329,19 @@ final class SubscriptionListParams implements BaseModel
     }
 
     /**
+     * Filter by currency.
+     *
+     * @param Currency|value-of<Currency> $currency
+     */
+    public function withCurrency(Currency|string $currency): self
+    {
+        $self = clone $this;
+        $self['currency'] = $currency;
+
+        return $self;
+    }
+
+    /**
      * Filter by customer id.
      */
     public function withCustomerID(string $customerID): self
@@ -212,6 +369,30 @@ final class SubscriptionListParams implements BaseModel
     }
 
     /**
+     * Get the subscriptions with a next billing date at or after this time.
+     */
+    public function withNextBillingDateGte(
+        \DateTimeInterface $nextBillingDateGte
+    ): self {
+        $self = clone $this;
+        $self['nextBillingDateGte'] = $nextBillingDateGte;
+
+        return $self;
+    }
+
+    /**
+     * Get the subscriptions with a next billing date at or before this time.
+     */
+    public function withNextBillingDateLte(
+        \DateTimeInterface $nextBillingDateLte
+    ): self {
+        $self = clone $this;
+        $self['nextBillingDateLte'] = $nextBillingDateLte;
+
+        return $self;
+    }
+
+    /**
      * Page number default is 0.
      */
     public function withPageNumber(int $pageNumber): self
@@ -234,12 +415,94 @@ final class SubscriptionListParams implements BaseModel
     }
 
     /**
+     * Filter by the payment interval, for example `Month` or `Year`. Each subscription in
+     * the list has one of these intervals.
+     *
+     * @param list<PaymentFrequencyInterval|value-of<PaymentFrequencyInterval>> $paymentFrequencyInterval
+     */
+    public function withPaymentFrequencyInterval(
+        array $paymentFrequencyInterval
+    ): self {
+        $self = clone $this;
+        $self['paymentFrequencyInterval'] = $paymentFrequencyInterval;
+
+        return $self;
+    }
+
+    /**
      * Filter by product id.
      */
     public function withProductID(string $productID): self
     {
         $self = clone $this;
         $self['productID'] = $productID;
+
+        return $self;
+    }
+
+    /**
+     * Find the subscriptions that contain this text in the subscription id, the metadata, or
+     * the id, name or email of the customer. The text has 3 to 100 characters.
+     */
+    public function withQ(string $q): self
+    {
+        $self = clone $this;
+        $self['q'] = $q;
+
+        return $self;
+    }
+
+    /**
+     * Get the subscriptions with a `recurring_pre_tax_amount` that is equal to or more than
+     * this value, in the smallest unit of the subscription currency.
+     */
+    public function withRecurringPreTaxAmountGte(
+        int $recurringPreTaxAmountGte
+    ): self {
+        $self = clone $this;
+        $self['recurringPreTaxAmountGte'] = $recurringPreTaxAmountGte;
+
+        return $self;
+    }
+
+    /**
+     * Get the subscriptions with a `recurring_pre_tax_amount` that is equal to or less than
+     * this value, in the smallest unit of the subscription currency.
+     */
+    public function withRecurringPreTaxAmountLte(
+        int $recurringPreTaxAmountLte
+    ): self {
+        $self = clone $this;
+        $self['recurringPreTaxAmountLte'] = $recurringPreTaxAmountLte;
+
+        return $self;
+    }
+
+    /**
+     * The field that sets the order of the list. The default is `created_at`.
+     * `amount` compares `recurring_pre_tax_amount`, and it needs a `currency` filter.
+     * Subscriptions with the same value are in `created_at` order, then in
+     * `subscription_id` order. These orders also follow `sort_order`.
+     *
+     * @param SortBy|value-of<SortBy> $sortBy
+     */
+    public function withSortBy(SortBy|string $sortBy): self
+    {
+        $self = clone $this;
+        $self['sortBy'] = $sortBy;
+
+        return $self;
+    }
+
+    /**
+     * The direction of the sort. The default is `desc`.
+     *
+     * @param SortOrder|value-of<SortOrder> $sortOrder
+     */
+    public function withSortOrder(SortOrder|string $sortOrder): self
+    {
+        $self = clone $this;
+        $self['sortOrder'] = $sortOrder;
 
         return $self;
     }
@@ -253,6 +516,20 @@ final class SubscriptionListParams implements BaseModel
     {
         $self = clone $this;
         $self['status'] = $status;
+
+        return $self;
+    }
+
+    /**
+     * Filter by more than one status. Each subscription in the list has one of these
+     * statuses. With `status`, each subscription must also have that status.
+     *
+     * @param list<Status1|value-of<Status1>> $statuses
+     */
+    public function withStatuses(array $statuses): self
+    {
+        $self = clone $this;
+        $self['statuses'] = $statuses;
 
         return $self;
     }

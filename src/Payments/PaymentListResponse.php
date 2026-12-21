@@ -9,6 +9,7 @@ use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\Disputes\DisputeStatus;
+use Dodopayments\Misc\CountryCode;
 use Dodopayments\Misc\Currency;
 use Dodopayments\Misc\MetadataItem;
 use Dodopayments\Payments\PaymentListResponse\PaymentProvider;
@@ -20,6 +21,7 @@ use Dodopayments\Payments\PaymentListResponse\PaymentProvider;
  * @phpstan-import-type SubscriptionServicePeriodShape from \Dodopayments\Payments\SubscriptionServicePeriod
  *
  * @phpstan-type PaymentListResponseShape = array{
+ *   billingCountry: CountryCode|value-of<CountryCode>,
  *   brandID: string,
  *   createdAt: \DateTimeInterface,
  *   currency: Currency|value-of<Currency>,
@@ -59,6 +61,14 @@ final class PaymentListResponse implements BaseModel
 {
     /** @use SdkModel<PaymentListResponseShape> */
     use SdkModel;
+
+    /**
+     * The country of the billing address of the payment.
+     *
+     * @var value-of<CountryCode> $billingCountry
+     */
+    #[Required('billing_country', enum: CountryCode::class)]
+    public string $billingCountry;
 
     #[Required('brand_id')]
     public string $brandID;
@@ -282,6 +292,7 @@ final class PaymentListResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * PaymentListResponse::with(
+     *   billingCountry: ...,
      *   brandID: ...,
      *   createdAt: ...,
      *   currency: ...,
@@ -304,6 +315,7 @@ final class PaymentListResponse implements BaseModel
      *
      * ```
      * (new PaymentListResponse)
+     *   ->withBillingCountry(...)
      *   ->withBrandID(...)
      *   ->withCreatedAt(...)
      *   ->withCurrency(...)
@@ -331,6 +343,7 @@ final class PaymentListResponse implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param CountryCode|value-of<CountryCode> $billingCountry
      * @param Currency|value-of<Currency> $currency
      * @param CustomerLimitedDetails|CustomerLimitedDetailsShape $customer
      * @param array<string,MetadataItemShape> $metadata
@@ -345,6 +358,7 @@ final class PaymentListResponse implements BaseModel
      * @param ThreeDSStatus|value-of<ThreeDSStatus>|null $threeDSStatus
      */
     public static function with(
+        CountryCode|string $billingCountry,
         string $brandID,
         \DateTimeInterface $createdAt,
         Currency|string $currency,
@@ -381,6 +395,7 @@ final class PaymentListResponse implements BaseModel
     ): self {
         $self = new self;
 
+        $self['billingCountry'] = $billingCountry;
         $self['brandID'] = $brandID;
         $self['createdAt'] = $createdAt;
         $self['currency'] = $currency;
@@ -415,6 +430,19 @@ final class PaymentListResponse implements BaseModel
         null !== $threeDSFlow && $self['threeDSFlow'] = $threeDSFlow;
         null !== $threeDSStatus && $self['threeDSStatus'] = $threeDSStatus;
         null !== $threeDSVersion && $self['threeDSVersion'] = $threeDSVersion;
+
+        return $self;
+    }
+
+    /**
+     * The country of the billing address of the payment.
+     *
+     * @param CountryCode|value-of<CountryCode> $billingCountry
+     */
+    public function withBillingCountry(CountryCode|string $billingCountry): self
+    {
+        $self = clone $this;
+        $self['billingCountry'] = $billingCountry;
 
         return $self;
     }
