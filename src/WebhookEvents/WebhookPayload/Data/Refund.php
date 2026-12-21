@@ -9,6 +9,7 @@ use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\Misc\Currency;
+use Dodopayments\Misc\FeeAmount;
 use Dodopayments\Misc\MetadataItem;
 use Dodopayments\Payments\CustomerLimitedDetails;
 use Dodopayments\Refunds\RefundNetworkReferenceType;
@@ -18,6 +19,7 @@ use Dodopayments\Refunds\RefundStatus;
  * @phpstan-import-type MetadataItemVariants from \Dodopayments\Misc\MetadataItem
  * @phpstan-import-type CustomerLimitedDetailsShape from \Dodopayments\Payments\CustomerLimitedDetails
  * @phpstan-import-type MetadataItemShape from \Dodopayments\Misc\MetadataItem
+ * @phpstan-import-type FeeAmountShape from \Dodopayments\Misc\FeeAmount
  *
  * @phpstan-type RefundShape = array{
  *   brandID: string,
@@ -32,6 +34,7 @@ use Dodopayments\Refunds\RefundStatus;
  *   status: RefundStatus|value-of<RefundStatus>,
  *   amount?: int|null,
  *   currency?: null|Currency|value-of<Currency>,
+ *   fee?: null|FeeAmount|FeeAmountShape,
  *   networkReference?: string|null,
  *   networkReferenceType?: null|RefundNetworkReferenceType|value-of<RefundNetworkReferenceType>,
  *   networkReferenceUpdatedAt?: \DateTimeInterface|null,
@@ -117,6 +120,12 @@ final class Refund implements BaseModel
     public ?string $currency;
 
     /**
+     * A fee that Dodo takes, net of its reversals.
+     */
+    #[Optional]
+    public ?FeeAmount $fee;
+
+    /**
      * The reference number that the card network or the bank gives to the refund. The customer
      * can give this number to their bank to trace the refund. It is null until the reference is
      * available.
@@ -194,6 +203,7 @@ final class Refund implements BaseModel
      * @param array<string,MetadataItemShape> $metadata
      * @param RefundStatus|value-of<RefundStatus> $status
      * @param Currency|value-of<Currency>|null $currency
+     * @param FeeAmount|FeeAmountShape|null $fee
      * @param RefundNetworkReferenceType|value-of<RefundNetworkReferenceType>|null $networkReferenceType
      */
     public static function with(
@@ -209,6 +219,7 @@ final class Refund implements BaseModel
         RefundStatus|string $status,
         ?int $amount = null,
         Currency|string|null $currency = null,
+        FeeAmount|array|null $fee = null,
         ?string $networkReference = null,
         RefundNetworkReferenceType|string|null $networkReferenceType = null,
         ?\DateTimeInterface $networkReferenceUpdatedAt = null,
@@ -229,6 +240,7 @@ final class Refund implements BaseModel
 
         null !== $amount && $self['amount'] = $amount;
         null !== $currency && $self['currency'] = $currency;
+        null !== $fee && $self['fee'] = $fee;
         null !== $networkReference && $self['networkReference'] = $networkReference;
         null !== $networkReferenceType && $self['networkReferenceType'] = $networkReferenceType;
         null !== $networkReferenceUpdatedAt && $self['networkReferenceUpdatedAt'] = $networkReferenceUpdatedAt;
@@ -368,6 +380,19 @@ final class Refund implements BaseModel
     {
         $self = clone $this;
         $self['currency'] = $currency;
+
+        return $self;
+    }
+
+    /**
+     * A fee that Dodo takes, net of its reversals.
+     *
+     * @param FeeAmount|FeeAmountShape $fee
+     */
+    public function withFee(FeeAmount|array $fee): self
+    {
+        $self = clone $this;
+        $self['fee'] = $fee;
 
         return $self;
     }

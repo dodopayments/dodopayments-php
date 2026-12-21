@@ -10,7 +10,11 @@ use Dodopayments\Misc\Currency;
 use Dodopayments\Payments\RefundListItem;
 use Dodopayments\Refunds\Refund;
 use Dodopayments\Refunds\RefundCreateParams\Item;
+use Dodopayments\Refunds\RefundListParams\BillingCountry;
+use Dodopayments\Refunds\RefundListParams\SortBy;
+use Dodopayments\Refunds\RefundListParams\SortOrder;
 use Dodopayments\Refunds\RefundListParams\Status;
+use Dodopayments\Refunds\RefundListParams\Status1;
 use Dodopayments\RequestOptions;
 
 /**
@@ -58,12 +62,28 @@ interface RefundsContract
     /**
      * @api
      *
+     * @param int $amountGte get the refunds with an `amount` that is equal to or more than this value, in the
+     * smallest unit of the refund currency
+     * @param int $amountLte get the refunds with an `amount` that is equal to or less than this value, in the
+     * smallest unit of the refund currency
+     * @param list<BillingCountry|value-of<BillingCountry>> $billingCountry Filter by the billing country of the refunded payment. Each refund in the list is for
+     * a payment with one of these countries.
      * @param \DateTimeInterface $createdAtGte Get events after this created time
      * @param \DateTimeInterface $createdAtLte Get events created before this time
+     * @param \Dodopayments\Refunds\RefundListParams\Currency|value-of<\Dodopayments\Refunds\RefundListParams\Currency> $currency Filter by currency
      * @param string $customerID Filter by customer_id
      * @param int $pageNumber Page number default is 0
      * @param int $pageSize Page size default is 10 max is 100
+     * @param string $q Find the refunds that contain this text in the refund id, the payment id, or the id,
+     * name or email of the customer. The customer match needs the `customers:read` scope.
+     * The text has 3 to 100 characters.
+     * @param SortBy|value-of<SortBy> $sortBy The field that sets the order of the list. The default is `created_at`.
+     * `amount` needs a `currency` filter. Refunds with the same value are in `created_at`
+     * order, then in `refund_id` order. These orders also follow `sort_order`.
+     * @param SortOrder|value-of<SortOrder> $sortOrder The direction of the sort. The default is `desc`.
      * @param Status|value-of<Status> $status Filter by status
+     * @param list<Status1|value-of<Status1>> $statuses Filter by more than one status. Each refund in the list has one of these statuses.
+     * With `status`, each refund must also have that status.
      * @param string $subscriptionID Filter by subscription id
      * @param RequestOpts|null $requestOptions
      *
@@ -72,12 +92,20 @@ interface RefundsContract
      * @throws APIException
      */
     public function list(
+        ?int $amountGte = null,
+        ?int $amountLte = null,
+        ?array $billingCountry = null,
         ?\DateTimeInterface $createdAtGte = null,
         ?\DateTimeInterface $createdAtLte = null,
+        \Dodopayments\Refunds\RefundListParams\Currency|string|null $currency = null,
         ?string $customerID = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
+        ?string $q = null,
+        SortBy|string|null $sortBy = null,
+        SortOrder|string|null $sortOrder = null,
         Status|string|null $status = null,
+        ?array $statuses = null,
         ?string $subscriptionID = null,
         RequestOptions|array|null $requestOptions = null,
     ): DefaultPageNumberPagination;

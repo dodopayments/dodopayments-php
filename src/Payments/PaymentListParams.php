@@ -8,27 +8,38 @@ use Dodopayments\Core\Attributes\Optional;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Concerns\SdkParams;
 use Dodopayments\Core\Contracts\BaseModel;
+use Dodopayments\Payments\PaymentListParams\BillingCountry;
 use Dodopayments\Payments\PaymentListParams\Currency;
 use Dodopayments\Payments\PaymentListParams\SortBy;
 use Dodopayments\Payments\PaymentListParams\SortOrder;
 use Dodopayments\Payments\PaymentListParams\Status;
+use Dodopayments\Payments\PaymentListParams\Status1;
 
 /**
  * @see Dodopayments\Services\PaymentsService::list()
  *
  * @phpstan-type PaymentListParamsShape = array{
+ *   billingCountry?: list<BillingCountry|value-of<BillingCountry>>|null,
  *   brandID?: string|null,
+ *   cardNetwork?: list<string>|null,
  *   createdAtGte?: \DateTimeInterface|null,
  *   createdAtLte?: \DateTimeInterface|null,
  *   currency?: null|Currency|value-of<Currency>,
  *   customerID?: string|null,
+ *   hasDispute?: bool|null,
+ *   hasRefund?: bool|null,
  *   pageNumber?: int|null,
  *   pageSize?: int|null,
+ *   paymentMethodType?: list<string>|null,
  *   productID?: string|null,
+ *   q?: string|null,
  *   sortBy?: null|SortBy|value-of<SortBy>,
  *   sortOrder?: null|SortOrder|value-of<SortOrder>,
  *   status?: null|Status|value-of<Status>,
+ *   statuses?: list<Status1|value-of<Status1>>|null,
  *   subscriptionID?: string|null,
+ *   totalAmountGte?: int|null,
+ *   totalAmountLte?: int|null,
  * }
  */
 final class PaymentListParams implements BaseModel
@@ -38,10 +49,27 @@ final class PaymentListParams implements BaseModel
     use SdkParams;
 
     /**
+     * Filter by the billing country. Each payment in the list has one of these countries.
+     *
+     * @var list<value-of<BillingCountry>>|null $billingCountry
+     */
+    #[Optional(list: BillingCountry::class)]
+    public ?array $billingCountry;
+
+    /**
      * filter by Brand id.
      */
     #[Optional]
     public ?string $brandID;
+
+    /**
+     * Filter by the card network, for example `Visa` or `Mastercard`. The filter ignores
+     * the case of letters. Each payment in the list has one of these networks.
+     *
+     * @var list<string>|null $cardNetwork
+     */
+    #[Optional(list: 'string')]
+    public ?array $cardNetwork;
 
     /**
      * Get events after this created time.
@@ -70,6 +98,20 @@ final class PaymentListParams implements BaseModel
     public ?string $customerID;
 
     /**
+     * With `true`, the list has only the payments with a minimum of one dispute.
+     * With `false`, the list has only the payments with no dispute.
+     */
+    #[Optional]
+    public ?bool $hasDispute;
+
+    /**
+     * With `true`, the list has only the payments with a minimum of one succeeded refund.
+     * With `false`, the list has only the payments with no succeeded refund.
+     */
+    #[Optional]
+    public ?bool $hasRefund;
+
+    /**
      * Page number default is 0. Capped to bound OFFSET-based deep pagination,
      * which forces Postgres to scan and discard every preceding row.
      */
@@ -83,10 +125,26 @@ final class PaymentListParams implements BaseModel
     public ?int $pageSize;
 
     /**
+     * Filter by the payment method type, for example `credit`, `apple_pay` or `upi_collect`.
+     * Each payment in the list has one of these types.
+     *
+     * @var list<string>|null $paymentMethodType
+     */
+    #[Optional(list: 'string')]
+    public ?array $paymentMethodType;
+
+    /**
      * Filter by product id.
      */
     #[Optional]
     public ?string $productID;
+
+    /**
+     * Find the payments that contain this text in the payment id, the metadata, or the id,
+     * name or email of the customer. The text has 3 to 100 characters.
+     */
+    #[Optional]
+    public ?string $q;
 
     /**
      * The field that sets the order of the list. The default is `created_at`.
@@ -121,10 +179,33 @@ final class PaymentListParams implements BaseModel
     public ?string $status;
 
     /**
+     * Filter by more than one status. Each payment in the list has one of these statuses.
+     * With `status`, each payment must also have that status.
+     *
+     * @var list<value-of<Status1>>|null $statuses
+     */
+    #[Optional(list: Status1::class)]
+    public ?array $statuses;
+
+    /**
      * Filter by subscription id.
      */
     #[Optional]
     public ?string $subscriptionID;
+
+    /**
+     * Get the payments with a `total_amount` that is equal to or more than this value,
+     * in the smallest unit of the payment currency.
+     */
+    #[Optional]
+    public ?int $totalAmountGte;
+
+    /**
+     * Get the payments with a `total_amount` that is equal to or less than this value,
+     * in the smallest unit of the payment currency.
+     */
+    #[Optional]
+    public ?int $totalAmountLte;
 
     public function __construct()
     {
@@ -136,39 +217,74 @@ final class PaymentListParams implements BaseModel
      *
      * You must use named parameters to construct any parameters with a default value.
      *
+     * @param list<BillingCountry|value-of<BillingCountry>>|null $billingCountry
+     * @param list<string>|null $cardNetwork
      * @param Currency|value-of<Currency>|null $currency
+     * @param list<string>|null $paymentMethodType
      * @param SortBy|value-of<SortBy>|null $sortBy
      * @param SortOrder|value-of<SortOrder>|null $sortOrder
      * @param Status|value-of<Status>|null $status
+     * @param list<Status1|value-of<Status1>>|null $statuses
      */
     public static function with(
+        ?array $billingCountry = null,
         ?string $brandID = null,
+        ?array $cardNetwork = null,
         ?\DateTimeInterface $createdAtGte = null,
         ?\DateTimeInterface $createdAtLte = null,
         Currency|string|null $currency = null,
         ?string $customerID = null,
+        ?bool $hasDispute = null,
+        ?bool $hasRefund = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
+        ?array $paymentMethodType = null,
         ?string $productID = null,
+        ?string $q = null,
         SortBy|string|null $sortBy = null,
         SortOrder|string|null $sortOrder = null,
         Status|string|null $status = null,
+        ?array $statuses = null,
         ?string $subscriptionID = null,
+        ?int $totalAmountGte = null,
+        ?int $totalAmountLte = null,
     ): self {
         $self = new self;
 
+        null !== $billingCountry && $self['billingCountry'] = $billingCountry;
         null !== $brandID && $self['brandID'] = $brandID;
+        null !== $cardNetwork && $self['cardNetwork'] = $cardNetwork;
         null !== $createdAtGte && $self['createdAtGte'] = $createdAtGte;
         null !== $createdAtLte && $self['createdAtLte'] = $createdAtLte;
         null !== $currency && $self['currency'] = $currency;
         null !== $customerID && $self['customerID'] = $customerID;
+        null !== $hasDispute && $self['hasDispute'] = $hasDispute;
+        null !== $hasRefund && $self['hasRefund'] = $hasRefund;
         null !== $pageNumber && $self['pageNumber'] = $pageNumber;
         null !== $pageSize && $self['pageSize'] = $pageSize;
+        null !== $paymentMethodType && $self['paymentMethodType'] = $paymentMethodType;
         null !== $productID && $self['productID'] = $productID;
+        null !== $q && $self['q'] = $q;
         null !== $sortBy && $self['sortBy'] = $sortBy;
         null !== $sortOrder && $self['sortOrder'] = $sortOrder;
         null !== $status && $self['status'] = $status;
+        null !== $statuses && $self['statuses'] = $statuses;
         null !== $subscriptionID && $self['subscriptionID'] = $subscriptionID;
+        null !== $totalAmountGte && $self['totalAmountGte'] = $totalAmountGte;
+        null !== $totalAmountLte && $self['totalAmountLte'] = $totalAmountLte;
+
+        return $self;
+    }
+
+    /**
+     * Filter by the billing country. Each payment in the list has one of these countries.
+     *
+     * @param list<BillingCountry|value-of<BillingCountry>> $billingCountry
+     */
+    public function withBillingCountry(array $billingCountry): self
+    {
+        $self = clone $this;
+        $self['billingCountry'] = $billingCountry;
 
         return $self;
     }
@@ -180,6 +296,20 @@ final class PaymentListParams implements BaseModel
     {
         $self = clone $this;
         $self['brandID'] = $brandID;
+
+        return $self;
+    }
+
+    /**
+     * Filter by the card network, for example `Visa` or `Mastercard`. The filter ignores
+     * the case of letters. Each payment in the list has one of these networks.
+     *
+     * @param list<string> $cardNetwork
+     */
+    public function withCardNetwork(array $cardNetwork): self
+    {
+        $self = clone $this;
+        $self['cardNetwork'] = $cardNetwork;
 
         return $self;
     }
@@ -231,6 +361,30 @@ final class PaymentListParams implements BaseModel
     }
 
     /**
+     * With `true`, the list has only the payments with a minimum of one dispute.
+     * With `false`, the list has only the payments with no dispute.
+     */
+    public function withHasDispute(bool $hasDispute): self
+    {
+        $self = clone $this;
+        $self['hasDispute'] = $hasDispute;
+
+        return $self;
+    }
+
+    /**
+     * With `true`, the list has only the payments with a minimum of one succeeded refund.
+     * With `false`, the list has only the payments with no succeeded refund.
+     */
+    public function withHasRefund(bool $hasRefund): self
+    {
+        $self = clone $this;
+        $self['hasRefund'] = $hasRefund;
+
+        return $self;
+    }
+
+    /**
      * Page number default is 0. Capped to bound OFFSET-based deep pagination,
      * which forces Postgres to scan and discard every preceding row.
      */
@@ -254,12 +408,38 @@ final class PaymentListParams implements BaseModel
     }
 
     /**
+     * Filter by the payment method type, for example `credit`, `apple_pay` or `upi_collect`.
+     * Each payment in the list has one of these types.
+     *
+     * @param list<string> $paymentMethodType
+     */
+    public function withPaymentMethodType(array $paymentMethodType): self
+    {
+        $self = clone $this;
+        $self['paymentMethodType'] = $paymentMethodType;
+
+        return $self;
+    }
+
+    /**
      * Filter by product id.
      */
     public function withProductID(string $productID): self
     {
         $self = clone $this;
         $self['productID'] = $productID;
+
+        return $self;
+    }
+
+    /**
+     * Find the payments that contain this text in the payment id, the metadata, or the id,
+     * name or email of the customer. The text has 3 to 100 characters.
+     */
+    public function withQ(string $q): self
+    {
+        $self = clone $this;
+        $self['q'] = $q;
 
         return $self;
     }
@@ -312,12 +492,50 @@ final class PaymentListParams implements BaseModel
     }
 
     /**
+     * Filter by more than one status. Each payment in the list has one of these statuses.
+     * With `status`, each payment must also have that status.
+     *
+     * @param list<Status1|value-of<Status1>> $statuses
+     */
+    public function withStatuses(array $statuses): self
+    {
+        $self = clone $this;
+        $self['statuses'] = $statuses;
+
+        return $self;
+    }
+
+    /**
      * Filter by subscription id.
      */
     public function withSubscriptionID(string $subscriptionID): self
     {
         $self = clone $this;
         $self['subscriptionID'] = $subscriptionID;
+
+        return $self;
+    }
+
+    /**
+     * Get the payments with a `total_amount` that is equal to or more than this value,
+     * in the smallest unit of the payment currency.
+     */
+    public function withTotalAmountGte(int $totalAmountGte): self
+    {
+        $self = clone $this;
+        $self['totalAmountGte'] = $totalAmountGte;
+
+        return $self;
+    }
+
+    /**
+     * Get the payments with a `total_amount` that is equal to or less than this value,
+     * in the smallest unit of the payment currency.
+     */
+    public function withTotalAmountLte(int $totalAmountLte): self
+    {
+        $self = clone $this;
+        $self['totalAmountLte'] = $totalAmountLte;
 
         return $self;
     }
