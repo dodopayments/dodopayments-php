@@ -9,10 +9,13 @@ use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\WebhookEvents\WebhookPayload\Data;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\AbandonedCheckout;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\CheckoutSession;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CheckoutSessionBlocked;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditAutoTopUp;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditBalanceLow;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditLedgerEntry;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\Customer;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\Discount;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Dispute;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\DunningAttempt;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\EntitlementGrant;
@@ -20,6 +23,7 @@ use Dodopayments\WebhookEvents\WebhookPayload\Data\Invoice;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\LicenseKey;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Payment;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Payout;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\Product;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Refund;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Subscription;
 
@@ -48,7 +52,7 @@ final class WebhookPayload implements BaseModel
      * @var DataVariants $data
      */
     #[Required(union: Data::class)]
-    public Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked $data;
+    public Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked|CheckoutSession|Customer|Product|Discount $data;
 
     /**
      * The timestamp of when the event occurred (not necessarily the same of when it was delivered).
@@ -97,7 +101,7 @@ final class WebhookPayload implements BaseModel
      */
     public static function with(
         string $businessID,
-        Payment|array|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked $data,
+        Payment|array|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked|CheckoutSession|Customer|Product|Discount $data,
         \DateTimeInterface $timestamp,
         WebhookEventType|string $type,
     ): self {
@@ -125,7 +129,7 @@ final class WebhookPayload implements BaseModel
      * @param DataShape $data
      */
     public function withData(
-        Payment|array|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked $data,
+        Payment|array|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked|CheckoutSession|Customer|Product|Discount $data,
     ): self {
         $self = clone $this;
         $self['data'] = $data;

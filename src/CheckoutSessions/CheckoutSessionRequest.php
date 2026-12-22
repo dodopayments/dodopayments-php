@@ -47,6 +47,7 @@ use Dodopayments\Payments\PaymentMethodTypes;
  *   paymentMethodID?: string|null,
  *   productCollectionID?: string|null,
  *   returnURL?: string|null,
+ *   sessionExpiresInMinutes?: int|null,
  *   shortLink?: bool|null,
  *   showSavedPaymentMethods?: bool|null,
  *   subscriptionData?: null|SubscriptionData|SubscriptionDataShape,
@@ -222,6 +223,15 @@ final class CheckoutSessionRequest implements BaseModel
     public ?string $returnURL;
 
     /**
+     * The time in minutes from creation until the checkout session expires.
+     * The minimum is 15 and the maximum is 1440 (24 hours). The default is 1440.
+     * Omit this field when `confirm` is true. It does not change the payment deadline.
+     * A payment can finish after `checkout_session.expired`. Always treat `payment.succeeded` as proof of payment.
+     */
+    #[Optional('session_expires_in_minutes', nullable: true)]
+    public ?int $sessionExpiresInMinutes;
+
+    /**
      * If true, returns a shortened checkout URL.
      * Defaults to false if not specified.
      */
@@ -300,6 +310,7 @@ final class CheckoutSessionRequest implements BaseModel
         ?string $paymentMethodID = null,
         ?string $productCollectionID = null,
         ?string $returnURL = null,
+        ?int $sessionExpiresInMinutes = null,
         ?bool $shortLink = null,
         ?bool $showSavedPaymentMethods = null,
         SubscriptionData|array|null $subscriptionData = null,
@@ -328,6 +339,7 @@ final class CheckoutSessionRequest implements BaseModel
         null !== $paymentMethodID && $self['paymentMethodID'] = $paymentMethodID;
         null !== $productCollectionID && $self['productCollectionID'] = $productCollectionID;
         null !== $returnURL && $self['returnURL'] = $returnURL;
+        null !== $sessionExpiresInMinutes && $self['sessionExpiresInMinutes'] = $sessionExpiresInMinutes;
         null !== $shortLink && $self['shortLink'] = $shortLink;
         null !== $showSavedPaymentMethods && $self['showSavedPaymentMethods'] = $showSavedPaymentMethods;
         null !== $subscriptionData && $self['subscriptionData'] = $subscriptionData;
@@ -604,6 +616,21 @@ final class CheckoutSessionRequest implements BaseModel
     {
         $self = clone $this;
         $self['returnURL'] = $returnURL;
+
+        return $self;
+    }
+
+    /**
+     * The time in minutes from creation until the checkout session expires.
+     * The minimum is 15 and the maximum is 1440 (24 hours). The default is 1440.
+     * Omit this field when `confirm` is true. It does not change the payment deadline.
+     * A payment can finish after `checkout_session.expired`. Always treat `payment.succeeded` as proof of payment.
+     */
+    public function withSessionExpiresInMinutes(
+        ?int $sessionExpiresInMinutes
+    ): self {
+        $self = clone $this;
+        $self['sessionExpiresInMinutes'] = $sessionExpiresInMinutes;
 
         return $self;
     }

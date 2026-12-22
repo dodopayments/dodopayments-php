@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dodopayments\CheckoutSessions;
 
 use Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\CurrentBreakup;
+use Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\DiscountHold;
 use Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart;
 use Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\RecurringBreakup;
 use Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\Subscription;
@@ -17,11 +18,12 @@ use Dodopayments\Misc\Currency;
 use Dodopayments\Subscriptions\FuturePayment;
 
 /**
- * Data returned by the calculate checkout session API.
+ * The quote of a session, and the merchant data that only the preview shows.
  *
  * @phpstan-import-type CurrentBreakupShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\CurrentBreakup
  * @phpstan-import-type ProductCartShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\ProductCart
  * @phpstan-import-type DiscountCoverageShape from \Dodopayments\CheckoutSessions\DiscountCoverage
+ * @phpstan-import-type DiscountHoldShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\DiscountHold
  * @phpstan-import-type FuturePaymentShape from \Dodopayments\Subscriptions\FuturePayment
  * @phpstan-import-type RecurringBreakupShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\RecurringBreakup
  * @phpstan-import-type SubscriptionShape from \Dodopayments\CheckoutSessions\CheckoutSessionPreviewResponse\Subscription
@@ -35,6 +37,7 @@ use Dodopayments\Subscriptions\FuturePayment;
  *   productCart: list<ProductCart|ProductCartShape>,
  *   totalPrice: int,
  *   discountCoverage?: list<DiscountCoverage|DiscountCoverageShape>|null,
+ *   discountHolds?: list<DiscountHold|DiscountHoldShape>|null,
  *   futurePayments?: list<FuturePayment|FuturePaymentShape>|null,
  *   nextBillingDate?: \DateTimeInterface|null,
  *   recurringBreakup?: null|RecurringBreakup|RecurringBreakupShape,
@@ -116,6 +119,15 @@ final class CheckoutSessionPreviewResponse implements BaseModel
         nullable: true
     )]
     public ?array $discountCoverage;
+
+    /**
+     * The codes that reached `usage_limit` only because unpaid payments hold uses of them. A new
+     * customer cannot redeem such a code.
+     *
+     * @var list<DiscountHold>|null $discountHolds
+     */
+    #[Optional('discount_holds', list: DiscountHold::class)]
+    public ?array $discountHolds;
 
     /**
      * The renewals of the subscription, one item each time a code ends. Empty for a cart of
@@ -239,6 +251,7 @@ final class CheckoutSessionPreviewResponse implements BaseModel
      * @param CurrentBreakup|CurrentBreakupShape $currentBreakup
      * @param list<ProductCart|ProductCartShape> $productCart
      * @param list<DiscountCoverage|DiscountCoverageShape>|null $discountCoverage
+     * @param list<DiscountHold|DiscountHoldShape>|null $discountHolds
      * @param list<FuturePayment|FuturePaymentShape>|null $futurePayments
      * @param RecurringBreakup|RecurringBreakupShape|null $recurringBreakup
      * @param list<Subscription|SubscriptionShape>|null $subscriptions
@@ -252,6 +265,7 @@ final class CheckoutSessionPreviewResponse implements BaseModel
         array $productCart,
         int $totalPrice,
         ?array $discountCoverage = null,
+        ?array $discountHolds = null,
         ?array $futurePayments = null,
         ?\DateTimeInterface $nextBillingDate = null,
         RecurringBreakup|array|null $recurringBreakup = null,
@@ -274,6 +288,7 @@ final class CheckoutSessionPreviewResponse implements BaseModel
         $self['totalPrice'] = $totalPrice;
 
         null !== $discountCoverage && $self['discountCoverage'] = $discountCoverage;
+        null !== $discountHolds && $self['discountHolds'] = $discountHolds;
         null !== $futurePayments && $self['futurePayments'] = $futurePayments;
         null !== $nextBillingDate && $self['nextBillingDate'] = $nextBillingDate;
         null !== $recurringBreakup && $self['recurringBreakup'] = $recurringBreakup;
@@ -388,6 +403,20 @@ final class CheckoutSessionPreviewResponse implements BaseModel
     {
         $self = clone $this;
         $self['discountCoverage'] = $discountCoverage;
+
+        return $self;
+    }
+
+    /**
+     * The codes that reached `usage_limit` only because unpaid payments hold uses of them. A new
+     * customer cannot redeem such a code.
+     *
+     * @param list<DiscountHold|DiscountHoldShape> $discountHolds
+     */
+    public function withDiscountHolds(array $discountHolds): self
+    {
+        $self = clone $this;
+        $self['discountHolds'] = $discountHolds;
 
         return $self;
     }

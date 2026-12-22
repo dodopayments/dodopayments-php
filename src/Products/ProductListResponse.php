@@ -24,6 +24,7 @@ use Dodopayments\Products\Price\UsageBasedPrice;
  * @phpstan-import-type PriceShape from \Dodopayments\Products\Price
  *
  * @phpstan-type ProductListResponseShape = array{
+ *   brandID: string,
  *   businessID: string,
  *   createdAt: \DateTimeInterface,
  *   entitlements: list<ProductEntitlementSummary|ProductEntitlementSummaryShape>,
@@ -46,6 +47,12 @@ final class ProductListResponse implements BaseModel
 {
     /** @use SdkModel<ProductListResponseShape> */
     use SdkModel;
+
+    /**
+     * Brand ID of the product. For the Primary Brand, this is the business ID.
+     */
+    #[Required('brand_id')]
+    public string $brandID;
 
     /**
      * Unique identifier for the business to which the product belongs.
@@ -169,6 +176,7 @@ final class ProductListResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * ProductListResponse::with(
+     *   brandID: ...,
      *   businessID: ...,
      *   createdAt: ...,
      *   entitlements: ...,
@@ -184,6 +192,7 @@ final class ProductListResponse implements BaseModel
      *
      * ```
      * (new ProductListResponse)
+     *   ->withBrandID(...)
      *   ->withBusinessID(...)
      *   ->withCreatedAt(...)
      *   ->withEntitlements(...)
@@ -212,6 +221,7 @@ final class ProductListResponse implements BaseModel
      * @param PricingMode|value-of<PricingMode>|null $pricingMode
      */
     public static function with(
+        string $brandID,
         string $businessID,
         \DateTimeInterface $createdAt,
         array $entitlements,
@@ -231,6 +241,7 @@ final class ProductListResponse implements BaseModel
     ): self {
         $self = new self;
 
+        $self['brandID'] = $brandID;
         $self['businessID'] = $businessID;
         $self['createdAt'] = $createdAt;
         $self['entitlements'] = $entitlements;
@@ -248,6 +259,17 @@ final class ProductListResponse implements BaseModel
         null !== $priceDetail && $self['priceDetail'] = $priceDetail;
         null !== $pricingMode && $self['pricingMode'] = $pricingMode;
         null !== $taxInclusive && $self['taxInclusive'] = $taxInclusive;
+
+        return $self;
+    }
+
+    /**
+     * Brand ID of the product. For the Primary Brand, this is the business ID.
+     */
+    public function withBrandID(string $brandID): self
+    {
+        $self = clone $this;
+        $self['brandID'] = $brandID;
 
         return $self;
     }

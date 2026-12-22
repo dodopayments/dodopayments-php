@@ -177,6 +177,7 @@ final class CheckoutSessionsTest extends TestCase
             paymentMethodID: 'payment_method_id',
             productCollectionID: 'product_collection_id',
             returnURL: 'return_url',
+            sessionExpiresInMinutes: 15,
             shortLink: true,
             showSavedPaymentMethods: true,
             subscriptionData: [
@@ -200,6 +201,17 @@ final class CheckoutSessionsTest extends TestCase
     public function testRetrieve(): void
     {
         $result = $this->client->checkoutSessions->retrieve(
+            'cks_n010SZaY4NXc7F1ck3Tq1'
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(CheckoutSessionStatus::class, $result);
+    }
+
+    #[Test]
+    public function testExpire(): void
+    {
+        $result = $this->client->checkoutSessions->expire(
             'cks_n010SZaY4NXc7F1ck3Tq1'
         );
 
@@ -353,6 +365,7 @@ final class CheckoutSessionsTest extends TestCase
             paymentMethodID: 'payment_method_id',
             productCollectionID: 'product_collection_id',
             returnURL: 'return_url',
+            sessionExpiresInMinutes: 15,
             shortLink: true,
             showSavedPaymentMethods: true,
             subscriptionData: [
