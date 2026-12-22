@@ -115,6 +115,15 @@ final class PaymentsTest extends TestCase
     }
 
     #[Test]
+    public function testCancel(): void
+    {
+        $result = $this->client->payments->cancel('payment_id');
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(Payment::class, $result);
+    }
+
+    #[Test]
     public function testRetrieveLineItems(): void
     {
         $result = $this->client->payments->retrieveLineItems(

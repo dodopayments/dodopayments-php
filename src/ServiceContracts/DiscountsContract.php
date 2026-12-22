@@ -9,6 +9,7 @@ use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Discounts\Discount;
 use Dodopayments\Discounts\DiscountCreateParams\CurrencyOption;
 use Dodopayments\Discounts\DiscountCreateParams\CustomerEligibility;
+use Dodopayments\Discounts\DiscountGetReservationsResponse;
 use Dodopayments\Discounts\DiscountType;
 use Dodopayments\RequestOptions;
 
@@ -192,4 +193,17 @@ interface DiscountsContract
         string $code,
         RequestOptions|array|null $requestOptions = null
     ): Discount;
+
+    /**
+     * @api
+     *
+     * @param string $discountID Discount Id
+     * @param RequestOpts|null $requestOptions
+     *
+     * @throws APIException
+     */
+    public function retrieveReservations(
+        string $discountID,
+        RequestOptions|array|null $requestOptions = null
+    ): DiscountGetReservationsResponse;
 }

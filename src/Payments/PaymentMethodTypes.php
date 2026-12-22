@@ -224,4 +224,14 @@ enum PaymentMethodTypes: string
     case SPLITIT = 'splitit';
 
     case STRIPE_LINK = 'stripe_link';
+
+    case RABBIT_LINE_PAY = 'rabbit_line_pay';
+
+    case PAYU = 'payu';
+
+    case MYBANK = 'mybank';
+
+    case SKRILL = 'skrill';
+
+    case SPEI = 'spei';
 }
