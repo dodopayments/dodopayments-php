@@ -272,6 +272,24 @@ final class PaymentsService implements PaymentsContract
     /**
      * @api
      *
+     * @param string $paymentID Id of the open payment
+     * @param RequestOpts|null $requestOptions
+     *
+     * @throws APIException
+     */
+    public function cancel(
+        string $paymentID,
+        RequestOptions|array|null $requestOptions = null
+    ): Payment {
+        // @phpstan-ignore-next-line argument.type
+        $response = $this->raw->cancel($paymentID, requestOptions: $requestOptions);
+
+        return $response->parse();
+    }
+
+    /**
+     * @api
+     *
      * @param string $paymentID Payment Id
      * @param Currency|value-of<Currency> $currency The currency of the amounts. It must be the currency that the customer paid in. Without
      * it, the amounts are in the settlement currency.

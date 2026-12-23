@@ -48,7 +48,7 @@ use Dodopayments\Misc\Currency;
  *   createdAt: \DateTimeInterface,
  *   credits: int,
  *   currency: Currency|value-of<Currency>,
- *   customer: Customer|CustomerShape,
+ *   customer: \Dodopayments\Invoices\Invoice\Customer|CustomerShape,
  *   discountIDs: list<string>,
  *   editableFields: list<EditableField|value-of<EditableField>>,
  *   frequency: FrequencyShape,
@@ -586,8 +586,9 @@ final class Invoice implements BaseModel
     /**
      * @param Customer|CustomerShape $customer
      */
-    public function withCustomer(Customer|array $customer): self
-    {
+    public function withCustomer(
+        Customer|array $customer
+    ): self {
         $self = clone $this;
         $self['customer'] = $customer;
 

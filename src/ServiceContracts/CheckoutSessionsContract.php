@@ -82,6 +82,10 @@ interface CheckoutSessionsContract
      * If provided, existing customer id must also be provided.
      * @param string|null $productCollectionID Product collection ID for collection-based checkout flow
      * @param string|null $returnURL the url to redirect after payment failure or success
+     * @param int|null $sessionExpiresInMinutes The time in minutes from creation until the checkout session expires.
+     * The minimum is 15 and the maximum is 1440 (24 hours). The default is 1440.
+     * Omit this field when `confirm` is true. It does not change the payment deadline.
+     * A payment can finish after `checkout_session.expired`. Always treat `payment.succeeded` as proof of payment.
      * @param bool $shortLink If true, returns a shortened checkout URL.
      * Defaults to false if not specified.
      * @param bool $showSavedPaymentMethods Display saved payment methods of a returning customer False by default
@@ -112,6 +116,7 @@ interface CheckoutSessionsContract
         ?string $paymentMethodID = null,
         ?string $productCollectionID = null,
         ?string $returnURL = null,
+        ?int $sessionExpiresInMinutes = null,
         ?bool $shortLink = null,
         ?bool $showSavedPaymentMethods = null,
         SubscriptionData|array|null $subscriptionData = null,
@@ -128,6 +133,19 @@ interface CheckoutSessionsContract
      * @throws APIException
      */
     public function retrieve(
+        string $id,
+        RequestOptions|array|null $requestOptions = null
+    ): CheckoutSessionStatus;
+
+    /**
+     * @api
+     *
+     * @param string $id Checkout Session ID
+     * @param RequestOpts|null $requestOptions
+     *
+     * @throws APIException
+     */
+    public function expire(
         string $id,
         RequestOptions|array|null $requestOptions = null
     ): CheckoutSessionStatus;
@@ -187,6 +205,10 @@ interface CheckoutSessionsContract
      * If provided, existing customer id must also be provided.
      * @param string|null $productCollectionID Body param: Product collection ID for collection-based checkout flow
      * @param string|null $returnURL body param: The url to redirect after payment failure or success
+     * @param int|null $sessionExpiresInMinutes Body param: The time in minutes from creation until the checkout session expires.
+     * The minimum is 15 and the maximum is 1440 (24 hours). The default is 1440.
+     * Omit this field when `confirm` is true. It does not change the payment deadline.
+     * A payment can finish after `checkout_session.expired`. Always treat `payment.succeeded` as proof of payment.
      * @param bool $shortLink Body param: If true, returns a shortened checkout URL.
      * Defaults to false if not specified.
      * @param bool $showSavedPaymentMethods Body param: Display saved payment methods of a returning customer False by default
@@ -218,6 +240,7 @@ interface CheckoutSessionsContract
         ?string $paymentMethodID = null,
         ?string $productCollectionID = null,
         ?string $returnURL = null,
+        ?int $sessionExpiresInMinutes = null,
         ?bool $shortLink = null,
         ?bool $showSavedPaymentMethods = null,
         SubscriptionData|array|null $subscriptionData = null,
