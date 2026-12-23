@@ -36,6 +36,8 @@ use Dodopayments\Subscriptions\SubscriptionUpdateParams\DisableOnDemand;
  *   metadata?: array<string,MetadataItemShape>|null,
  *   nextBillingDate?: \DateTimeInterface|null,
  *   pause?: bool|null,
+ *   pauseAtNextBillingDate?: bool|null,
+ *   resumesAt?: \DateTimeInterface|null,
  *   status?: null|SubscriptionStatus|value-of<SubscriptionStatus>,
  *   subscriptionPeriodCount?: int|null,
  *   subscriptionPeriodInterval?: null|TimeInterval|value-of<TimeInterval>,
@@ -126,6 +128,25 @@ final class SubscriptionUpdateParams implements BaseModel
      */
     #[Optional(nullable: true)]
     public ?bool $pause;
+
+    /**
+     * `true` pauses the subscription at `next_billing_date`, the end of the paid period.
+     * `false` removes the scheduled pause and its resume date. Send it alone, or with
+     * `resumes_at`.
+     */
+    #[Optional('pause_at_next_billing_date', nullable: true)]
+    public ?bool $pauseAtNextBillingDate;
+
+    /**
+     * The date of the automatic resume. On the resume date, the subscription becomes
+     * `active` again and starts a new period. `null` removes the date. No field keeps the
+     * current value.
+     *
+     * Send it with `pause_at_next_billing_date: true`, with `status: paused`, or alone for a
+     * subscription that is paused or has a scheduled pause.
+     */
+    #[Optional('resumes_at', nullable: true)]
+    public ?\DateTimeInterface $resumesAt;
 
     /**
      * Set to `cancelled` to cancel the subscription. See `cancel_reason`,
@@ -226,6 +247,8 @@ final class SubscriptionUpdateParams implements BaseModel
         ?array $metadata = null,
         ?\DateTimeInterface $nextBillingDate = null,
         ?bool $pause = null,
+        ?bool $pauseAtNextBillingDate = null,
+        ?\DateTimeInterface $resumesAt = null,
         SubscriptionStatus|string|null $status = null,
         ?int $subscriptionPeriodCount = null,
         TimeInterval|string|null $subscriptionPeriodInterval = null,
@@ -247,6 +270,8 @@ final class SubscriptionUpdateParams implements BaseModel
         null !== $metadata && $self['metadata'] = $metadata;
         null !== $nextBillingDate && $self['nextBillingDate'] = $nextBillingDate;
         null !== $pause && $self['pause'] = $pause;
+        null !== $pauseAtNextBillingDate && $self['pauseAtNextBillingDate'] = $pauseAtNextBillingDate;
+        null !== $resumesAt && $self['resumesAt'] = $resumesAt;
         null !== $status && $self['status'] = $status;
         null !== $subscriptionPeriodCount && $self['subscriptionPeriodCount'] = $subscriptionPeriodCount;
         null !== $subscriptionPeriodInterval && $self['subscriptionPeriodInterval'] = $subscriptionPeriodInterval;
@@ -397,6 +422,36 @@ final class SubscriptionUpdateParams implements BaseModel
     {
         $self = clone $this;
         $self['pause'] = $pause;
+
+        return $self;
+    }
+
+    /**
+     * `true` pauses the subscription at `next_billing_date`, the end of the paid period.
+     * `false` removes the scheduled pause and its resume date. Send it alone, or with
+     * `resumes_at`.
+     */
+    public function withPauseAtNextBillingDate(
+        ?bool $pauseAtNextBillingDate
+    ): self {
+        $self = clone $this;
+        $self['pauseAtNextBillingDate'] = $pauseAtNextBillingDate;
+
+        return $self;
+    }
+
+    /**
+     * The date of the automatic resume. On the resume date, the subscription becomes
+     * `active` again and starts a new period. `null` removes the date. No field keeps the
+     * current value.
+     *
+     * Send it with `pause_at_next_billing_date: true`, with `status: paused`, or alone for a
+     * subscription that is paused or has a scheduled pause.
+     */
+    public function withResumesAt(?\DateTimeInterface $resumesAt): self
+    {
+        $self = clone $this;
+        $self['resumesAt'] = $resumesAt;
 
         return $self;
     }
