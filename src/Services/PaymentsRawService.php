@@ -195,6 +195,29 @@ final class PaymentsRawService implements PaymentsRawContract
     /**
      * @api
      *
+     * @param string $paymentID Id of the open payment
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<Payment>
+     *
+     * @throws APIException
+     */
+    public function cancel(
+        string $paymentID,
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse {
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'post',
+            path: ['payments/%1$s/cancel', $paymentID],
+            options: $requestOptions,
+            convert: Payment::class,
+        );
+    }
+
+    /**
+     * @api
+     *
      * @param string $paymentID Payment Id
      * @param array{
      *   currency?: value-of<\Dodopayments\Misc\Currency>

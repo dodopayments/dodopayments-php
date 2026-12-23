@@ -61,6 +61,8 @@ enum WebhookEventType: string
 
     case SUBSCRIPTION_PAYMENT_METHOD_INACTIVE = 'subscription.payment_method_inactive';
 
+    case SUBSCRIPTION_UPCOMING_RESUME = 'subscription.upcoming_resume';
+
     case INVOICE_FINALIZED = 'invoice.finalized';
 
     case INVOICE_SENT = 'invoice.sent';
@@ -116,6 +118,28 @@ enum WebhookEventType: string
     case ABANDONED_CHECKOUT_RECOVERED = 'abandoned_checkout.recovered';
 
     case CHECKOUT_SESSION_BLOCKED = 'checkout_session.blocked';
+
+    case CHECKOUT_SESSION_CREATED = 'checkout_session.created';
+
+    case CHECKOUT_SESSION_UPDATED = 'checkout_session.updated';
+
+    case CHECKOUT_SESSION_EXPIRED = 'checkout_session.expired';
+
+    case CUSTOMER_CREATED = 'customer.created';
+
+    case CUSTOMER_UPDATED = 'customer.updated';
+
+    case PRODUCT_CREATED = 'product.created';
+
+    case PRODUCT_UPDATED = 'product.updated';
+
+    case DISCOUNT_CREATED = 'discount.created';
+
+    case DISCOUNT_UPDATED = 'discount.updated';
+
+    case DISCOUNT_DELETED = 'discount.deleted';
+
+    case SUBSCRIPTION_REACTIVATED = 'subscription.reactivated';
 
     case DUNNING_STARTED = 'dunning.started';
 

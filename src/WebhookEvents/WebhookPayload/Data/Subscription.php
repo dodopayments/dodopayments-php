@@ -59,6 +59,7 @@ use Dodopayments\Subscriptions\UsageThresholdFailureAction;
  *   meters: list<MeterCartResponseItem|MeterCartResponseItemShape>,
  *   nextBillingDate: \DateTimeInterface,
  *   onDemand: bool,
+ *   pauseAtNextBillingDate: bool,
  *   paymentFrequencyCount: int,
  *   paymentFrequencyInterval: TimeInterval|value-of<TimeInterval>,
  *   previousBillingDate: \DateTimeInterface,
@@ -85,6 +86,7 @@ use Dodopayments\Subscriptions\UsageThresholdFailureAction;
  *   pausedAt?: \DateTimeInterface|null,
  *   paymentMethodID?: string|null,
  *   paymentTermsDays?: int|null,
+ *   resumesAt?: \DateTimeInterface|null,
  *   scheduledChange?: null|ScheduledPlanChange|ScheduledPlanChangeShape,
  *   taxID?: string|null,
  *   trialAmount?: int|null,
@@ -204,6 +206,12 @@ final class Subscription implements BaseModel
      */
     #[Required('on_demand')]
     public bool $onDemand;
+
+    /**
+     * Indicates if the subscription will pause at the next billing date.
+     */
+    #[Required('pause_at_next_billing_date')]
+    public bool $pauseAtNextBillingDate;
 
     /**
      * Number of payment frequency intervals.
@@ -370,6 +378,13 @@ final class Subscription implements BaseModel
     #[Optional('payment_terms_days', nullable: true)]
     public ?int $paymentTermsDays;
 
+    /**
+     * The date of the automatic resume of a paused subscription, or of a scheduled pause.
+     * `null` when the subscription has no resume date.
+     */
+    #[Optional('resumes_at', nullable: true)]
+    public ?\DateTimeInterface $resumesAt;
+
     #[Optional('scheduled_change')]
     public ?ScheduledPlanChange $scheduledChange;
 
@@ -446,6 +461,7 @@ final class Subscription implements BaseModel
      *   meters: ...,
      *   nextBillingDate: ...,
      *   onDemand: ...,
+     *   pauseAtNextBillingDate: ...,
      *   paymentFrequencyCount: ...,
      *   paymentFrequencyInterval: ...,
      *   previousBillingDate: ...,
@@ -480,6 +496,7 @@ final class Subscription implements BaseModel
      *   ->withMeters(...)
      *   ->withNextBillingDate(...)
      *   ->withOnDemand(...)
+     *   ->withPauseAtNextBillingDate(...)
      *   ->withPaymentFrequencyCount(...)
      *   ->withPaymentFrequencyInterval(...)
      *   ->withPreviousBillingDate(...)
@@ -540,6 +557,7 @@ final class Subscription implements BaseModel
         array $meters,
         \DateTimeInterface $nextBillingDate,
         bool $onDemand,
+        bool $pauseAtNextBillingDate,
         int $paymentFrequencyCount,
         TimeInterval|string $paymentFrequencyInterval,
         \DateTimeInterface $previousBillingDate,
@@ -566,6 +584,7 @@ final class Subscription implements BaseModel
         ?\DateTimeInterface $pausedAt = null,
         ?string $paymentMethodID = null,
         ?int $paymentTermsDays = null,
+        ?\DateTimeInterface $resumesAt = null,
         ScheduledPlanChange|array|null $scheduledChange = null,
         ?string $taxID = null,
         ?int $trialAmount = null,
@@ -591,6 +610,7 @@ final class Subscription implements BaseModel
         $self['meters'] = $meters;
         $self['nextBillingDate'] = $nextBillingDate;
         $self['onDemand'] = $onDemand;
+        $self['pauseAtNextBillingDate'] = $pauseAtNextBillingDate;
         $self['paymentFrequencyCount'] = $paymentFrequencyCount;
         $self['paymentFrequencyInterval'] = $paymentFrequencyInterval;
         $self['previousBillingDate'] = $previousBillingDate;
@@ -618,6 +638,7 @@ final class Subscription implements BaseModel
         null !== $pausedAt && $self['pausedAt'] = $pausedAt;
         null !== $paymentMethodID && $self['paymentMethodID'] = $paymentMethodID;
         null !== $paymentTermsDays && $self['paymentTermsDays'] = $paymentTermsDays;
+        null !== $resumesAt && $self['resumesAt'] = $resumesAt;
         null !== $scheduledChange && $self['scheduledChange'] = $scheduledChange;
         null !== $taxID && $self['taxID'] = $taxID;
         null !== $trialAmount && $self['trialAmount'] = $trialAmount;
@@ -807,6 +828,18 @@ final class Subscription implements BaseModel
     {
         $self = clone $this;
         $self['onDemand'] = $onDemand;
+
+        return $self;
+    }
+
+    /**
+     * Indicates if the subscription will pause at the next billing date.
+     */
+    public function withPauseAtNextBillingDate(
+        bool $pauseAtNextBillingDate
+    ): self {
+        $self = clone $this;
+        $self['pauseAtNextBillingDate'] = $pauseAtNextBillingDate;
 
         return $self;
     }
@@ -1115,6 +1148,18 @@ final class Subscription implements BaseModel
     {
         $self = clone $this;
         $self['paymentTermsDays'] = $paymentTermsDays;
+
+        return $self;
+    }
+
+    /**
+     * The date of the automatic resume of a paused subscription, or of a scheduled pause.
+     * `null` when the subscription has no resume date.
+     */
+    public function withResumesAt(?\DateTimeInterface $resumesAt): self
+    {
+        $self = clone $this;
+        $self['resumesAt'] = $resumesAt;
 
         return $self;
     }

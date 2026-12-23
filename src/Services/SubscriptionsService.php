@@ -249,6 +249,15 @@ final class SubscriptionsService implements SubscriptionsContract
      * @param bool|null $pause Removed. Use `status: paused` to pause and `status: active` to resume.
      * This field always fails with 422, so a caller still on it gets a loud
      * error instead of a silent no-op.
+     * @param bool|null $pauseAtNextBillingDate `true` pauses the subscription at `next_billing_date`, the end of the paid period.
+     * `false` removes the scheduled pause and its resume date. Send it alone, or with
+     * `resumes_at`.
+     * @param \DateTimeInterface|null $resumesAt The date of the automatic resume. On the resume date, the subscription becomes
+     * `active` again and starts a new period. `null` removes the date. No field keeps the
+     * current value.
+     *
+     * Send it with `pause_at_next_billing_date: true`, with `status: paused`, or alone for a
+     * subscription that is paused or has a scheduled pause.
      * @param SubscriptionStatus|value-of<SubscriptionStatus>|null $status Set to `cancelled` to cancel the subscription. See `cancel_reason`,
      * `cancellation_feedback`, `cancellation_comment`, and
      * `cancel_at_next_billing_date` for cancellation options.
@@ -291,6 +300,8 @@ final class SubscriptionsService implements SubscriptionsContract
         ?array $metadata = null,
         ?\DateTimeInterface $nextBillingDate = null,
         ?bool $pause = null,
+        ?bool $pauseAtNextBillingDate = null,
+        ?\DateTimeInterface $resumesAt = null,
         SubscriptionStatus|string|null $status = null,
         ?int $subscriptionPeriodCount = null,
         TimeInterval|string|null $subscriptionPeriodInterval = null,
@@ -313,6 +324,8 @@ final class SubscriptionsService implements SubscriptionsContract
                 'metadata' => $metadata,
                 'nextBillingDate' => $nextBillingDate,
                 'pause' => $pause,
+                'pauseAtNextBillingDate' => $pauseAtNextBillingDate,
+                'resumesAt' => $resumesAt,
                 'status' => $status,
                 'subscriptionPeriodCount' => $subscriptionPeriodCount,
                 'subscriptionPeriodInterval' => $subscriptionPeriodInterval,

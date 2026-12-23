@@ -14,6 +14,7 @@ use Dodopayments\Payments\IntentStatus;
  * @phpstan-type CheckoutSessionStatusShape = array{
  *   id: string,
  *   createdAt: \DateTimeInterface,
+ *   expiresAt: \DateTimeInterface,
  *   customerEmail?: string|null,
  *   customerName?: string|null,
  *   paymentID?: string|null,
@@ -36,6 +37,12 @@ final class CheckoutSessionStatus implements BaseModel
      */
     #[Required('created_at')]
     public \DateTimeInterface $createdAt;
+
+    /**
+     * The session deadline does not cancel a payment. `payment.succeeded` takes precedence over `checkout_session.expired`.
+     */
+    #[Required('expires_at')]
+    public \DateTimeInterface $expiresAt;
 
     /**
      * Customer email: prefers payment's customer, falls back to session.
@@ -72,13 +79,13 @@ final class CheckoutSessionStatus implements BaseModel
      *
      * To enforce required parameters use
      * ```
-     * CheckoutSessionStatus::with(id: ..., createdAt: ...)
+     * CheckoutSessionStatus::with(id: ..., createdAt: ..., expiresAt: ...)
      * ```
      *
      * Otherwise ensure the following setters are called
      *
      * ```
-     * (new CheckoutSessionStatus)->withID(...)->withCreatedAt(...)
+     * (new CheckoutSessionStatus)->withID(...)->withCreatedAt(...)->withExpiresAt(...)
      * ```
      */
     public function __construct()
@@ -96,6 +103,7 @@ final class CheckoutSessionStatus implements BaseModel
     public static function with(
         string $id,
         \DateTimeInterface $createdAt,
+        \DateTimeInterface $expiresAt,
         ?string $customerEmail = null,
         ?string $customerName = null,
         ?string $paymentID = null,
@@ -105,6 +113,7 @@ final class CheckoutSessionStatus implements BaseModel
 
         $self['id'] = $id;
         $self['createdAt'] = $createdAt;
+        $self['expiresAt'] = $expiresAt;
 
         null !== $customerEmail && $self['customerEmail'] = $customerEmail;
         null !== $customerName && $self['customerName'] = $customerName;
@@ -132,6 +141,17 @@ final class CheckoutSessionStatus implements BaseModel
     {
         $self = clone $this;
         $self['createdAt'] = $createdAt;
+
+        return $self;
+    }
+
+    /**
+     * The session deadline does not cancel a payment. `payment.succeeded` takes precedence over `checkout_session.expired`.
+     */
+    public function withExpiresAt(\DateTimeInterface $expiresAt): self
+    {
+        $self = clone $this;
+        $self['expiresAt'] = $expiresAt;
 
         return $self;
     }
