@@ -186,6 +186,8 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
      *   metadata?: array<string,MetadataItemShape>|null,
      *   nextBillingDate?: \DateTimeInterface|null,
      *   pause?: bool|null,
+     *   pauseAtNextBillingDate?: bool|null,
+     *   resumesAt?: \DateTimeInterface|null,
      *   status?: value-of<SubscriptionStatus>,
      *   subscriptionPeriodCount?: int|null,
      *   subscriptionPeriodInterval?: TimeInterval|value-of<TimeInterval>|null,

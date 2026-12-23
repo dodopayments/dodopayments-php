@@ -8,10 +8,13 @@ use Dodopayments\Core\Concerns\SdkUnion;
 use Dodopayments\Core\Conversion\Contracts\Converter;
 use Dodopayments\Core\Conversion\Contracts\ConverterSource;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\AbandonedCheckout;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\CheckoutSession;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CheckoutSessionBlocked;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditAutoTopUp;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditBalanceLow;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\CreditLedgerEntry;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\Customer;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\Discount;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Dispute;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\DunningAttempt;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\EntitlementGrant;
@@ -19,6 +22,7 @@ use Dodopayments\WebhookEvents\WebhookPayload\Data\Invoice;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\LicenseKey;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Payment;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Payout;
+use Dodopayments\WebhookEvents\WebhookPayload\Data\Product;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Refund;
 use Dodopayments\WebhookEvents\WebhookPayload\Data\Subscription;
 
@@ -39,9 +43,13 @@ use Dodopayments\WebhookEvents\WebhookPayload\Data\Subscription;
  * @phpstan-import-type EntitlementGrantShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\EntitlementGrant
  * @phpstan-import-type InvoiceShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\Invoice
  * @phpstan-import-type CheckoutSessionBlockedShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\CheckoutSessionBlocked
+ * @phpstan-import-type CheckoutSessionShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\CheckoutSession
+ * @phpstan-import-type CustomerShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\Customer
+ * @phpstan-import-type ProductShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\Product
+ * @phpstan-import-type DiscountShape from \Dodopayments\WebhookEvents\WebhookPayload\Data\Discount
  *
- * @phpstan-type DataVariants = Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked
- * @phpstan-type DataShape = DataVariants|PaymentShape|SubscriptionShape|RefundShape|DisputeShape|LicenseKeyShape|PayoutShape|CreditLedgerEntryShape|CreditBalanceLowShape|CreditAutoTopUpShape|AbandonedCheckoutShape|DunningAttemptShape|EntitlementGrantShape|InvoiceShape|CheckoutSessionBlockedShape
+ * @phpstan-type DataVariants = Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked|CheckoutSession|Customer|Product|Discount
+ * @phpstan-type DataShape = DataVariants|PaymentShape|SubscriptionShape|RefundShape|DisputeShape|LicenseKeyShape|PayoutShape|CreditLedgerEntryShape|CreditBalanceLowShape|CreditAutoTopUpShape|AbandonedCheckoutShape|DunningAttemptShape|EntitlementGrantShape|InvoiceShape|CheckoutSessionBlockedShape|CheckoutSessionShape|CustomerShape|ProductShape|DiscountShape
  */
 final class Data implements ConverterSource
 {
@@ -72,6 +80,10 @@ final class Data implements ConverterSource
             'EntitlementGrant' => EntitlementGrant::class,
             'Invoice' => Invoice::class,
             'CheckoutSessionBlocked' => CheckoutSessionBlocked::class,
+            'CheckoutSession' => CheckoutSession::class,
+            'Customer' => Customer::class,
+            'Product' => Product::class,
+            'Discount' => Discount::class,
         ];
     }
 }
