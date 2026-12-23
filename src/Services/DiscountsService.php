@@ -11,6 +11,7 @@ use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Discounts\Discount;
 use Dodopayments\Discounts\DiscountCreateParams\CurrencyOption;
 use Dodopayments\Discounts\DiscountCreateParams\CustomerEligibility;
+use Dodopayments\Discounts\DiscountGetReservationsResponse;
 use Dodopayments\Discounts\DiscountType;
 use Dodopayments\RequestOptions;
 use Dodopayments\ServiceContracts\DiscountsContract;
@@ -299,6 +300,26 @@ final class DiscountsService implements DiscountsContract
     ): Discount {
         // @phpstan-ignore-next-line argument.type
         $response = $this->raw->retrieveByCode($code, requestOptions: $requestOptions);
+
+        return $response->parse();
+    }
+
+    /**
+     * @api
+     *
+     * GET /discounts/{discount_id}/reservations
+     *
+     * @param string $discountID Discount Id
+     * @param RequestOpts|null $requestOptions
+     *
+     * @throws APIException
+     */
+    public function retrieveReservations(
+        string $discountID,
+        RequestOptions|array|null $requestOptions = null
+    ): DiscountGetReservationsResponse {
+        // @phpstan-ignore-next-line argument.type
+        $response = $this->raw->retrieveReservations($discountID, requestOptions: $requestOptions);
 
         return $response->parse();
     }
