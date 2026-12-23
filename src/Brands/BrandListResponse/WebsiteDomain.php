@@ -23,6 +23,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   domainName: string,
  *   sharedHost: bool,
  *   status: Status|value-of<Status>,
+ *   submittedURLs: list<string>,
  *   websiteDomainID: string,
  *   appeal?: null|Appeal|AppealShape,
  *   failureReason?: string|null,
@@ -83,6 +84,16 @@ final class WebsiteDomain implements BaseModel
     #[Required(enum: Status::class)]
     public string $status;
 
+    /**
+     * The pages that the merchant sent, the oldest first, for example
+     * `https://cakecoco.com/pricing`. The review is for the full host. Empty for a domain that
+     * Dodo Payments found in earlier payments, and for a domain that is older than this field.
+     *
+     * @var list<string> $submittedURLs
+     */
+    #[Required('submitted_urls', list: 'string')]
+    public array $submittedURLs;
+
     #[Required('website_domain_id')]
     public string $websiteDomainID;
 
@@ -118,6 +129,7 @@ final class WebsiteDomain implements BaseModel
      *   domainName: ...,
      *   sharedHost: ...,
      *   status: ...,
+     *   submittedURLs: ...,
      *   websiteDomainID: ...,
      * )
      * ```
@@ -134,6 +146,7 @@ final class WebsiteDomain implements BaseModel
      *   ->withDomainName(...)
      *   ->withSharedHost(...)
      *   ->withStatus(...)
+     *   ->withSubmittedURLs(...)
      *   ->withWebsiteDomainID(...)
      * ```
      */
@@ -148,6 +161,7 @@ final class WebsiteDomain implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param Status|value-of<Status> $status
+     * @param list<string> $submittedURLs
      * @param Appeal|AppealShape|null $appeal
      */
     public static function with(
@@ -159,6 +173,7 @@ final class WebsiteDomain implements BaseModel
         string $domainName,
         bool $sharedHost,
         Status|string $status,
+        array $submittedURLs,
         string $websiteDomainID,
         Appeal|array|null $appeal = null,
         ?string $failureReason = null,
@@ -174,6 +189,7 @@ final class WebsiteDomain implements BaseModel
         $self['domainName'] = $domainName;
         $self['sharedHost'] = $sharedHost;
         $self['status'] = $status;
+        $self['submittedURLs'] = $submittedURLs;
         $self['websiteDomainID'] = $websiteDomainID;
 
         null !== $appeal && $self['appeal'] = $appeal;
@@ -268,6 +284,21 @@ final class WebsiteDomain implements BaseModel
     {
         $self = clone $this;
         $self['status'] = $status;
+
+        return $self;
+    }
+
+    /**
+     * The pages that the merchant sent, the oldest first, for example
+     * `https://cakecoco.com/pricing`. The review is for the full host. Empty for a domain that
+     * Dodo Payments found in earlier payments, and for a domain that is older than this field.
+     *
+     * @param list<string> $submittedURLs
+     */
+    public function withSubmittedURLs(array $submittedURLs): self
+    {
+        $self = clone $this;
+        $self['submittedURLs'] = $submittedURLs;
 
         return $self;
     }
