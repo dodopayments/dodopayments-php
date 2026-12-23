@@ -66,6 +66,7 @@ final class CheckoutSessionsRawService implements CheckoutSessionsRawContract
      *   paymentMethodID?: string|null,
      *   productCollectionID?: string|null,
      *   returnURL?: string|null,
+     *   sessionExpiresInMinutes?: int|null,
      *   shortLink?: bool,
      *   showSavedPaymentMethods?: bool,
      *   subscriptionData?: SubscriptionData|SubscriptionDataShape|null,
@@ -122,6 +123,29 @@ final class CheckoutSessionsRawService implements CheckoutSessionsRawContract
     /**
      * @api
      *
+     * @param string $id Checkout Session ID
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<CheckoutSessionStatus>
+     *
+     * @throws APIException
+     */
+    public function expire(
+        string $id,
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse {
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'post',
+            path: ['checkouts/%1$s/expire', $id],
+            options: $requestOptions,
+            convert: CheckoutSessionStatus::class,
+        );
+    }
+
+    /**
+     * @api
+     *
      * @param array{
      *   productCart: list<ProductItemReq|ProductItemReqShape>,
      *   locale?: string,
@@ -144,6 +168,7 @@ final class CheckoutSessionsRawService implements CheckoutSessionsRawContract
      *   paymentMethodID?: string|null,
      *   productCollectionID?: string|null,
      *   returnURL?: string|null,
+     *   sessionExpiresInMinutes?: int|null,
      *   shortLink?: bool,
      *   showSavedPaymentMethods?: bool,
      *   subscriptionData?: SubscriptionData|SubscriptionDataShape|null,
