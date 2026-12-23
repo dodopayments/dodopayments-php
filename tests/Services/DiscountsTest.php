@@ -6,6 +6,7 @@ use Dodopayments\Client;
 use Dodopayments\Core\Util;
 use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Discounts\Discount;
+use Dodopayments\Discounts\DiscountGetReservationsResponse;
 use Dodopayments\Discounts\DiscountType;
 use Dodopayments\Misc\Currency;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -121,5 +122,16 @@ final class DiscountsTest extends TestCase
 
         // @phpstan-ignore-next-line method.alreadyNarrowedType
         $this->assertInstanceOf(Discount::class, $result);
+    }
+
+    #[Test]
+    public function testRetrieveReservations(): void
+    {
+        $result = $this->client->discounts->retrieveReservations(
+            'dsc_qxxEmg5PuM1uNTE0LgkP9'
+        );
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(DiscountGetReservationsResponse::class, $result);
     }
 }

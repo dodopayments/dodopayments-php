@@ -12,6 +12,7 @@ use Dodopayments\Core\Contracts\BaseModel;
 /**
  * @phpstan-type ProductCollectionListResponseShape = array{
  *   id: string,
+ *   brandID: string,
  *   createdAt: \DateTimeInterface,
  *   name: string,
  *   productsCount: int,
@@ -30,6 +31,12 @@ final class ProductCollectionListResponse implements BaseModel
      */
     #[Required]
     public string $id;
+
+    /**
+     * Brand ID of the collection. For the Primary Brand, this is the business ID.
+     */
+    #[Required('brand_id')]
+    public string $brandID;
 
     /**
      * Timestamp when created.
@@ -73,7 +80,12 @@ final class ProductCollectionListResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * ProductCollectionListResponse::with(
-     *   id: ..., createdAt: ..., name: ..., productsCount: ..., updatedAt: ...
+     *   id: ...,
+     *   brandID: ...,
+     *   createdAt: ...,
+     *   name: ...,
+     *   productsCount: ...,
+     *   updatedAt: ...,
      * )
      * ```
      *
@@ -82,6 +94,7 @@ final class ProductCollectionListResponse implements BaseModel
      * ```
      * (new ProductCollectionListResponse)
      *   ->withID(...)
+     *   ->withBrandID(...)
      *   ->withCreatedAt(...)
      *   ->withName(...)
      *   ->withProductsCount(...)
@@ -100,6 +113,7 @@ final class ProductCollectionListResponse implements BaseModel
      */
     public static function with(
         string $id,
+        string $brandID,
         \DateTimeInterface $createdAt,
         string $name,
         int $productsCount,
@@ -110,6 +124,7 @@ final class ProductCollectionListResponse implements BaseModel
         $self = new self;
 
         $self['id'] = $id;
+        $self['brandID'] = $brandID;
         $self['createdAt'] = $createdAt;
         $self['name'] = $name;
         $self['productsCount'] = $productsCount;
@@ -128,6 +143,17 @@ final class ProductCollectionListResponse implements BaseModel
     {
         $self = clone $this;
         $self['id'] = $id;
+
+        return $self;
+    }
+
+    /**
+     * Brand ID of the collection. For the Primary Brand, this is the business ID.
+     */
+    public function withBrandID(string $brandID): self
+    {
+        $self = clone $this;
+        $self['brandID'] = $brandID;
 
         return $self;
     }

@@ -9,6 +9,7 @@ use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Discounts\Discount;
 use Dodopayments\Discounts\DiscountCreateParams;
+use Dodopayments\Discounts\DiscountGetReservationsResponse;
 use Dodopayments\Discounts\DiscountListParams;
 use Dodopayments\Discounts\DiscountUpdateParams;
 use Dodopayments\RequestOptions;
@@ -107,6 +108,21 @@ interface DiscountsRawContract
      */
     public function retrieveByCode(
         string $code,
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse;
+
+    /**
+     * @api
+     *
+     * @param string $discountID Discount Id
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<DiscountGetReservationsResponse>
+     *
+     * @throws APIException
+     */
+    public function retrieveReservations(
+        string $discountID,
         RequestOptions|array|null $requestOptions = null
     ): BaseResponse;
 }

@@ -51,6 +51,21 @@ interface CheckoutSessionsRawContract
     /**
      * @api
      *
+     * @param string $id Checkout Session ID
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<CheckoutSessionStatus>
+     *
+     * @throws APIException
+     */
+    public function expire(
+        string $id,
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse;
+
+    /**
+     * @api
+     *
      * @param array<string,mixed>|CheckoutSessionPreviewParams $params
      * @param RequestOpts|null $requestOptions
      *
