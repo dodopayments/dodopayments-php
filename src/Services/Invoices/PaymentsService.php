@@ -32,7 +32,7 @@ final class PaymentsService implements PaymentsContract
      * @api
      *
      * @param string $paymentID Payment ID
-     * @param string $token The signed link token. If the business asks for a credential on its invoice links, a valid token for this record replaces the credential.
+     * @param string $token The signed link token. A valid token for this record replaces the credential.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -76,7 +76,7 @@ final class PaymentsService implements PaymentsContract
      * @api
      *
      * @param string $refundID Refund ID
-     * @param string $token The signed link token. If the business asks for a credential on its invoice links, a valid token for this record replaces the credential.
+     * @param string $token The signed link token. A valid token for this record replaces the credential.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException

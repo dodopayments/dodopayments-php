@@ -73,6 +73,21 @@ interface PaymentsRawContract
     /**
      * @api
      *
+     * @param string $paymentID Id of the open payment
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<Payment>
+     *
+     * @throws APIException
+     */
+    public function cancel(
+        string $paymentID,
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse;
+
+    /**
+     * @api
+     *
      * @param string $paymentID Payment Id
      * @param array<string,mixed>|PaymentRetrieveLineItemsParams $params
      * @param RequestOpts|null $requestOptions

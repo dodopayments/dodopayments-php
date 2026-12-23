@@ -35,6 +35,7 @@ use Dodopayments\Misc\MetadataItem;
  *   perCustomerUsageLimit?: int|null,
  *   startsAt?: \DateTimeInterface|null,
  *   subscriptionCycles?: int|null,
+ *   timesReserved?: int|null,
  *   usageLimit?: int|null,
  * }
  */
@@ -160,6 +161,14 @@ final class Discount implements BaseModel
     public ?int $subscriptionCycles;
 
     /**
+     * The number of uses that unpaid payments and open invoices hold now. A held use counts
+     * against `usage_limit` until its payment closes or the hold expires. The discount routes
+     * fill it.
+     */
+    #[Optional('times_reserved', nullable: true)]
+    public ?int $timesReserved;
+
+    /**
      * Usage limit for this discount, if any.
      */
     #[Optional('usage_limit', nullable: true)]
@@ -236,6 +245,7 @@ final class Discount implements BaseModel
         ?int $perCustomerUsageLimit = null,
         ?\DateTimeInterface $startsAt = null,
         ?int $subscriptionCycles = null,
+        ?int $timesReserved = null,
         ?int $usageLimit = null,
     ): self {
         $self = new self;
@@ -258,6 +268,7 @@ final class Discount implements BaseModel
         null !== $perCustomerUsageLimit && $self['perCustomerUsageLimit'] = $perCustomerUsageLimit;
         null !== $startsAt && $self['startsAt'] = $startsAt;
         null !== $subscriptionCycles && $self['subscriptionCycles'] = $subscriptionCycles;
+        null !== $timesReserved && $self['timesReserved'] = $timesReserved;
         null !== $usageLimit && $self['usageLimit'] = $usageLimit;
 
         return $self;
@@ -461,6 +472,19 @@ final class Discount implements BaseModel
     {
         $self = clone $this;
         $self['subscriptionCycles'] = $subscriptionCycles;
+
+        return $self;
+    }
+
+    /**
+     * The number of uses that unpaid payments and open invoices hold now. A held use counts
+     * against `usage_limit` until its payment closes or the hold expires. The discount routes
+     * fill it.
+     */
+    public function withTimesReserved(?int $timesReserved): self
+    {
+        $self = clone $this;
+        $self['timesReserved'] = $timesReserved;
 
         return $self;
     }

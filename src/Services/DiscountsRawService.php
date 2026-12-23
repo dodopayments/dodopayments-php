@@ -13,6 +13,7 @@ use Dodopayments\Discounts\Discount;
 use Dodopayments\Discounts\DiscountCreateParams;
 use Dodopayments\Discounts\DiscountCreateParams\CurrencyOption;
 use Dodopayments\Discounts\DiscountCreateParams\CustomerEligibility;
+use Dodopayments\Discounts\DiscountGetReservationsResponse;
 use Dodopayments\Discounts\DiscountListParams;
 use Dodopayments\Discounts\DiscountType;
 use Dodopayments\Discounts\DiscountUpdateParams;
@@ -249,6 +250,31 @@ final class DiscountsRawService implements DiscountsRawContract
             path: ['discounts/code/%1$s', $code],
             options: $requestOptions,
             convert: Discount::class,
+        );
+    }
+
+    /**
+     * @api
+     *
+     * GET /discounts/{discount_id}/reservations
+     *
+     * @param string $discountID Discount Id
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<DiscountGetReservationsResponse>
+     *
+     * @throws APIException
+     */
+    public function retrieveReservations(
+        string $discountID,
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse {
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'get',
+            path: ['discounts/%1$s/reservations', $discountID],
+            options: $requestOptions,
+            convert: DiscountGetReservationsResponse::class,
         );
     }
 }
