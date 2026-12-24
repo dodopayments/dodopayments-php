@@ -9,15 +9,18 @@ use Dodopayments\Core\Contracts\BaseResponse;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
 use Dodopayments\DefaultPageNumberPagination;
+use Dodopayments\Disputes\DisputeChallengeParams;
 use Dodopayments\Disputes\DisputeListParams;
 use Dodopayments\Disputes\DisputeListParams\DisputeStage;
 use Dodopayments\Disputes\DisputeListParams\DisputeStatus;
 use Dodopayments\Disputes\DisputeListResponse;
+use Dodopayments\Disputes\Evidences\EvidenceFileInput;
 use Dodopayments\Disputes\GetDispute;
 use Dodopayments\RequestOptions;
 use Dodopayments\ServiceContracts\DisputesRawContract;
 
 /**
+ * @phpstan-import-type EvidenceFileInputShape from \Dodopayments\Disputes\Evidences\EvidenceFileInput
  * @phpstan-import-type RequestOpts from \Dodopayments\RequestOptions
  */
 final class DisputesRawService implements DisputesRawContract
@@ -97,6 +100,72 @@ final class DisputesRawService implements DisputesRawContract
             options: $options,
             convert: DisputeListResponse::class,
             page: DefaultPageNumberPagination::class,
+        );
+    }
+
+    /**
+     * @api
+     *
+     * Accept an open dispute.
+     *
+     * @param string $disputeID Dispute ID
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<GetDispute>
+     *
+     * @throws APIException
+     */
+    public function accept(
+        string $disputeID,
+        RequestOptions|array|null $requestOptions = null
+    ): BaseResponse {
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'post',
+            path: ['disputes/%1$s/accept', $disputeID],
+            options: $requestOptions,
+            convert: GetDispute::class,
+        );
+    }
+
+    /**
+     * @api
+     *
+     * If the dispute has a draft evidence from the dashboard, the draft becomes the evidence. Each
+     * field that you send replaces the draft value. Each field that you do not send keeps the draft
+     * value. A `files` list replaces the draft files.
+     *
+     * @param string $disputeID Dispute ID
+     * @param array{
+     *   files?: list<EvidenceFileInput|EvidenceFileInputShape>|null,
+     *   productServiceDetails?: string|null,
+     *   productType?: string|null,
+     *   reasonToWin?: string|null,
+     *   remarks?: string|null,
+     * }|DisputeChallengeParams $params
+     * @param RequestOpts|null $requestOptions
+     *
+     * @return BaseResponse<GetDispute>
+     *
+     * @throws APIException
+     */
+    public function challenge(
+        string $disputeID,
+        array|DisputeChallengeParams $params,
+        RequestOptions|array|null $requestOptions = null,
+    ): BaseResponse {
+        [$parsed, $options] = DisputeChallengeParams::parseRequest(
+            $params,
+            $requestOptions,
+        );
+
+        // @phpstan-ignore-next-line return.type
+        return $this->client->request(
+            method: 'post',
+            path: ['disputes/%1$s/challenge', $disputeID],
+            body: (object) $parsed,
+            options: $options,
+            convert: GetDispute::class,
         );
     }
 }
