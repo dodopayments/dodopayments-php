@@ -78,6 +78,10 @@ interface SubscriptionsContract
      * @param string $productID Unique identifier of the product to subscribe to
      * @param int $quantity Number of units to subscribe for. Must be at least 1.
      * @param list<AttachAddon|AttachAddonShape>|null $addons Attach addons to this subscription
+     * @param bool|null $allowUpsell If false, the customer gets no upsell offers after this purchase. The offers come from the
+     * live upsell funnel of a product in the cart. You must also set `payment_link` to true.
+     *
+     * Default is true
      * @param list<PaymentMethodTypes|value-of<PaymentMethodTypes>>|null $allowedPaymentMethodTypes List of payment methods allowed during checkout.
      *
      * Customers will **never** see payment methods that are **not** in this list.
@@ -131,6 +135,7 @@ interface SubscriptionsContract
         string $productID,
         int $quantity,
         ?array $addons = null,
+        ?bool $allowUpsell = null,
         ?array $allowedPaymentMethodTypes = null,
         Currency|string|null $billingCurrency = null,
         ?string $customerBusinessName = null,

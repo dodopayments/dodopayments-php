@@ -55,6 +55,7 @@ use Dodopayments\Payments\PaymentListResponse\PaymentProvider;
  *   threeDSFlow?: null|ThreeDSFlow|value-of<ThreeDSFlow>,
  *   threeDSStatus?: null|ThreeDSStatus|value-of<ThreeDSStatus>,
  *   threeDSVersion?: string|null,
+ *   upsellJourneyID?: string|null,
  * }
  */
 final class PaymentListResponse implements BaseModel
@@ -287,6 +288,13 @@ final class PaymentListResponse implements BaseModel
     public ?string $threeDSVersion;
 
     /**
+     * The upsell journey, when the payment is for an upsell offer. The value is null for each other
+     * payment, also for the first payment of the journey. Refer to `GET /upsell-journeys/{id}`.
+     */
+    #[Optional('upsell_journey_id', nullable: true)]
+    public ?string $upsellJourneyID;
+
+    /**
      * `new PaymentListResponse()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -392,6 +400,7 @@ final class PaymentListResponse implements BaseModel
         ThreeDSFlow|string|null $threeDSFlow = null,
         ThreeDSStatus|string|null $threeDSStatus = null,
         ?string $threeDSVersion = null,
+        ?string $upsellJourneyID = null,
     ): self {
         $self = new self;
 
@@ -430,6 +439,7 @@ final class PaymentListResponse implements BaseModel
         null !== $threeDSFlow && $self['threeDSFlow'] = $threeDSFlow;
         null !== $threeDSStatus && $self['threeDSStatus'] = $threeDSStatus;
         null !== $threeDSVersion && $self['threeDSVersion'] = $threeDSVersion;
+        null !== $upsellJourneyID && $self['upsellJourneyID'] = $upsellJourneyID;
 
         return $self;
     }
@@ -834,6 +844,18 @@ final class PaymentListResponse implements BaseModel
     {
         $self = clone $this;
         $self['threeDSVersion'] = $threeDSVersion;
+
+        return $self;
+    }
+
+    /**
+     * The upsell journey, when the payment is for an upsell offer. The value is null for each other
+     * payment, also for the first payment of the journey. Refer to `GET /upsell-journeys/{id}`.
+     */
+    public function withUpsellJourneyID(?string $upsellJourneyID): self
+    {
+        $self = clone $this;
+        $self['upsellJourneyID'] = $upsellJourneyID;
 
         return $self;
     }

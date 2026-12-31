@@ -70,6 +70,7 @@ final class PaymentsTest extends TestCase
                 ],
             ],
             adaptiveCurrencyFeesInclusive: true,
+            allowUpsell: true,
             allowedPaymentMethodTypes: [PaymentMethodTypes::ACH],
             billingCurrency: Currency::AED,
             customerBusinessName: 'customer_business_name',

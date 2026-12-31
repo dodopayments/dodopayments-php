@@ -36,6 +36,7 @@ use Dodopayments\Payments\PaymentMethodTypes;
  *   productID: string,
  *   quantity: int,
  *   addons?: list<AttachAddon|AttachAddonShape>|null,
+ *   allowUpsell?: bool|null,
  *   allowedPaymentMethodTypes?: list<PaymentMethodTypes|value-of<PaymentMethodTypes>>|null,
  *   billingCurrency?: null|Currency|value-of<Currency>,
  *   customerBusinessName?: string|null,
@@ -96,6 +97,15 @@ final class SubscriptionCreateParams implements BaseModel
      */
     #[Optional(list: AttachAddon::class, nullable: true)]
     public ?array $addons;
+
+    /**
+     * If false, the customer gets no upsell offers after this purchase. The offers come from the
+     * live upsell funnel of a product in the cart. You must also set `payment_link` to true.
+     *
+     * Default is true
+     */
+    #[Optional('allow_upsell', nullable: true)]
+    public ?bool $allowUpsell;
 
     /**
      * List of payment methods allowed during checkout.
@@ -298,6 +308,7 @@ final class SubscriptionCreateParams implements BaseModel
         string $productID,
         int $quantity,
         ?array $addons = null,
+        ?bool $allowUpsell = null,
         ?array $allowedPaymentMethodTypes = null,
         Currency|string|null $billingCurrency = null,
         ?string $customerBusinessName = null,
@@ -326,6 +337,7 @@ final class SubscriptionCreateParams implements BaseModel
         $self['quantity'] = $quantity;
 
         null !== $addons && $self['addons'] = $addons;
+        null !== $allowUpsell && $self['allowUpsell'] = $allowUpsell;
         null !== $allowedPaymentMethodTypes && $self['allowedPaymentMethodTypes'] = $allowedPaymentMethodTypes;
         null !== $billingCurrency && $self['billingCurrency'] = $billingCurrency;
         null !== $customerBusinessName && $self['customerBusinessName'] = $customerBusinessName;
@@ -407,6 +419,20 @@ final class SubscriptionCreateParams implements BaseModel
     {
         $self = clone $this;
         $self['addons'] = $addons;
+
+        return $self;
+    }
+
+    /**
+     * If false, the customer gets no upsell offers after this purchase. The offers come from the
+     * live upsell funnel of a product in the cart. You must also set `payment_link` to true.
+     *
+     * Default is true
+     */
+    public function withAllowUpsell(?bool $allowUpsell): self
+    {
+        $self = clone $this;
+        $self['allowUpsell'] = $allowUpsell;
 
         return $self;
     }

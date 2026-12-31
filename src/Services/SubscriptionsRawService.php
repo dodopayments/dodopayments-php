@@ -93,6 +93,7 @@ final class SubscriptionsRawService implements SubscriptionsRawContract
      *   productID: string,
      *   quantity: int,
      *   addons?: list<AttachAddon|AttachAddonShape>|null,
+     *   allowUpsell?: bool|null,
      *   allowedPaymentMethodTypes?: list<PaymentMethodTypes|value-of<PaymentMethodTypes>>|null,
      *   billingCurrency?: value-of<\Dodopayments\Misc\Currency>,
      *   customerBusinessName?: string|null,

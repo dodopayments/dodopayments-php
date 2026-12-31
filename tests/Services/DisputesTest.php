@@ -51,4 +51,22 @@ final class DisputesTest extends TestCase
             $this->assertInstanceOf(DisputeListResponse::class, $item);
         }
     }
+
+    #[Test]
+    public function testAccept(): void
+    {
+        $result = $this->client->disputes->accept('dispute_id');
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(GetDispute::class, $result);
+    }
+
+    #[Test]
+    public function testChallenge(): void
+    {
+        $result = $this->client->disputes->challenge('dispute_id');
+
+        // @phpstan-ignore-next-line method.alreadyNarrowedType
+        $this->assertInstanceOf(GetDispute::class, $result);
+    }
 }
