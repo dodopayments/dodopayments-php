@@ -6,8 +6,12 @@ namespace Dodopayments\ServiceContracts;
 
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\DefaultPageNumberPagination;
+use Dodopayments\Disputes\DisputeListParams\BillingCountry;
+use Dodopayments\Disputes\DisputeListParams\Currency;
 use Dodopayments\Disputes\DisputeListParams\DisputeStage;
 use Dodopayments\Disputes\DisputeListParams\DisputeStatus;
+use Dodopayments\Disputes\DisputeListParams\SortBy;
+use Dodopayments\Disputes\DisputeListParams\SortOrder;
 use Dodopayments\Disputes\DisputeListResponse;
 use Dodopayments\Disputes\Evidences\EvidenceFileInput;
 use Dodopayments\Disputes\GetDispute;
@@ -35,13 +39,28 @@ interface DisputesContract
     /**
      * @api
      *
+     * @param int $amountGte get the disputes with an `amount` that is equal to or more than this value, in the
+     * smallest unit of the dispute currency
+     * @param int $amountLte get the disputes with an `amount` that is equal to or less than this value, in the
+     * smallest unit of the dispute currency
+     * @param list<BillingCountry|value-of<BillingCountry>> $billingCountry Filter by the billing country of the disputed payment. Each dispute in the list is for
+     * a payment with one of these countries.
      * @param \DateTimeInterface $createdAtGte Get events after this created time
      * @param \DateTimeInterface $createdAtLte Get events created before this time
+     * @param Currency|value-of<Currency> $currency filter by the currency of the disputed amount
      * @param string $customerID Filter by customer_id
      * @param DisputeStage|value-of<DisputeStage> $disputeStage Filter by dispute stage
+     * @param list<\Dodopayments\Disputes\DisputeStage|value-of<\Dodopayments\Disputes\DisputeStage>> $disputeStages Filter by more than one stage. Each dispute in the list has one of these stages.
+     * With `dispute_stage`, each dispute must also have that stage.
      * @param DisputeStatus|value-of<DisputeStatus> $disputeStatus Filter by dispute status
+     * @param list<\Dodopayments\Disputes\DisputeStatus|value-of<\Dodopayments\Disputes\DisputeStatus>> $disputeStatuses Filter by more than one status. Each dispute in the list has one of these statuses.
+     * With `dispute_status`, each dispute must also have that status.
      * @param int $pageNumber Page number default is 0
      * @param int $pageSize Page size default is 10 max is 100
+     * @param SortBy|value-of<SortBy> $sortBy The column that sets the order. The default is `created_at`. With `respond_by`, open
+     * disputes are first, then the deadline in the direction of `sort_order`. To show the nearest
+     * deadline first, send `sort_order=asc`.
+     * @param SortOrder|value-of<SortOrder> $sortOrder The sort direction. The default is `desc`.
      * @param RequestOpts|null $requestOptions
      *
      * @return DefaultPageNumberPagination<DisputeListResponse>
@@ -49,13 +68,21 @@ interface DisputesContract
      * @throws APIException
      */
     public function list(
+        ?int $amountGte = null,
+        ?int $amountLte = null,
+        ?array $billingCountry = null,
         ?\DateTimeInterface $createdAtGte = null,
         ?\DateTimeInterface $createdAtLte = null,
+        Currency|string|null $currency = null,
         ?string $customerID = null,
         DisputeStage|string|null $disputeStage = null,
+        ?array $disputeStages = null,
         DisputeStatus|string|null $disputeStatus = null,
+        ?array $disputeStatuses = null,
         ?int $pageNumber = null,
         ?int $pageSize = null,
+        SortBy|string|null $sortBy = null,
+        SortOrder|string|null $sortOrder = null,
         RequestOptions|array|null $requestOptions = null,
     ): DefaultPageNumberPagination;
 

@@ -72,6 +72,7 @@ interface EntitlementsContract
      * @api
      *
      * @param string $id Entitlement ID
+     * @param string|null $description Send `null` to clear the description. Leave the field out to keep it.
      * @param IntegrationConfigShape|null $integrationConfig Integration-specific configuration supplied when creating or updating
      * an entitlement. The shape required matches the entitlement's
      * `integration_type`.
