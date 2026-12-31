@@ -40,6 +40,8 @@ use Dodopayments\Services\ProductsService;
 use Dodopayments\Services\RefundsService;
 use Dodopayments\Services\SecurityHistoryService;
 use Dodopayments\Services\SubscriptionsService;
+use Dodopayments\Services\UpsellFunnelsService;
+use Dodopayments\Services\UpsellJourneysService;
 use Dodopayments\Services\UsageEventsService;
 use Dodopayments\Services\WebhookEventsService;
 use Dodopayments\Services\WebhooksService;
@@ -140,6 +142,16 @@ class Client extends BaseClient
      * @api
      */
     public DiscountsService $discounts;
+
+    /**
+     * @api
+     */
+    public UpsellFunnelsService $upsellFunnels;
+
+    /**
+     * @api
+     */
+    public UpsellJourneysService $upsellJourneys;
 
     /**
      * @api
@@ -316,6 +328,8 @@ class Client extends BaseClient
         $this->products = new ProductsService($this);
         $this->misc = new MiscService($this);
         $this->discounts = new DiscountsService($this);
+        $this->upsellFunnels = new UpsellFunnelsService($this);
+        $this->upsellJourneys = new UpsellJourneysService($this);
         $this->addons = new AddonsService($this);
         $this->brands = new BrandsService($this);
         $this->webhooks = new WebhooksService($this);

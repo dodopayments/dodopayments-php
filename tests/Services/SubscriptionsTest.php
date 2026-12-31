@@ -71,6 +71,7 @@ final class SubscriptionsTest extends TestCase
             productID: 'product_id',
             quantity: 0,
             addons: [['addonID' => 'addon_id', 'quantity' => 0]],
+            allowUpsell: true,
             allowedPaymentMethodTypes: [PaymentMethodTypes::ACH],
             billingCurrency: Currency::AED,
             customerBusinessName: 'customer_business_name',

@@ -55,6 +55,7 @@ final class PaymentsRawService implements PaymentsRawContract
      *   customer: CustomerRequestShape,
      *   productCart: list<OneTimeProductCartItem|OneTimeProductCartItemShape>,
      *   adaptiveCurrencyFeesInclusive?: bool|null,
+     *   allowUpsell?: bool|null,
      *   allowedPaymentMethodTypes?: list<PaymentMethodTypes|value-of<PaymentMethodTypes>>|null,
      *   billingCurrency?: value-of<\Dodopayments\Misc\Currency>,
      *   customerBusinessName?: string|null,
@@ -144,6 +145,8 @@ final class PaymentsRawService implements PaymentsRawContract
      *   subscriptionID?: string,
      *   totalAmountGte?: int,
      *   totalAmountLte?: int,
+     *   upsell?: bool,
+     *   upsellJourneyID?: string,
      * }|PaymentListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -184,6 +187,7 @@ final class PaymentsRawService implements PaymentsRawContract
                     'subscriptionID' => 'subscription_id',
                     'totalAmountGte' => 'total_amount_gte',
                     'totalAmountLte' => 'total_amount_lte',
+                    'upsellJourneyID' => 'upsell_journey_id',
                 ],
             ),
             options: $options,

@@ -39,6 +39,8 @@ use Dodopayments\Payments\PaymentListParams\Status;
  *   subscriptionID?: string|null,
  *   totalAmountGte?: int|null,
  *   totalAmountLte?: int|null,
+ *   upsell?: bool|null,
+ *   upsellJourneyID?: string|null,
  * }
  */
 final class PaymentListParams implements BaseModel
@@ -206,6 +208,20 @@ final class PaymentListParams implements BaseModel
     #[Optional]
     public ?int $totalAmountLte;
 
+    /**
+     * With `true`, the list has only the payments of accepted upsell offers.
+     * With `false`, the list has only the other payments.
+     */
+    #[Optional]
+    public ?bool $upsell;
+
+    /**
+     * Filter by the upsell journey. The list has each payment of its offers, also a failed one.
+     * It does not have the first payment of the journey.
+     */
+    #[Optional]
+    public ?string $upsellJourneyID;
+
     public function __construct()
     {
         $this->initialize();
@@ -247,6 +263,8 @@ final class PaymentListParams implements BaseModel
         ?string $subscriptionID = null,
         ?int $totalAmountGte = null,
         ?int $totalAmountLte = null,
+        ?bool $upsell = null,
+        ?string $upsellJourneyID = null,
     ): self {
         $self = new self;
 
@@ -271,6 +289,8 @@ final class PaymentListParams implements BaseModel
         null !== $subscriptionID && $self['subscriptionID'] = $subscriptionID;
         null !== $totalAmountGte && $self['totalAmountGte'] = $totalAmountGte;
         null !== $totalAmountLte && $self['totalAmountLte'] = $totalAmountLte;
+        null !== $upsell && $self['upsell'] = $upsell;
+        null !== $upsellJourneyID && $self['upsellJourneyID'] = $upsellJourneyID;
 
         return $self;
     }
@@ -535,6 +555,30 @@ final class PaymentListParams implements BaseModel
     {
         $self = clone $this;
         $self['totalAmountLte'] = $totalAmountLte;
+
+        return $self;
+    }
+
+    /**
+     * With `true`, the list has only the payments of accepted upsell offers.
+     * With `false`, the list has only the other payments.
+     */
+    public function withUpsell(bool $upsell): self
+    {
+        $self = clone $this;
+        $self['upsell'] = $upsell;
+
+        return $self;
+    }
+
+    /**
+     * Filter by the upsell journey. The list has each payment of its offers, also a failed one.
+     * It does not have the first payment of the journey.
+     */
+    public function withUpsellJourneyID(string $upsellJourneyID): self
+    {
+        $self = clone $this;
+        $self['upsellJourneyID'] = $upsellJourneyID;
 
         return $self;
     }
