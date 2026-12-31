@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.43.0](https://github.com/dodopayments/dodopayments-php/compare/v6.42.0...v6.43.0) (2026-12-31)
+
+
+### Features
+
+* **api:** trial dates on subscriptions, dispute list filters and network details, Google Pay button style; sync spec to prod 1.129.15 ([c9f77a9](https://github.com/dodopayments/dodopayments-php/commit/c9f77a978595d7f554f956569eee5df809f7fd78))
+
 ## [6.42.0](https://github.com/dodopayments/dodopayments-php/compare/v6.41.0...v6.42.0) (2026-12-31)
 
 
