@@ -34,9 +34,13 @@ use Dodopayments\Payments\CustomerLimitedDetails;
  *   paymentID: string,
  *   paymentProvider: PaymentProvider|value-of<PaymentProvider>,
  *   respondBy: \DateTimeInterface,
+ *   draftUpdatedAt?: \DateTimeInterface|null,
  *   fee?: null|FeeAmount|FeeAmountShape,
  *   isResolvedByRdr?: bool|null,
+ *   network?: string|null,
+ *   networkReasonCode?: string|null,
  *   reason?: string|null,
+ *   reasonTitle?: string|null,
  *   remarks?: string|null,
  *   termsAcceptedAt?: \DateTimeInterface|null,
  *   payloadType: 'Dispute',
@@ -130,6 +134,12 @@ final class Dispute implements BaseModel
     public \DateTimeInterface $respondBy;
 
     /**
+     * The last save of the draft evidence of the merchant. Null when the dispute has no draft.
+     */
+    #[Optional('draft_updated_at', nullable: true)]
+    public ?\DateTimeInterface $draftUpdatedAt;
+
+    /**
      * A fee that Dodo takes, net of its reversals.
      */
     #[Optional]
@@ -142,10 +152,29 @@ final class Dispute implements BaseModel
     public ?bool $isResolvedByRdr;
 
     /**
+     * The card network that has the reason code in its code list, for example `visa` or `upi`.
+     * If no list has the code, this is the network of the payment.
+     */
+    #[Optional(nullable: true)]
+    public ?string $network;
+
+    /**
+     * The reason code that the card network gave to the dispute, for example `10.4`.
+     */
+    #[Optional('network_reason_code', nullable: true)]
+    public ?string $networkReasonCode;
+
+    /**
      * Reason for the dispute.
      */
     #[Optional(nullable: true)]
     public ?string $reason;
+
+    /**
+     * A short name for the dispute reason, for example "Fraud: card-absent transaction".
+     */
+    #[Optional('reason_title', nullable: true)]
+    public ?string $reasonTitle;
 
     /**
      * Remarks.
@@ -233,9 +262,13 @@ final class Dispute implements BaseModel
         string $paymentID,
         PaymentProvider|string $paymentProvider,
         \DateTimeInterface $respondBy,
+        ?\DateTimeInterface $draftUpdatedAt = null,
         FeeAmount|array|null $fee = null,
         ?bool $isResolvedByRdr = null,
+        ?string $network = null,
+        ?string $networkReasonCode = null,
         ?string $reason = null,
+        ?string $reasonTitle = null,
         ?string $remarks = null,
         ?\DateTimeInterface $termsAcceptedAt = null,
     ): self {
@@ -255,9 +288,13 @@ final class Dispute implements BaseModel
         $self['paymentProvider'] = $paymentProvider;
         $self['respondBy'] = $respondBy;
 
+        null !== $draftUpdatedAt && $self['draftUpdatedAt'] = $draftUpdatedAt;
         null !== $fee && $self['fee'] = $fee;
         null !== $isResolvedByRdr && $self['isResolvedByRdr'] = $isResolvedByRdr;
+        null !== $network && $self['network'] = $network;
+        null !== $networkReasonCode && $self['networkReasonCode'] = $networkReasonCode;
         null !== $reason && $self['reason'] = $reason;
+        null !== $reasonTitle && $self['reasonTitle'] = $reasonTitle;
         null !== $remarks && $self['remarks'] = $remarks;
         null !== $termsAcceptedAt && $self['termsAcceptedAt'] = $termsAcceptedAt;
 
@@ -416,6 +453,18 @@ final class Dispute implements BaseModel
     }
 
     /**
+     * The last save of the draft evidence of the merchant. Null when the dispute has no draft.
+     */
+    public function withDraftUpdatedAt(
+        ?\DateTimeInterface $draftUpdatedAt
+    ): self {
+        $self = clone $this;
+        $self['draftUpdatedAt'] = $draftUpdatedAt;
+
+        return $self;
+    }
+
+    /**
      * A fee that Dodo takes, net of its reversals.
      *
      * @param FeeAmount|FeeAmountShape $fee
@@ -440,12 +489,46 @@ final class Dispute implements BaseModel
     }
 
     /**
+     * The card network that has the reason code in its code list, for example `visa` or `upi`.
+     * If no list has the code, this is the network of the payment.
+     */
+    public function withNetwork(?string $network): self
+    {
+        $self = clone $this;
+        $self['network'] = $network;
+
+        return $self;
+    }
+
+    /**
+     * The reason code that the card network gave to the dispute, for example `10.4`.
+     */
+    public function withNetworkReasonCode(?string $networkReasonCode): self
+    {
+        $self = clone $this;
+        $self['networkReasonCode'] = $networkReasonCode;
+
+        return $self;
+    }
+
+    /**
      * Reason for the dispute.
      */
     public function withReason(?string $reason): self
     {
         $self = clone $this;
         $self['reason'] = $reason;
+
+        return $self;
+    }
+
+    /**
+     * A short name for the dispute reason, for example "Fraud: card-absent transaction".
+     */
+    public function withReasonTitle(?string $reasonTitle): self
+    {
+        $self = clone $this;
+        $self['reasonTitle'] = $reasonTitle;
 
         return $self;
     }

@@ -20,4 +20,6 @@ enum ActorType: string
     case DODO_TEAM = 'dodo_team';
 
     case SYSTEM = 'system';
+
+    case CONNECTED_ACCOUNT = 'connected_account';
 }

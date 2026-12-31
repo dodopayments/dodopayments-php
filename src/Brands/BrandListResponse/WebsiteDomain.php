@@ -98,7 +98,8 @@ final class WebsiteDomain implements BaseModel
     public string $websiteDomainID;
 
     /**
-     * The last appeal of the domain. Null when the domain has no appeal.
+     * The last appeal of the domain. Null when the domain has no appeal, and after a reviewer
+     * reopened the domain.
      */
     #[Optional(nullable: true)]
     public ?Appeal $appeal;
@@ -312,7 +313,8 @@ final class WebsiteDomain implements BaseModel
     }
 
     /**
-     * The last appeal of the domain. Null when the domain has no appeal.
+     * The last appeal of the domain. Null when the domain has no appeal, and after a reviewer
+     * reopened the domain.
      *
      * @param Appeal|AppealShape|null $appeal
      */

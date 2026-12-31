@@ -26,6 +26,7 @@ use Dodopayments\Subscriptions\SubscriptionListParams\Status;
  *   createdAtLte?: \DateTimeInterface|null,
  *   currency?: null|Currency|value-of<Currency>,
  *   customerID?: string|null,
+ *   inTrial?: bool|null,
  *   locale?: string|null,
  *   nextBillingDateGte?: \DateTimeInterface|null,
  *   nextBillingDateLte?: \DateTimeInterface|null,
@@ -93,6 +94,15 @@ final class SubscriptionListParams implements BaseModel
      */
     #[Optional]
     public ?string $customerID;
+
+    /**
+     * Filter by the trial. `true` gives the subscriptions with a trial that runs now: `status`
+     * is `active` and `trial_end` is after the current time. `false` gives all other
+     * subscriptions. For a business with a very large number of subscriptions, `false` can use
+     * all of the time of a list query. Then add a filter, for example `created_at_gte`.
+     */
+    #[Optional]
+    public ?bool $inTrial;
 
     /**
      * Shows the translated name, description and unit of the catalog entities in this
@@ -227,6 +237,7 @@ final class SubscriptionListParams implements BaseModel
         ?\DateTimeInterface $createdAtLte = null,
         Currency|string|null $currency = null,
         ?string $customerID = null,
+        ?bool $inTrial = null,
         ?string $locale = null,
         ?\DateTimeInterface $nextBillingDateGte = null,
         ?\DateTimeInterface $nextBillingDateLte = null,
@@ -251,6 +262,7 @@ final class SubscriptionListParams implements BaseModel
         null !== $createdAtLte && $self['createdAtLte'] = $createdAtLte;
         null !== $currency && $self['currency'] = $currency;
         null !== $customerID && $self['customerID'] = $customerID;
+        null !== $inTrial && $self['inTrial'] = $inTrial;
         null !== $locale && $self['locale'] = $locale;
         null !== $nextBillingDateGte && $self['nextBillingDateGte'] = $nextBillingDateGte;
         null !== $nextBillingDateLte && $self['nextBillingDateLte'] = $nextBillingDateLte;
@@ -347,6 +359,20 @@ final class SubscriptionListParams implements BaseModel
     {
         $self = clone $this;
         $self['customerID'] = $customerID;
+
+        return $self;
+    }
+
+    /**
+     * Filter by the trial. `true` gives the subscriptions with a trial that runs now: `status`
+     * is `active` and `trial_end` is after the current time. `false` gives all other
+     * subscriptions. For a business with a very large number of subscriptions, `false` can use
+     * all of the time of a list query. Then add a filter, for example `created_at_gte`.
+     */
+    public function withInTrial(bool $inTrial): self
+    {
+        $self = clone $this;
+        $self['inTrial'] = $inTrial;
 
         return $self;
     }
