@@ -28,6 +28,7 @@ use Dodopayments\Misc\MetadataItem;
  *   customer: CustomerRequestShape,
  *   productCart: list<OneTimeProductCartItem|OneTimeProductCartItemShape>,
  *   adaptiveCurrencyFeesInclusive?: bool|null,
+ *   allowUpsell?: bool|null,
  *   allowedPaymentMethodTypes?: list<PaymentMethodTypes|value-of<PaymentMethodTypes>>|null,
  *   billingCurrency?: null|Currency|value-of<Currency>,
  *   customerBusinessName?: string|null,
@@ -79,6 +80,15 @@ final class PaymentCreateParams implements BaseModel
      */
     #[Optional('adaptive_currency_fees_inclusive', nullable: true)]
     public ?bool $adaptiveCurrencyFeesInclusive;
+
+    /**
+     * If false, the customer gets no upsell offers after this purchase. The offers come from the
+     * live upsell funnel of a product in the cart. You must also set `payment_link` to true.
+     *
+     * Default is true
+     */
+    #[Optional('allow_upsell', nullable: true)]
+    public ?bool $allowUpsell;
 
     /**
      * List of payment methods allowed during checkout.
@@ -241,6 +251,7 @@ final class PaymentCreateParams implements BaseModel
         AttachExistingCustomer|array|NewCustomer $customer,
         array $productCart,
         ?bool $adaptiveCurrencyFeesInclusive = null,
+        ?bool $allowUpsell = null,
         ?array $allowedPaymentMethodTypes = null,
         Currency|string|null $billingCurrency = null,
         ?string $customerBusinessName = null,
@@ -264,6 +275,7 @@ final class PaymentCreateParams implements BaseModel
         $self['productCart'] = $productCart;
 
         null !== $adaptiveCurrencyFeesInclusive && $self['adaptiveCurrencyFeesInclusive'] = $adaptiveCurrencyFeesInclusive;
+        null !== $allowUpsell && $self['allowUpsell'] = $allowUpsell;
         null !== $allowedPaymentMethodTypes && $self['allowedPaymentMethodTypes'] = $allowedPaymentMethodTypes;
         null !== $billingCurrency && $self['billingCurrency'] = $billingCurrency;
         null !== $customerBusinessName && $self['customerBusinessName'] = $customerBusinessName;
@@ -332,6 +344,20 @@ final class PaymentCreateParams implements BaseModel
     ): self {
         $self = clone $this;
         $self['adaptiveCurrencyFeesInclusive'] = $adaptiveCurrencyFeesInclusive;
+
+        return $self;
+    }
+
+    /**
+     * If false, the customer gets no upsell offers after this purchase. The offers come from the
+     * live upsell funnel of a product in the cart. You must also set `payment_link` to true.
+     *
+     * Default is true
+     */
+    public function withAllowUpsell(?bool $allowUpsell): self
+    {
+        $self = clone $this;
+        $self['allowUpsell'] = $allowUpsell;
 
         return $self;
     }

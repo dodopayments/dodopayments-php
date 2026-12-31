@@ -85,6 +85,7 @@ use Dodopayments\Payments\Payment\ProductCart;
  *   threeDSStatus?: null|ThreeDSStatus|value-of<ThreeDSStatus>,
  *   threeDSVersion?: string|null,
  *   updatedAt?: \DateTimeInterface|null,
+ *   upsellJourneyID?: string|null,
  * }
  */
 final class Payment implements BaseModel
@@ -517,6 +518,13 @@ final class Payment implements BaseModel
     public ?\DateTimeInterface $updatedAt;
 
     /**
+     * The upsell journey, when the payment is for an upsell offer. The value is null for each other
+     * payment, also for the first payment of the journey. Refer to `GET /upsell-journeys/{id}`.
+     */
+    #[Optional('upsell_journey_id', nullable: true)]
+    public ?string $upsellJourneyID;
+
+    /**
      * `new Payment()` is missing required properties by the API.
      *
      * To enforce required parameters use
@@ -664,6 +672,7 @@ final class Payment implements BaseModel
         ThreeDSStatus|string|null $threeDSStatus = null,
         ?string $threeDSVersion = null,
         ?\DateTimeInterface $updatedAt = null,
+        ?string $upsellJourneyID = null,
     ): self {
         $self = new self;
 
@@ -723,6 +732,7 @@ final class Payment implements BaseModel
         null !== $threeDSStatus && $self['threeDSStatus'] = $threeDSStatus;
         null !== $threeDSVersion && $self['threeDSVersion'] = $threeDSVersion;
         null !== $updatedAt && $self['updatedAt'] = $updatedAt;
+        null !== $upsellJourneyID && $self['upsellJourneyID'] = $upsellJourneyID;
 
         return $self;
     }
@@ -1425,6 +1435,18 @@ final class Payment implements BaseModel
     {
         $self = clone $this;
         $self['updatedAt'] = $updatedAt;
+
+        return $self;
+    }
+
+    /**
+     * The upsell journey, when the payment is for an upsell offer. The value is null for each other
+     * payment, also for the first payment of the journey. Refer to `GET /upsell-journeys/{id}`.
+     */
+    public function withUpsellJourneyID(?string $upsellJourneyID): self
+    {
+        $self = clone $this;
+        $self['upsellJourneyID'] = $upsellJourneyID;
 
         return $self;
     }

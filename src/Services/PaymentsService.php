@@ -60,6 +60,10 @@ final class PaymentsService implements PaymentsContract
      * @param list<OneTimeProductCartItem|OneTimeProductCartItemShape> $productCart List of products in the cart. Must contain at least 1 and at most 100 items.
      * @param bool|null $adaptiveCurrencyFeesInclusive Whether adaptive currency fees should be included in the price (true) or added on top (false).
      * If not specified, defaults to the business-level setting.
+     * @param bool|null $allowUpsell If false, the customer gets no upsell offers after this purchase. The offers come from the
+     * live upsell funnel of a product in the cart. You must also set `payment_link` to true.
+     *
+     * Default is true
      * @param list<PaymentMethodTypes|value-of<PaymentMethodTypes>>|null $allowedPaymentMethodTypes List of payment methods allowed during checkout.
      *
      * Customers will **never** see payment methods that are **not** in this list.
@@ -101,6 +105,7 @@ final class PaymentsService implements PaymentsContract
         AttachExistingCustomer|array|NewCustomer $customer,
         array $productCart,
         ?bool $adaptiveCurrencyFeesInclusive = null,
+        ?bool $allowUpsell = null,
         ?array $allowedPaymentMethodTypes = null,
         Currency|string|null $billingCurrency = null,
         ?string $customerBusinessName = null,
@@ -124,6 +129,7 @@ final class PaymentsService implements PaymentsContract
                 'customer' => $customer,
                 'productCart' => $productCart,
                 'adaptiveCurrencyFeesInclusive' => $adaptiveCurrencyFeesInclusive,
+                'allowUpsell' => $allowUpsell,
                 'allowedPaymentMethodTypes' => $allowedPaymentMethodTypes,
                 'billingCurrency' => $billingCurrency,
                 'customerBusinessName' => $customerBusinessName,
@@ -207,6 +213,10 @@ final class PaymentsService implements PaymentsContract
      * in the smallest unit of the payment currency
      * @param int $totalAmountLte get the payments with a `total_amount` that is equal to or less than this value,
      * in the smallest unit of the payment currency
+     * @param bool $upsell With `true`, the list has only the payments of accepted upsell offers.
+     * With `false`, the list has only the other payments.
+     * @param string $upsellJourneyID Filter by the upsell journey. The list has each payment of its offers, also a failed one.
+     * It does not have the first payment of the journey.
      * @param RequestOpts|null $requestOptions
      *
      * @return DefaultPageNumberPagination<PaymentListResponse>
@@ -235,6 +245,8 @@ final class PaymentsService implements PaymentsContract
         ?string $subscriptionID = null,
         ?int $totalAmountGte = null,
         ?int $totalAmountLte = null,
+        ?bool $upsell = null,
+        ?string $upsellJourneyID = null,
         RequestOptions|array|null $requestOptions = null,
     ): DefaultPageNumberPagination {
         $params = Util::removeNulls(
@@ -260,6 +272,8 @@ final class PaymentsService implements PaymentsContract
                 'subscriptionID' => $subscriptionID,
                 'totalAmountGte' => $totalAmountGte,
                 'totalAmountLte' => $totalAmountLte,
+                'upsell' => $upsell,
+                'upsellJourneyID' => $upsellJourneyID,
             ],
         );
 

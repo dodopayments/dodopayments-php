@@ -24,6 +24,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   allowEditingAddons?: bool|null,
  *   allowPhoneNumberCollection?: bool|null,
  *   allowTaxID?: bool|null,
+ *   allowUpsell?: bool|null,
  *   alwaysCreateNewCustomer?: bool|null,
  *   redirectImmediately?: bool|null,
  *   requireCardholderName?: bool|null,
@@ -117,6 +118,16 @@ final class CheckoutSessionFlags implements BaseModel
      */
     #[Optional('allow_tax_id')]
     public ?bool $allowTaxID;
+
+    /**
+     * If false, the customer gets no upsell offers after this purchase.
+     *
+     * The offers come from the live upsell funnel of a product in the cart.
+     *
+     * Default is true
+     */
+    #[Optional('allow_upsell')]
+    public ?bool $allowUpsell;
 
     /**
      * Set to true if a new customer object should be created.
@@ -221,6 +232,7 @@ final class CheckoutSessionFlags implements BaseModel
         ?bool $allowEditingAddons = null,
         ?bool $allowPhoneNumberCollection = null,
         ?bool $allowTaxID = null,
+        ?bool $allowUpsell = null,
         ?bool $alwaysCreateNewCustomer = null,
         ?bool $redirectImmediately = null,
         ?bool $requireCardholderName = null,
@@ -245,6 +257,7 @@ final class CheckoutSessionFlags implements BaseModel
         null !== $allowEditingAddons && $self['allowEditingAddons'] = $allowEditingAddons;
         null !== $allowPhoneNumberCollection && $self['allowPhoneNumberCollection'] = $allowPhoneNumberCollection;
         null !== $allowTaxID && $self['allowTaxID'] = $allowTaxID;
+        null !== $allowUpsell && $self['allowUpsell'] = $allowUpsell;
         null !== $alwaysCreateNewCustomer && $self['alwaysCreateNewCustomer'] = $alwaysCreateNewCustomer;
         null !== $redirectImmediately && $self['redirectImmediately'] = $redirectImmediately;
         null !== $requireCardholderName && $self['requireCardholderName'] = $requireCardholderName;
@@ -413,6 +426,21 @@ final class CheckoutSessionFlags implements BaseModel
     {
         $self = clone $this;
         $self['allowTaxID'] = $allowTaxID;
+
+        return $self;
+    }
+
+    /**
+     * If false, the customer gets no upsell offers after this purchase.
+     *
+     * The offers come from the live upsell funnel of a product in the cart.
+     *
+     * Default is true
+     */
+    public function withAllowUpsell(bool $allowUpsell): self
+    {
+        $self = clone $this;
+        $self['allowUpsell'] = $allowUpsell;
 
         return $self;
     }
