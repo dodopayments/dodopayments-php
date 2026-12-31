@@ -1,5 +1,14 @@
 # Changelog
 
+## [6.42.0](https://github.com/dodopayments/dodopayments-php/compare/v6.41.0...v6.42.0) (2026-12-31)
+
+
+### Features
+
+* **api:** dispute challenge, accept and evidences; stop auto-pagination from skipping the second page ([0fbe91e](https://github.com/dodopayments/dodopayments-php/commit/0fbe91edfa209d37e88e7cbb56568baf066c8a71))
+* **api:** object change webhooks, payment cancel, discount reservations and session expire; sync spec to prod 1.128.19 ([cb9b17c](https://github.com/dodopayments/dodopayments-php/commit/cb9b17c12705dff54b5786fbbbe53516600d8aea))
+* **api:** object change webhooks, payment cancel, discount reservations and session expire; sync spec to prod 1.128.19 ([af1f0fb](https://github.com/dodopayments/dodopayments-php/commit/af1f0fbada617e71ec6be74b57889933fa9ae109))
+
 ## [6.41.0](https://github.com/dodopayments/dodopayments-php/compare/v6.40.0...v6.41.0) (2026-12-21)
 
 
