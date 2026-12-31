@@ -62,6 +62,7 @@ use Dodopayments\Subscriptions\Subscription\BillingMode;
  *   subscriptionPeriodInterval: TimeInterval|value-of<TimeInterval>,
  *   taxInclusive: bool,
  *   trialPeriodDays: int,
+ *   trialType: TrialType|value-of<TrialType>,
  *   cancellationComment?: string|null,
  *   cancellationFeedback?: null|CancellationFeedback|value-of<CancellationFeedback>,
  *   cancelledAt?: \DateTimeInterface|null,
@@ -80,6 +81,8 @@ use Dodopayments\Subscriptions\Subscription\BillingMode;
  *   scheduledChange?: null|ScheduledPlanChange|ScheduledPlanChangeShape,
  *   taxID?: string|null,
  *   trialAmount?: int|null,
+ *   trialEnd?: \DateTimeInterface|null,
+ *   trialStart?: \DateTimeInterface|null,
  *   usageThresholdAmount?: int|null,
  *   usageThresholdFailureAction?: null|UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>,
  * }
@@ -286,6 +289,15 @@ final class Subscription implements BaseModel
     public int $trialPeriodDays;
 
     /**
+     * The type of the trial. `none` when the subscription has no trial. An imported
+     * subscription shows `none`.
+     *
+     * @var value-of<TrialType> $trialType
+     */
+    #[Required('trial_type', enum: TrialType::class)]
+    public string $trialType;
+
+    /**
      * Free-text cancellation comment, if any.
      */
     #[Optional('cancellation_comment', nullable: true)]
@@ -420,6 +432,22 @@ final class Subscription implements BaseModel
     public ?int $trialAmount;
 
     /**
+     * The time when the trial ends. While the trial runs, it is equal to `next_billing_date`.
+     * After the trial, it is the start of the first paid billing period, and it does not change.
+     * `null` when the subscription has no trial. A trial runs when `status` is `active` and
+     * `trial_end` is after the current time.
+     */
+    #[Optional('trial_end', nullable: true)]
+    public ?\DateTimeInterface $trialEnd;
+
+    /**
+     * The time when the trial started. This is the activation time of the subscription. `null`
+     * when the subscription has no trial.
+     */
+    #[Optional('trial_start', nullable: true)]
+    public ?\DateTimeInterface $trialStart;
+
+    /**
      * When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
      * once. Represented in the lowest denomination of the subscription currency. `null` when the
      * subscription has no usage threshold.
@@ -474,6 +502,7 @@ final class Subscription implements BaseModel
      *   subscriptionPeriodInterval: ...,
      *   taxInclusive: ...,
      *   trialPeriodDays: ...,
+     *   trialType: ...,
      * )
      * ```
      *
@@ -509,6 +538,7 @@ final class Subscription implements BaseModel
      *   ->withSubscriptionPeriodInterval(...)
      *   ->withTaxInclusive(...)
      *   ->withTrialPeriodDays(...)
+     *   ->withTrialType(...)
      * ```
      */
     public function __construct()
@@ -533,6 +563,7 @@ final class Subscription implements BaseModel
      * @param TimeInterval|value-of<TimeInterval> $paymentFrequencyInterval
      * @param SubscriptionStatus|value-of<SubscriptionStatus> $status
      * @param TimeInterval|value-of<TimeInterval> $subscriptionPeriodInterval
+     * @param TrialType|value-of<TrialType> $trialType
      * @param CancellationFeedback|value-of<CancellationFeedback>|null $cancellationFeedback
      * @param SubscriptionCancelledBy|SubscriptionCancelledByShape|null $cancelledBy
      * @param CollectionMethod|value-of<CollectionMethod>|null $collectionMethod
@@ -570,6 +601,7 @@ final class Subscription implements BaseModel
         TimeInterval|string $subscriptionPeriodInterval,
         bool $taxInclusive,
         int $trialPeriodDays,
+        TrialType|string $trialType,
         ?string $cancellationComment = null,
         CancellationFeedback|string|null $cancellationFeedback = null,
         ?\DateTimeInterface $cancelledAt = null,
@@ -588,6 +620,8 @@ final class Subscription implements BaseModel
         ScheduledPlanChange|array|null $scheduledChange = null,
         ?string $taxID = null,
         ?int $trialAmount = null,
+        ?\DateTimeInterface $trialEnd = null,
+        ?\DateTimeInterface $trialStart = null,
         ?int $usageThresholdAmount = null,
         UsageThresholdFailureAction|string|null $usageThresholdFailureAction = null,
     ): self {
@@ -621,6 +655,7 @@ final class Subscription implements BaseModel
         $self['subscriptionPeriodInterval'] = $subscriptionPeriodInterval;
         $self['taxInclusive'] = $taxInclusive;
         $self['trialPeriodDays'] = $trialPeriodDays;
+        $self['trialType'] = $trialType;
 
         null !== $cancellationComment && $self['cancellationComment'] = $cancellationComment;
         null !== $cancellationFeedback && $self['cancellationFeedback'] = $cancellationFeedback;
@@ -640,6 +675,8 @@ final class Subscription implements BaseModel
         null !== $scheduledChange && $self['scheduledChange'] = $scheduledChange;
         null !== $taxID && $self['taxID'] = $taxID;
         null !== $trialAmount && $self['trialAmount'] = $trialAmount;
+        null !== $trialEnd && $self['trialEnd'] = $trialEnd;
+        null !== $trialStart && $self['trialStart'] = $trialStart;
         null !== $usageThresholdAmount && $self['usageThresholdAmount'] = $usageThresholdAmount;
         null !== $usageThresholdFailureAction && $self['usageThresholdFailureAction'] = $usageThresholdFailureAction;
 
@@ -990,6 +1027,20 @@ final class Subscription implements BaseModel
     }
 
     /**
+     * The type of the trial. `none` when the subscription has no trial. An imported
+     * subscription shows `none`.
+     *
+     * @param TrialType|value-of<TrialType> $trialType
+     */
+    public function withTrialType(TrialType|string $trialType): self
+    {
+        $self = clone $this;
+        $self['trialType'] = $trialType;
+
+        return $self;
+    }
+
+    /**
      * Free-text cancellation comment, if any.
      */
     public function withCancellationComment(?string $cancellationComment): self
@@ -1207,6 +1258,32 @@ final class Subscription implements BaseModel
     {
         $self = clone $this;
         $self['trialAmount'] = $trialAmount;
+
+        return $self;
+    }
+
+    /**
+     * The time when the trial ends. While the trial runs, it is equal to `next_billing_date`.
+     * After the trial, it is the start of the first paid billing period, and it does not change.
+     * `null` when the subscription has no trial. A trial runs when `status` is `active` and
+     * `trial_end` is after the current time.
+     */
+    public function withTrialEnd(?\DateTimeInterface $trialEnd): self
+    {
+        $self = clone $this;
+        $self['trialEnd'] = $trialEnd;
+
+        return $self;
+    }
+
+    /**
+     * The time when the trial started. This is the activation time of the subscription. `null`
+     * when the subscription has no trial.
+     */
+    public function withTrialStart(?\DateTimeInterface $trialStart): self
+    {
+        $self = clone $this;
+        $self['trialStart'] = $trialStart;
 
         return $self;
     }

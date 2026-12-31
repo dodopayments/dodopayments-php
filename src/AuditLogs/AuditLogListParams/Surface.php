@@ -22,4 +22,6 @@ enum Surface: string
     case DODO_INTERNAL = 'dodo_internal';
 
     case SYSTEM = 'system';
+
+    case CONNECTED_ACCOUNT_PORTAL = 'connected_account_portal';
 }
