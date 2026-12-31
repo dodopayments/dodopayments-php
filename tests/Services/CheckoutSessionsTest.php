@@ -94,6 +94,7 @@ final class CheckoutSessionsTest extends TestCase
             customization: [
                 'checkoutVariant' => 'standard',
                 'forceLanguage' => 'force_language',
+                'googlePayButtonStyle' => 'standard',
                 'paymentMethodLayout' => 'accordion',
                 'showInlineDiscountInput' => true,
                 'showNonExpressPaymentMethods' => true,
@@ -282,6 +283,7 @@ final class CheckoutSessionsTest extends TestCase
             customization: [
                 'checkoutVariant' => 'standard',
                 'forceLanguage' => 'force_language',
+                'googlePayButtonStyle' => 'standard',
                 'paymentMethodLayout' => 'accordion',
                 'showInlineDiscountInput' => true,
                 'showNonExpressPaymentMethods' => true,

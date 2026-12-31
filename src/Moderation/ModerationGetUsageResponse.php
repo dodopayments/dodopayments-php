@@ -8,14 +8,19 @@ use Dodopayments\Core\Attributes\Required;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 use Dodopayments\Moderation\ModerationGetUsageResponse\Daily;
+use Dodopayments\Moderation\ModerationGetUsageResponse\TestScreens;
 
 /**
  * Your moderation usage.
  *
  * @phpstan-import-type DailyShape from \Dodopayments\Moderation\ModerationGetUsageResponse\Daily
+ * @phpstan-import-type TestScreensShape from \Dodopayments\Moderation\ModerationGetUsageResponse\TestScreens
  *
  * @phpstan-type ModerationGetUsageResponseShape = array{
- *   daily: list<Daily|DailyShape>, screensToNextBlock: int, unbilledScreens: int
+ *   daily: list<Daily|DailyShape>,
+ *   screensToNextBlock: int,
+ *   testScreens: null|TestScreens|TestScreensShape,
+ *   unbilledScreens: int,
  * }
  */
 final class ModerationGetUsageResponse implements BaseModel
@@ -40,6 +45,13 @@ final class ModerationGetUsageResponse implements BaseModel
     public int $screensToNextBlock;
 
     /**
+     * Your real test-mode screens for this week. Null in live mode, and when test mode has no
+     * real screens at this time.
+     */
+    #[Required('test_screens')]
+    public ?TestScreens $testScreens;
+
+    /**
      * Billable screens that Dodo Payments has not charged for yet.
      */
     #[Required('unbilled_screens')]
@@ -51,7 +63,7 @@ final class ModerationGetUsageResponse implements BaseModel
      * To enforce required parameters use
      * ```
      * ModerationGetUsageResponse::with(
-     *   daily: ..., screensToNextBlock: ..., unbilledScreens: ...
+     *   daily: ..., screensToNextBlock: ..., testScreens: ..., unbilledScreens: ...
      * )
      * ```
      *
@@ -61,6 +73,7 @@ final class ModerationGetUsageResponse implements BaseModel
      * (new ModerationGetUsageResponse)
      *   ->withDaily(...)
      *   ->withScreensToNextBlock(...)
+     *   ->withTestScreens(...)
      *   ->withUnbilledScreens(...)
      * ```
      */
@@ -75,16 +88,19 @@ final class ModerationGetUsageResponse implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param list<Daily|DailyShape> $daily
+     * @param TestScreens|TestScreensShape|null $testScreens
      */
     public static function with(
         array $daily,
         int $screensToNextBlock,
-        int $unbilledScreens
+        TestScreens|array|null $testScreens,
+        int $unbilledScreens,
     ): self {
         $self = new self;
 
         $self['daily'] = $daily;
         $self['screensToNextBlock'] = $screensToNextBlock;
+        $self['testScreens'] = $testScreens;
         $self['unbilledScreens'] = $unbilledScreens;
 
         return $self;
@@ -112,6 +128,20 @@ final class ModerationGetUsageResponse implements BaseModel
     {
         $self = clone $this;
         $self['screensToNextBlock'] = $screensToNextBlock;
+
+        return $self;
+    }
+
+    /**
+     * Your real test-mode screens for this week. Null in live mode, and when test mode has no
+     * real screens at this time.
+     *
+     * @param TestScreens|TestScreensShape|null $testScreens
+     */
+    public function withTestScreens(TestScreens|array|null $testScreens): self
+    {
+        $self = clone $this;
+        $self['testScreens'] = $testScreens;
 
         return $self;
     }

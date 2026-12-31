@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dodopayments\CheckoutSessions;
 
 use Dodopayments\CheckoutSessions\CheckoutSessionCustomization\CheckoutVariant;
+use Dodopayments\CheckoutSessions\CheckoutSessionCustomization\GooglePayButtonStyle;
 use Dodopayments\CheckoutSessions\CheckoutSessionCustomization\PaymentMethodLayout;
 use Dodopayments\CheckoutSessions\CheckoutSessionCustomization\Theme;
 use Dodopayments\Core\Attributes\Optional;
@@ -17,6 +18,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  * @phpstan-type CheckoutSessionCustomizationShape = array{
  *   checkoutVariant?: null|CheckoutVariant|value-of<CheckoutVariant>,
  *   forceLanguage?: string|null,
+ *   googlePayButtonStyle?: null|GooglePayButtonStyle|value-of<GooglePayButtonStyle>,
  *   paymentMethodLayout?: null|PaymentMethodLayout|value-of<PaymentMethodLayout>,
  *   showInlineDiscountInput?: bool|null,
  *   showNonExpressPaymentMethods?: bool|null,
@@ -47,6 +49,17 @@ final class CheckoutSessionCustomization implements BaseModel
      */
     #[Optional('force_language', nullable: true)]
     public ?string $forceLanguage;
+
+    /**
+     * How the Google Pay button looks in a single-page checkout. `logo_only` hides the saved
+     * cards that Google can show on the button. It does not change the payment.
+     *
+     * Default is `standard`
+     *
+     * @var value-of<GooglePayButtonStyle>|null $googlePayButtonStyle
+     */
+    #[Optional('google_pay_button_style', enum: GooglePayButtonStyle::class)]
+    public ?string $googlePayButtonStyle;
 
     /**
      * How a single-page checkout shows the payment methods. Set it only with
@@ -86,6 +99,8 @@ final class CheckoutSessionCustomization implements BaseModel
 
     /**
      * Show on demand tag.
+     *
+     * This field has no effect, because the checkout does not show the on-demand tag.
      *
      * Default is true
      */
@@ -127,6 +142,7 @@ final class CheckoutSessionCustomization implements BaseModel
      * You must use named parameters to construct any parameters with a default value.
      *
      * @param CheckoutVariant|value-of<CheckoutVariant>|null $checkoutVariant
+     * @param GooglePayButtonStyle|value-of<GooglePayButtonStyle>|null $googlePayButtonStyle
      * @param PaymentMethodLayout|value-of<PaymentMethodLayout>|null $paymentMethodLayout
      * @param Theme|value-of<Theme>|null $theme
      * @param ThemeConfig|ThemeConfigShape|null $themeConfig
@@ -134,6 +150,7 @@ final class CheckoutSessionCustomization implements BaseModel
     public static function with(
         CheckoutVariant|string|null $checkoutVariant = null,
         ?string $forceLanguage = null,
+        GooglePayButtonStyle|string|null $googlePayButtonStyle = null,
         PaymentMethodLayout|string|null $paymentMethodLayout = null,
         ?bool $showInlineDiscountInput = null,
         ?bool $showNonExpressPaymentMethods = null,
@@ -146,6 +163,7 @@ final class CheckoutSessionCustomization implements BaseModel
 
         null !== $checkoutVariant && $self['checkoutVariant'] = $checkoutVariant;
         null !== $forceLanguage && $self['forceLanguage'] = $forceLanguage;
+        null !== $googlePayButtonStyle && $self['googlePayButtonStyle'] = $googlePayButtonStyle;
         null !== $paymentMethodLayout && $self['paymentMethodLayout'] = $paymentMethodLayout;
         null !== $showInlineDiscountInput && $self['showInlineDiscountInput'] = $showInlineDiscountInput;
         null !== $showNonExpressPaymentMethods && $self['showNonExpressPaymentMethods'] = $showNonExpressPaymentMethods;
@@ -181,6 +199,23 @@ final class CheckoutSessionCustomization implements BaseModel
     {
         $self = clone $this;
         $self['forceLanguage'] = $forceLanguage;
+
+        return $self;
+    }
+
+    /**
+     * How the Google Pay button looks in a single-page checkout. `logo_only` hides the saved
+     * cards that Google can show on the button. It does not change the payment.
+     *
+     * Default is `standard`
+     *
+     * @param GooglePayButtonStyle|value-of<GooglePayButtonStyle> $googlePayButtonStyle
+     */
+    public function withGooglePayButtonStyle(
+        GooglePayButtonStyle|string $googlePayButtonStyle
+    ): self {
+        $self = clone $this;
+        $self['googlePayButtonStyle'] = $googlePayButtonStyle;
 
         return $self;
     }
@@ -237,6 +272,8 @@ final class CheckoutSessionCustomization implements BaseModel
 
     /**
      * Show on demand tag.
+     *
+     * This field has no effect, because the checkout does not show the on-demand tag.
      *
      * Default is true
      */

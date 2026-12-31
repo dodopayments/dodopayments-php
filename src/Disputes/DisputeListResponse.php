@@ -22,7 +22,12 @@ use Dodopayments\Disputes\DisputeListResponse\PaymentProvider;
  *   paymentID: string,
  *   paymentProvider: PaymentProvider|value-of<PaymentProvider>,
  *   respondBy: \DateTimeInterface,
+ *   customerEmail?: string|null,
+ *   draftUpdatedAt?: \DateTimeInterface|null,
  *   isResolvedByRdr?: bool|null,
+ *   network?: string|null,
+ *   networkReasonCode?: string|null,
+ *   reasonTitle?: string|null,
  * }
  */
 final class DisputeListResponse implements BaseModel
@@ -100,10 +105,41 @@ final class DisputeListResponse implements BaseModel
     public \DateTimeInterface $respondBy;
 
     /**
+     * The email of the customer who filed the dispute. Null when the dispute has no customer.
+     */
+    #[Optional('customer_email', nullable: true)]
+    public ?string $customerEmail;
+
+    /**
+     * The last save of the draft evidence of the merchant. Null when the dispute has no draft.
+     */
+    #[Optional('draft_updated_at', nullable: true)]
+    public ?\DateTimeInterface $draftUpdatedAt;
+
+    /**
      * Whether the dispute was resolved by Rapid Dispute Resolution.
      */
     #[Optional('is_resolved_by_rdr', nullable: true)]
     public ?bool $isResolvedByRdr;
+
+    /**
+     * The card network that has the reason code in its code list, for example `visa` or `upi`.
+     * If no list has the code, this is the network of the payment.
+     */
+    #[Optional(nullable: true)]
+    public ?string $network;
+
+    /**
+     * The reason code that the card network gave to the dispute, for example `10.4`.
+     */
+    #[Optional('network_reason_code', nullable: true)]
+    public ?string $networkReasonCode;
+
+    /**
+     * A short name for the dispute reason, for example "Fraud: card-absent transaction".
+     */
+    #[Optional('reason_title', nullable: true)]
+    public ?string $reasonTitle;
 
     /**
      * `new DisputeListResponse()` is missing required properties by the API.
@@ -165,7 +201,12 @@ final class DisputeListResponse implements BaseModel
         string $paymentID,
         PaymentProvider|string $paymentProvider,
         \DateTimeInterface $respondBy,
+        ?string $customerEmail = null,
+        ?\DateTimeInterface $draftUpdatedAt = null,
         ?bool $isResolvedByRdr = null,
+        ?string $network = null,
+        ?string $networkReasonCode = null,
+        ?string $reasonTitle = null,
     ): self {
         $self = new self;
 
@@ -180,7 +221,12 @@ final class DisputeListResponse implements BaseModel
         $self['paymentProvider'] = $paymentProvider;
         $self['respondBy'] = $respondBy;
 
+        null !== $customerEmail && $self['customerEmail'] = $customerEmail;
+        null !== $draftUpdatedAt && $self['draftUpdatedAt'] = $draftUpdatedAt;
         null !== $isResolvedByRdr && $self['isResolvedByRdr'] = $isResolvedByRdr;
+        null !== $network && $self['network'] = $network;
+        null !== $networkReasonCode && $self['networkReasonCode'] = $networkReasonCode;
+        null !== $reasonTitle && $self['reasonTitle'] = $reasonTitle;
 
         return $self;
     }
@@ -306,12 +352,69 @@ final class DisputeListResponse implements BaseModel
     }
 
     /**
+     * The email of the customer who filed the dispute. Null when the dispute has no customer.
+     */
+    public function withCustomerEmail(?string $customerEmail): self
+    {
+        $self = clone $this;
+        $self['customerEmail'] = $customerEmail;
+
+        return $self;
+    }
+
+    /**
+     * The last save of the draft evidence of the merchant. Null when the dispute has no draft.
+     */
+    public function withDraftUpdatedAt(
+        ?\DateTimeInterface $draftUpdatedAt
+    ): self {
+        $self = clone $this;
+        $self['draftUpdatedAt'] = $draftUpdatedAt;
+
+        return $self;
+    }
+
+    /**
      * Whether the dispute was resolved by Rapid Dispute Resolution.
      */
     public function withIsResolvedByRdr(?bool $isResolvedByRdr): self
     {
         $self = clone $this;
         $self['isResolvedByRdr'] = $isResolvedByRdr;
+
+        return $self;
+    }
+
+    /**
+     * The card network that has the reason code in its code list, for example `visa` or `upi`.
+     * If no list has the code, this is the network of the payment.
+     */
+    public function withNetwork(?string $network): self
+    {
+        $self = clone $this;
+        $self['network'] = $network;
+
+        return $self;
+    }
+
+    /**
+     * The reason code that the card network gave to the dispute, for example `10.4`.
+     */
+    public function withNetworkReasonCode(?string $networkReasonCode): self
+    {
+        $self = clone $this;
+        $self['networkReasonCode'] = $networkReasonCode;
+
+        return $self;
+    }
+
+    /**
+     * A short name for the dispute reason, for example "Fraud: card-absent transaction".
+     */
+    public function withReasonTitle(?string $reasonTitle): self
+    {
+        $self = clone $this;
+        $self['reasonTitle'] = $reasonTitle;
 
         return $self;
     }

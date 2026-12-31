@@ -236,6 +236,10 @@ final class SubscriptionsService implements SubscriptionsContract
      * @param string $subscriptionID Subscription Id
      * @param BillingAddress|BillingAddressShape1|null $billing
      * @param bool|null $cancelAtNextBillingDate When set, the subscription will remain active until the end of billing period
+     *
+     * An on-demand subscription has no next billing date. For it, `true` fails with 400,
+     * unless the same request sends `disable_on_demand`. `false` removes a scheduled cancel.
+     * To cancel an on-demand subscription now, send `status: cancelled`.
      * @param CancelReason|value-of<CancelReason>|null $cancelReason
      * @param string|null $cancellationComment free-text cancellation comment (only valid when cancelling or scheduling cancellation)
      * @param CancellationFeedback|value-of<CancellationFeedback>|null $cancellationFeedback customer-supplied churn reason (only valid when cancelling or scheduling cancellation)
@@ -351,6 +355,10 @@ final class SubscriptionsService implements SubscriptionsContract
      * @param \DateTimeInterface $createdAtLte Get events created before this time
      * @param \Dodopayments\Subscriptions\SubscriptionListParams\Currency|value-of<\Dodopayments\Subscriptions\SubscriptionListParams\Currency> $currency Filter by currency
      * @param string $customerID Filter by customer id
+     * @param bool $inTrial Filter by the trial. `true` gives the subscriptions with a trial that runs now: `status`
+     * is `active` and `trial_end` is after the current time. `false` gives all other
+     * subscriptions. For a business with a very large number of subscriptions, `false` can use
+     * all of the time of a list query. Then add a filter, for example `created_at_gte`.
      * @param string $locale Shows the translated name, description and unit of the catalog entities in this
      * locale. The value must be a code from `GET /locales`, for example `fr`.
      * A field with no translation, an unknown code, or no code shows the base text.
@@ -392,6 +400,7 @@ final class SubscriptionsService implements SubscriptionsContract
         ?\DateTimeInterface $createdAtLte = null,
         \Dodopayments\Subscriptions\SubscriptionListParams\Currency|string|null $currency = null,
         ?string $customerID = null,
+        ?bool $inTrial = null,
         ?string $locale = null,
         ?\DateTimeInterface $nextBillingDateGte = null,
         ?\DateTimeInterface $nextBillingDateLte = null,
@@ -417,6 +426,7 @@ final class SubscriptionsService implements SubscriptionsContract
                 'createdAtLte' => $createdAtLte,
                 'currency' => $currency,
                 'customerID' => $customerID,
+                'inTrial' => $inTrial,
                 'locale' => $locale,
                 'nextBillingDateGte' => $nextBillingDateGte,
                 'nextBillingDateLte' => $nextBillingDateLte,
