@@ -80,4 +80,14 @@ enum EventType: string
     case OPENING_BALANCE = 'opening_balance';
 
     case FEE_CREDIT = 'fee_credit';
+
+    case CONNECTED_ACCOUNT_TRANSFER = 'connected_account_transfer';
+
+    case CONNECTED_ACCOUNT_TRANSFER_REVERSAL = 'connected_account_transfer_reversal';
+
+    case CONNECTED_ACCOUNT_FEE = 'connected_account_fee';
+
+    case CONNECTED_ACCOUNT_FEE_REVERSAL = 'connected_account_fee_reversal';
+
+    case CONNECTED_ACCOUNT_ONBOARDING_FEE = 'connected_account_onboarding_fee';
 }
