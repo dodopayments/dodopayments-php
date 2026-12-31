@@ -85,7 +85,7 @@ final class UsageEventListParams implements BaseModel
     public ?int $pageNumber;
 
     /**
-     * Number of events to return per page (default: 10).
+     * Number of events to return per page (default: 10, max: 1000).
      */
     #[Optional]
     public ?int $pageSize;
@@ -184,7 +184,7 @@ final class UsageEventListParams implements BaseModel
     }
 
     /**
-     * Number of events to return per page (default: 10).
+     * Number of events to return per page (default: 10, max: 1000).
      */
     public function withPageSize(int $pageSize): self
     {

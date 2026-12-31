@@ -11,8 +11,12 @@ use Dodopayments\Core\Util;
 use Dodopayments\DefaultPageNumberPagination;
 use Dodopayments\Disputes\DisputeChallengeParams;
 use Dodopayments\Disputes\DisputeListParams;
+use Dodopayments\Disputes\DisputeListParams\BillingCountry;
+use Dodopayments\Disputes\DisputeListParams\Currency;
 use Dodopayments\Disputes\DisputeListParams\DisputeStage;
 use Dodopayments\Disputes\DisputeListParams\DisputeStatus;
+use Dodopayments\Disputes\DisputeListParams\SortBy;
+use Dodopayments\Disputes\DisputeListParams\SortOrder;
 use Dodopayments\Disputes\DisputeListResponse;
 use Dodopayments\Disputes\Evidences\EvidenceFileInput;
 use Dodopayments\Disputes\GetDispute;
@@ -58,13 +62,21 @@ final class DisputesRawService implements DisputesRawContract
      * @api
      *
      * @param array{
+     *   amountGte?: int,
+     *   amountLte?: int,
+     *   billingCountry?: list<BillingCountry|value-of<BillingCountry>>,
      *   createdAtGte?: \DateTimeInterface,
      *   createdAtLte?: \DateTimeInterface,
+     *   currency?: value-of<Currency>,
      *   customerID?: string,
      *   disputeStage?: DisputeStage|value-of<DisputeStage>,
+     *   disputeStages?: list<\Dodopayments\Disputes\DisputeStage|value-of<\Dodopayments\Disputes\DisputeStage>>,
      *   disputeStatus?: value-of<DisputeStatus>,
+     *   disputeStatuses?: list<\Dodopayments\Disputes\DisputeStatus|value-of<\Dodopayments\Disputes\DisputeStatus>>,
      *   pageNumber?: int,
      *   pageSize?: int,
+     *   sortBy?: SortBy|value-of<SortBy>,
+     *   sortOrder?: SortOrder|value-of<SortOrder>,
      * }|DisputeListParams $params
      * @param RequestOpts|null $requestOptions
      *
@@ -88,13 +100,20 @@ final class DisputesRawService implements DisputesRawContract
             query: Util::array_transform_keys(
                 $parsed,
                 [
+                    'amountGte' => 'amount_gte',
+                    'amountLte' => 'amount_lte',
+                    'billingCountry' => 'billing_country',
                     'createdAtGte' => 'created_at_gte',
                     'createdAtLte' => 'created_at_lte',
                     'customerID' => 'customer_id',
                     'disputeStage' => 'dispute_stage',
+                    'disputeStages' => 'dispute_stages',
                     'disputeStatus' => 'dispute_status',
+                    'disputeStatuses' => 'dispute_statuses',
                     'pageNumber' => 'page_number',
                     'pageSize' => 'page_size',
+                    'sortBy' => 'sort_by',
+                    'sortOrder' => 'sort_order',
                 ],
             ),
             options: $options,

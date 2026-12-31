@@ -27,6 +27,7 @@ final class FilesRawService implements FilesRawContract
      * @api
      *
      * Detach a previously-attached file from a `digital_files` entitlement.
+     * You can also use this endpoint after you delete the entitlement.
      *
      * @param string $fileID Identifier of the attached file
      * @param array{id: string}|FileDeleteParams $params

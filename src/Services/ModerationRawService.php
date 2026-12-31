@@ -34,6 +34,9 @@ final class ModerationRawService implements ModerationRawContract
      * Each full block is charged within one hour. Screens that do not fill a block stay unbilled
      * until they do. Errors and test-mode screens are free and are not counted.
      *
+     * **Test mode.** `test_screens` shows how many of your 100 real test-mode screens remain this
+     * week.
+     *
      * @param RequestOpts|null $requestOptions
      *
      * @return BaseResponse<ModerationGetUsageResponse>
@@ -65,10 +68,14 @@ final class ModerationRawService implements ModerationRawContract
      * **429.** Honour `Retry-After` and retry. A 429 is a throughput limit, not a verdict. A screen
      * that the model does not answer in time is also a 429.
      *
-     * **Test mode** returns mock verdicts and never calls the model. The default verdict is
-     * `allow`. Put one of these strings in `text` to select another outcome: `dodo_mock_flag`
-     * (`flag`), `dodo_mock_deny` (`deny`), `dodo_mock_overloaded` (429) or `dodo_mock_not_ready`
-     * (503).
+     * **Test mode** gives your business 100 real screens each week, from the same model as live mode.
+     * Only a screen that returns a verdict counts. The week starts on Monday at 00:00 UTC. After the
+     * 100 screens, test mode returns the mock verdict `allow`. `mock` is true in each mock verdict.
+     * Test mode runs few screens at the same time, so parallel screens can get a 429.
+     *
+     * To select a mock outcome, put one of these strings in `text`: `dodo_mock_flag` (`flag`),
+     * `dodo_mock_deny` (`deny`), `dodo_mock_overloaded` (429) or `dodo_mock_not_ready` (503). These
+     * screens never call the model and do not use your 100 screens.
      *
      * @param array{
      *   image?: string|null, requestID?: string|null, text?: string|null
