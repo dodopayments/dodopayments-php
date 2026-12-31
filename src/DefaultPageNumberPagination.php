@@ -92,7 +92,7 @@ final class DefaultPageNumberPagination implements BaseModel, BasePage
     public function nextRequest(): ?array
     {
         /** @var int */
-        $curr = Util::dig($this->requestInfo, ['query', 'page_number']) ?? 1;
+        $curr = Util::dig($this->requestInfo, ['query', 'page_number']) ?? 0;
         if (!count($this->getItems())) {
             return null;
         }
