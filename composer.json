@@ -39,7 +39,7 @@
   },
   "require-dev": {
     "friendsofphp/php-cs-fixer": "^3",
-    "guzzlehttp/guzzle": "^7",
+    "guzzlehttp/guzzle": "^7 || ^8",
     "nyholm/psr7": "^1",
     "pestphp/pest": "^3",
     "php-http/mock-client": "^1",
@@ -47,7 +47,7 @@
     "phpstan/phpstan": "^2",
     "phpstan/phpstan-phpunit": "^2",
     "phpunit/phpunit": "^11",
-    "symfony/http-client": "^7"
+    "symfony/http-client": "^7 || ^8"
   },
   "scripts": {
     "build:docs": "curl --etag-save ./vendor/ag.etags --etag-compare ./vendor/ag.etags --create-dirs --remote-name --output-dir ./vendor/bin --no-progress-meter -- https://github.com/ApiGen/ApiGen/releases/latest/download/apigen.phar && php ./vendor/bin/apigen.phar --output docs -- src",
