@@ -1,5 +1,17 @@
 # Changelog
 
+## [6.43.1](https://github.com/dodopayments/dodopayments-php/compare/v6.43.0...v6.43.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **webhooks:** unwrap always verifies the signature, and throws WebhookException when the headers or the key are missing or empty. Use unsafeUnwrap to read an event without the check ([e05af54](https://github.com/dodopayments/dodopayments-php/commit/e05af54764193418b896b7f8b739ee4dfb7079bb))
+
+
+### Documentation
+
+* name security@dodopayments.com in SECURITY.md ([e05af54](https://github.com/dodopayments/dodopayments-php/commit/e05af54764193418b896b7f8b739ee4dfb7079bb))
+
 ## [6.43.0](https://github.com/dodopayments/dodopayments-php/compare/v6.42.0...v6.43.0) (2026-12-31)
 
 
