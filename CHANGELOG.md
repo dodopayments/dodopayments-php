@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.43.2](https://github.com/dodopayments/dodopayments-php/compare/v6.43.1...v6.43.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **client:** send the version of the SDK in the X-Stainless-Package-Version header ([9c6ede0](https://github.com/dodopayments/dodopayments-php/commit/9c6ede0d4fef7d9f2274bdaaee51dfdca9839876))
+
 ## [6.43.1](https://github.com/dodopayments/dodopayments-php/compare/v6.43.0...v6.43.1) (2027-01-01)
 
 
