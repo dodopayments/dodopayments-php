@@ -11,10 +11,12 @@ The REST API documentation can be found on [docs.dodopayments.com](https://docs.
 <!-- x-release-please-start-version -->
 
 ```
-composer require "dodopayments/client 6.43.2"
+composer require "dodopayments/client 6.43.2" guzzlehttp/guzzle
 ```
 
 <!-- x-release-please-end -->
+
+The library needs an HTTP client, and this command also installs Guzzle. You can leave it out if your project has another PSR-18 client and PSR-17 factories, for example `symfony/http-client` and `nyholm/psr7`.
 
 ## Usage
 
@@ -35,7 +37,7 @@ $checkoutSessionResponse = $client->checkoutSessions->create(
   productCart: [['productID' => 'pdt_example', 'quantity' => 1]]
 );
 
-var_dump($checkoutSessionResponse->session_id);
+var_dump($checkoutSessionResponse->sessionID);
 ```
 
 ### Value Objects
@@ -67,11 +69,11 @@ var_dump($page);
 
 // fetch items from the current page
 foreach ($page->getItems() as $item) {
-  var_dump($item->brand_id);
+  var_dump($item->brandID);
 }
 // make additional network requests to fetch items from all pages, including and after the current page
 foreach ($page->pagingEachItem() as $item) {
-  var_dump($item->brand_id);
+  var_dump($item->brandID);
 }
 ```
 
@@ -140,6 +142,29 @@ $result = $client->checkoutSessions->create(
 );
 ```
 
+### Timeouts
+
+By default, requests will time out after 60 seconds. You can use the `timeout` option to configure this:
+
+```php
+<?php
+
+use Dodopayments\Client;
+
+// Configure the default for all requests:
+$client = new Client(requestOptions: ['timeout' => 20]);
+
+// Or, configure per-request:
+$result = $client->checkoutSessions->create(
+  productCart: [['productID' => 'pdt_example', 'quantity' => 1]],
+  requestOptions: ['timeout' => 5],
+);
+```
+
+On timeout, `APITimeoutException` is thrown. Note that requests that time out are retried by default.
+
+The option applies to the Guzzle or Symfony client that the library finds in your project. If you set your own `transporter`, set the timeout on that client.
+
 ### Workload identity
 
 The client can use workload identity federation instead of an API key.
@@ -193,11 +218,11 @@ $checkoutSessionResponse = $client->checkoutSessions->create(
 
 #### Undocumented request params
 
-If you want to explicitly send an extra param, you can do so with the `extra_query`, `extra_body`, and `extra_headers` under the `request_options:` parameter when making a request, as seen in the examples above.
+If you want to explicitly send an extra param, you can do so with `extraQueryParams`, `extraBodyParams`, and `extraHeaders` under the `requestOptions:` parameter when making a request, as seen in the examples above.
 
 #### Undocumented endpoints
 
-To make requests to undocumented endpoints while retaining the benefit of auth, retries, and so on, you can make requests using `client.request`, like so:
+To make requests to undocumented endpoints while retaining the benefit of auth, retries, and so on, you can make requests using `$client->request`, like so:
 
 ```php
 <?php

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Dodopayments;
 
 use Dodopayments\Core\Attributes\Optional;
-use Dodopayments\Core\Attributes\Required as Property;
 use Dodopayments\Core\Concerns\SdkModel;
 use Dodopayments\Core\Contracts\BaseModel;
 use Psr\Http\Client\ClientInterface;
@@ -35,17 +34,27 @@ final class RequestOptions implements BaseModel
     /** @use SdkModel<RequestOptionShape> */
     use SdkModel;
 
-    #[Property]
-    public float $timeout = 60;
+    /**
+     * The values of the options that neither the client nor the request sets.
+     */
+    public const DEFAULTS = [
+        'timeout' => 60,
+        'maxRetries' => 2,
+        'initialRetryDelay' => 0.5,
+        'maxRetryDelay' => 8.0,
+    ];
 
-    #[Property]
-    public int $maxRetries = 2;
+    #[Optional]
+    public ?float $timeout;
 
-    #[Property]
-    public float $initialRetryDelay = 0.5;
+    #[Optional]
+    public ?int $maxRetries;
 
-    #[Property]
-    public float $maxRetryDelay = 8.0;
+    #[Optional]
+    public ?float $initialRetryDelay;
+
+    #[Optional]
+    public ?float $maxRetryDelay;
 
     /** @var array<string,string|int|list<string|int>|null>|null $extraHeaders */
     #[Optional]
@@ -83,7 +92,10 @@ final class RequestOptions implements BaseModel
      */
     public static function parse(RequestOptions|array|null ...$options): self
     {
-        $parsed = array_map(static fn ($o) => $o instanceof self ? $o->toProperties() : $o ?? [], array: $options);
+        $parsed = array_map(
+            static fn ($o) => array_filter($o instanceof self ? $o->toProperties() : $o ?? [], static fn ($v) => null !== $v),
+            array: $options,
+        );
 
         // @phpstan-ignore-next-line argument.type
         return self::with(...array_merge(...$parsed));

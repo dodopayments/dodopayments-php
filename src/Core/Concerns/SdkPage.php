@@ -53,6 +53,9 @@ trait SdkPage
         }
 
         [$req, $opts] = $next;
+        // The request of this page already contains these parameters.
+        $opts->extraQueryParams = null;
+        $opts->extraBodyParams = null;
 
         // @phpstan-ignore-next-line argument.type
         /** @var BaseResponse<static> */

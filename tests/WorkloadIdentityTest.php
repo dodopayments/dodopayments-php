@@ -18,6 +18,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\VarDumper\Cloner\VarCloner;
+use Symfony\Component\VarDumper\Dumper\CliDumper;
 
 /**
  * @internal
@@ -146,6 +148,94 @@ class WorkloadIdentityTest extends TestCase
         $this->assertCount(4, $requests);
         $this->assertSame(2, $this->exchangeCount($mock));
         $this->assertSame('Bearer at_2', $requests[3]->getHeaderLine('Authorization'));
+    }
+
+    #[Test]
+    public function testRetryAfterApi401KeepsIdempotencyKey(): void
+    {
+        $mock = new MockClient;
+        $mock->addResponse($this->token('at_1', expiresIn: 3600));
+        $mock->addResponse($this->json(401, ['code' => 'UNAUTHORIZED']));
+        $mock->addResponse($this->token('at_2', expiresIn: 3600));
+        $mock->addResponse($this->json(200, []));
+
+        $this->client($mock)->request('post', 'things');
+
+        [, $first, , $second] = $mock->getRequests();
+        $this->assertNotEmpty($first->getHeaderLine('X-Idempotency-Key'));
+        $this->assertSame($first->getHeaderLine('X-Idempotency-Key'), $second->getHeaderLine('X-Idempotency-Key'));
+    }
+
+    #[Test]
+    public function testEmptyIdempotencyKeyCountsAsNotSet(): void
+    {
+        foreach (['X-Idempotency-Key', 'x-idempotency-key'] as $name) {
+            foreach ([null, '', []] as $empty) {
+                $mock = new MockClient;
+                $mock->addResponse($this->token('at_1', expiresIn: 3600));
+                $mock->addResponse($this->json(503, []));
+                $mock->addResponse($this->json(401, ['code' => 'UNAUTHORIZED']));
+                $mock->addResponse($this->token('at_2', expiresIn: 3600));
+                $mock->addResponse($this->json(200, []));
+
+                $this->client($mock)->request('post', 'things', headers: [$name => $empty], options: [
+                    'maxRetries' => 1, 'initialRetryDelay' => 0.0, 'extraHeaders' => [$name => $empty],
+                ]);
+
+                [, $first, $second, , $third] = array_map(static fn (RequestInterface $r) => $r->getHeader('X-Idempotency-Key'), $mock->getRequests());
+                $this->assertNotEmpty($first[0] ?? '');
+                $this->assertSame([$first, $first], [$second, $third]);
+            }
+        }
+    }
+
+    #[Test]
+    public function testDumpsDoNotShowTokens(): void
+    {
+        $mock = new MockClient;
+        $mock->addResponse($this->token('at_1', expiresIn: 3600));
+        $mock->addResponse($this->json(200, []));
+
+        $client = $this->client($mock);
+        $client->request('get', 'things');
+
+        $values = [$client, $client->workloadIdentity];
+
+        $mock->addResponse($this->json(403, ['error' => 'invalid_grant']));
+
+        try {
+            $this->client($mock)->request('get', 'things');
+            $this->fail('Expected a PermissionDeniedException.');
+        } catch (PermissionDeniedException $e) {
+            $values[] = $e;
+            // Before PHP 8.2, a trace always holds all arguments.
+            if (\PHP_VERSION_ID >= 80200) {
+                $calls = array_filter($e->getTrace(), static fn (array $f) => is_a(Client::class, $f['class'] ?? '', allow_string: true));
+                $this->assertNotEmpty($calls);
+                $values[] = json_encode(array_column($calls, 'args'), flags: JSON_PARTIAL_OUTPUT_ON_ERROR);
+            }
+        }
+
+        foreach ($values as $value) {
+            $dump = print_r($value, true).json_encode($value).(new CliDumper)->dump((new VarCloner)->cloneVar($value), output: true);
+            $this->assertStringNotContainsString('at_1', $dump);
+            $this->assertStringNotContainsString(self::SUBJECT_TOKEN, $dump);
+        }
+    }
+
+    #[Test]
+    public function testApi401OnALaterPageUsesTheNewToken(): void
+    {
+        $mock = new MockClient;
+        $mock->addResponse($this->token('at_1', expiresIn: 3600));
+        $mock->addResponse($this->json(401, ['code' => 'UNAUTHORIZED']));
+        $mock->addResponse($this->token('at_2', expiresIn: 3600));
+        $mock->addResponse($this->json(200, []));
+
+        // The next page sends the headers of the page before it.
+        $this->client($mock)->request('get', 'things', headers: ['Authorization' => 'Bearer at_1']);
+
+        $this->assertSame('Bearer at_2', $mock->getRequests()[3]->getHeaderLine('Authorization'));
     }
 
     #[Test]
