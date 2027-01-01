@@ -301,7 +301,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Unwraps a webhook event from its JSON representation.
+     * Unwraps a webhook event from its JSON representation, without verifying its signature.
      *
      * @throws WebhookException
      */
@@ -321,7 +321,7 @@ final class WebhooksService implements WebhooksContract
     /**
      * @api
      *
-     * Unwraps a webhook event from its JSON representation.
+     * Verifies the signature of a webhook event, then unwraps the event from its JSON representation.
      *
      * @param array<string,string|list<string>>|null $headers
      *
@@ -332,19 +332,21 @@ final class WebhooksService implements WebhooksContract
         ?array $headers = null,
         ?string $secret = null
     ): AbandonedCheckoutDetectedWebhookEvent|AbandonedCheckoutRecoveredWebhookEvent|CheckoutSessionBlockedWebhookEvent|CheckoutSessionCreatedWebhookEvent|CheckoutSessionExpiredWebhookEvent|CheckoutSessionUpdatedWebhookEvent|CreditAddedWebhookEvent|CreditAutoTopUpFailedWebhookEvent|CreditAutoTopUpSucceededWebhookEvent|CreditBalanceLowWebhookEvent|CreditDeductedWebhookEvent|CreditExpiredWebhookEvent|CreditManualAdjustmentWebhookEvent|CreditOverageChargedWebhookEvent|CreditOverageResetWebhookEvent|CreditRolledOverWebhookEvent|CreditRolloverForfeitedWebhookEvent|CustomerCreatedWebhookEvent|CustomerUpdatedWebhookEvent|DiscountCreatedWebhookEvent|DiscountDeletedWebhookEvent|DiscountUpdatedWebhookEvent|DisputeAcceptedWebhookEvent|DisputeCancelledWebhookEvent|DisputeChallengedWebhookEvent|DisputeExpiredWebhookEvent|DisputeLostWebhookEvent|DisputeOpenedWebhookEvent|DisputeWonWebhookEvent|DunningRecoveredWebhookEvent|DunningStartedWebhookEvent|EntitlementGrantCreatedWebhookEvent|EntitlementGrantDeliveredWebhookEvent|EntitlementGrantFailedWebhookEvent|EntitlementGrantRevokedWebhookEvent|InvoiceFinalizedWebhookEvent|InvoiceMarkedUncollectableWebhookEvent|InvoicePaidWebhookEvent|InvoicePastDueWebhookEvent|InvoicePaymentFailedWebhookEvent|InvoiceReopenedWebhookEvent|InvoiceSentWebhookEvent|InvoiceVoidedWebhookEvent|LicenseKeyCreatedWebhookEvent|PaymentCancelledWebhookEvent|PaymentFailedWebhookEvent|PaymentProcessingWebhookEvent|PaymentSucceededWebhookEvent|PayoutCreatedWebhookEvent|PayoutFailedWebhookEvent|PayoutInProgressWebhookEvent|PayoutOnHoldWebhookEvent|PayoutSuccessWebhookEvent|ProductCreatedWebhookEvent|ProductUpdatedWebhookEvent|RefundFailedWebhookEvent|RefundSucceededWebhookEvent|SubscriptionActiveWebhookEvent|SubscriptionCancelledWebhookEvent|SubscriptionExpiredWebhookEvent|SubscriptionFailedWebhookEvent|SubscriptionOnHoldWebhookEvent|SubscriptionPastDueWebhookEvent|SubscriptionPausedWebhookEvent|SubscriptionPaymentMethodInactiveWebhookEvent|SubscriptionPlanChangedWebhookEvent|SubscriptionReactivatedWebhookEvent|SubscriptionRenewedWebhookEvent|SubscriptionUnpausedWebhookEvent|SubscriptionUpcomingResumeWebhookEvent|SubscriptionUpdatePaymentMethodWebhookEvent|SubscriptionUpdatedWebhookEvent {
-        if (!is_null($headers)) {
-            $secret = $secret ?? ($this->client->webhookKey ?: null);
-            if (is_null($secret)) {
-                throw new WebhookException('Webhook key must not be null in order to unwrap');
-            }
+        if (!$headers) {
+            throw new WebhookException('Webhook headers are required in order to unwrap');
+        }
 
-            try {
-                $flatHeaders = array_map(fn (string|array $v): string => is_array($v) ? $v[0] : $v, $headers);
-                $webhook = new Webhook($secret);
-                $webhook->verify($body, $flatHeaders);
-            } catch (WebhookVerificationException $e) {
-                throw new WebhookException('Could not verify webhook event signature', previous: $e);
-            }
+        $secret ??= $this->client->webhookKey;
+        if ('' === base64_decode(str_replace('whsec_', '', $secret))) {
+            throw new WebhookException('Webhook key must not be null or empty in order to unwrap');
+        }
+
+        try {
+            $flatHeaders = array_map(fn (string|array $v): string => is_array($v) ? $v[0] : $v, $headers);
+            $webhook = new Webhook($secret);
+            $webhook->verify($body, $flatHeaders);
+        } catch (WebhookVerificationException $e) {
+            throw new WebhookException('Could not verify webhook event signature', previous: $e);
         }
 
         try {
