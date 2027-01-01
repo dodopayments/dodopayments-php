@@ -130,21 +130,108 @@ final class WebhooksTest extends TestCase
     }
 
     #[Test]
-    public function testUnwrap(): void
-    {
-        $payload = '{"business_id":"business_id","data":{"abandoned_at":"2019-12-27T18:11:19.117Z","abandonment_reason":"payment_failed","brand_id":"brand_id","customer_id":"customer_id","payment_id":"payment_id","status":"abandoned","recovered_payment_id":"recovered_payment_id"},"timestamp":"2019-12-27T18:11:19.117Z","type":"abandoned_checkout.detected"}';
-        $this->client->webhooks->unwrap($payload);
-        // unwrap successful if not error thrown, increment assertion count to avoid risky test warning
-        $this->addToAssertionCount(1);
-    }
-
-    #[Test]
     public function testUnwrapBadJson(): void
     {
         $this->expectException(WebhookException::class);
 
         $badPayload = 'not a json string';
-        $this->client->webhooks->unwrap($badPayload);
+        $secret = 'whsec_c2VjcmV0Cg==';
+        $webhook = new Webhook($secret);
+        $messageId = '1';
+        $timestamp = time();
+        $signature = $webhook->sign($messageId, $timestamp, $badPayload);
+
+        /** @var array<string, list<string>> $headers */
+        $headers = [
+            'webhook-signature' => [$signature],
+            'webhook-id' => [$messageId],
+            'webhook-timestamp' => [(string) $timestamp],
+        ];
+        $this->client->webhooks->unwrap($badPayload, $headers, $secret);
+    }
+
+    #[Test]
+    public function testUnwrapWithoutHeaders(): void
+    {
+        $this->expectException(WebhookException::class);
+
+        $payload = '{"business_id":"business_id","data":{"abandoned_at":"2019-12-27T18:11:19.117Z","abandonment_reason":"payment_failed","brand_id":"brand_id","customer_id":"customer_id","payment_id":"payment_id","status":"abandoned","recovered_payment_id":"recovered_payment_id"},"timestamp":"2019-12-27T18:11:19.117Z","type":"abandoned_checkout.detected"}';
+        $this->client->webhooks->unwrap($payload, secret: 'whsec_c2VjcmV0Cg==');
+    }
+
+    #[Test]
+    public function testUnwrapWithEmptyHeaders(): void
+    {
+        $this->expectException(WebhookException::class);
+
+        $payload = '{"business_id":"business_id","data":{"abandoned_at":"2019-12-27T18:11:19.117Z","abandonment_reason":"payment_failed","brand_id":"brand_id","customer_id":"customer_id","payment_id":"payment_id","status":"abandoned","recovered_payment_id":"recovered_payment_id"},"timestamp":"2019-12-27T18:11:19.117Z","type":"abandoned_checkout.detected"}';
+        $this->client->webhooks->unwrap($payload, [], 'whsec_c2VjcmV0Cg==');
+    }
+
+    #[Test]
+    public function testUnwrapWithoutKey(): void
+    {
+        $this->expectException(WebhookException::class);
+        $this->expectExceptionMessage('Webhook key');
+
+        $payload = '{"business_id":"business_id","data":{"abandoned_at":"2019-12-27T18:11:19.117Z","abandonment_reason":"payment_failed","brand_id":"brand_id","customer_id":"customer_id","payment_id":"payment_id","status":"abandoned","recovered_payment_id":"recovered_payment_id"},"timestamp":"2019-12-27T18:11:19.117Z","type":"abandoned_checkout.detected"}';
+        $secret = 'whsec_c2VjcmV0Cg==';
+        $webhook = new Webhook($secret);
+        $messageId = '1';
+        $timestamp = time();
+        $signature = $webhook->sign($messageId, $timestamp, $payload);
+
+        /** @var array<string, list<string>> $headers */
+        $headers = [
+            'webhook-signature' => [$signature],
+            'webhook-id' => [$messageId],
+            'webhook-timestamp' => [(string) $timestamp],
+        ];
+        $this->client->webhooks->unwrap($payload, $headers);
+    }
+
+    #[Test]
+    public function testUnwrapWithEmptyKey(): void
+    {
+        $this->expectException(WebhookException::class);
+        $this->expectExceptionMessage('Webhook key');
+
+        $payload = '{"business_id":"business_id","data":{"abandoned_at":"2019-12-27T18:11:19.117Z","abandonment_reason":"payment_failed","brand_id":"brand_id","customer_id":"customer_id","payment_id":"payment_id","status":"abandoned","recovered_payment_id":"recovered_payment_id"},"timestamp":"2019-12-27T18:11:19.117Z","type":"abandoned_checkout.detected"}';
+        $secret = 'whsec_c2VjcmV0Cg==';
+        $webhook = new Webhook($secret);
+        $messageId = '1';
+        $timestamp = time();
+        $signature = $webhook->sign($messageId, $timestamp, $payload);
+
+        /** @var array<string, list<string>> $headers */
+        $headers = [
+            'webhook-signature' => [$signature],
+            'webhook-id' => [$messageId],
+            'webhook-timestamp' => [(string) $timestamp],
+        ];
+        $this->client->webhooks->unwrap($payload, $headers, '');
+    }
+
+    #[Test]
+    public function testUnwrapWithPrefixOnlyKey(): void
+    {
+        $this->expectException(WebhookException::class);
+        $this->expectExceptionMessage('Webhook key');
+
+        $payload = '{"business_id":"business_id","data":{"abandoned_at":"2019-12-27T18:11:19.117Z","abandonment_reason":"payment_failed","brand_id":"brand_id","customer_id":"customer_id","payment_id":"payment_id","status":"abandoned","recovered_payment_id":"recovered_payment_id"},"timestamp":"2019-12-27T18:11:19.117Z","type":"abandoned_checkout.detected"}';
+        $secret = 'whsec_c2VjcmV0Cg==';
+        $webhook = new Webhook($secret);
+        $messageId = '1';
+        $timestamp = time();
+        $signature = $webhook->sign($messageId, $timestamp, $payload);
+
+        /** @var array<string, list<string>> $headers */
+        $headers = [
+            'webhook-signature' => [$signature],
+            'webhook-id' => [$messageId],
+            'webhook-timestamp' => [(string) $timestamp],
+        ];
+        $this->client->webhooks->unwrap($payload, $headers, 'whsec_');
     }
 
     #[Test]
