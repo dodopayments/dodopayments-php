@@ -33,6 +33,7 @@ final class FilesService implements FilesContract
      * @api
      *
      * Detach a previously-attached file from a `digital_files` entitlement.
+     * You can also use this endpoint after you delete the entitlement.
      *
      * @param string $fileID Identifier of the attached file
      * @param string $id Entitlement Id

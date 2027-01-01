@@ -11,6 +11,7 @@ use Dodopayments\Core\Contracts\BaseModel;
 
 /**
  * Detach a previously-attached file from a `digital_files` entitlement.
+ * You can also use this endpoint after you delete the entitlement.
  *
  * @see Dodopayments\Services\Entitlements\FilesService::delete()
  *

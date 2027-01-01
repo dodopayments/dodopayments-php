@@ -19,6 +19,7 @@ use Dodopayments\Core\Contracts\BaseModel;
  *   compoundTriggered: bool,
  *   decision: ModerationDecision|value-of<ModerationDecision>,
  *   latencyMs: int,
+ *   mock: bool,
  *   normalizedApplied: bool,
  *   notes: list<string>,
  *   passes: int,
@@ -59,6 +60,13 @@ final class ModerationScreenResponse implements BaseModel
      */
     #[Required('latency_ms')]
     public int $latencyMs;
+
+    /**
+     * True for a mock verdict of test mode, which does not come from the moderation model. It is
+     * always false in live mode.
+     */
+    #[Required]
+    public bool $mock;
 
     /**
      * True when the text was also screened in a normalized form, with obfuscation such as
@@ -112,6 +120,7 @@ final class ModerationScreenResponse implements BaseModel
      *   compoundTriggered: ...,
      *   decision: ...,
      *   latencyMs: ...,
+     *   mock: ...,
      *   normalizedApplied: ...,
      *   notes: ...,
      *   passes: ...,
@@ -129,6 +138,7 @@ final class ModerationScreenResponse implements BaseModel
      *   ->withCompoundTriggered(...)
      *   ->withDecision(...)
      *   ->withLatencyMs(...)
+     *   ->withMock(...)
      *   ->withNormalizedApplied(...)
      *   ->withNotes(...)
      *   ->withPasses(...)
@@ -158,6 +168,7 @@ final class ModerationScreenResponse implements BaseModel
         bool $compoundTriggered,
         ModerationDecision|string $decision,
         int $latencyMs,
+        bool $mock,
         bool $normalizedApplied,
         array $notes,
         int $passes,
@@ -171,6 +182,7 @@ final class ModerationScreenResponse implements BaseModel
         $self['compoundTriggered'] = $compoundTriggered;
         $self['decision'] = $decision;
         $self['latencyMs'] = $latencyMs;
+        $self['mock'] = $mock;
         $self['normalizedApplied'] = $normalizedApplied;
         $self['notes'] = $notes;
         $self['passes'] = $passes;
@@ -228,6 +240,18 @@ final class ModerationScreenResponse implements BaseModel
     {
         $self = clone $this;
         $self['latencyMs'] = $latencyMs;
+
+        return $self;
+    }
+
+    /**
+     * True for a mock verdict of test mode, which does not come from the moderation model. It is
+     * always false in live mode.
+     */
+    public function withMock(bool $mock): self
+    {
+        $self = clone $this;
+        $self['mock'] = $mock;
 
         return $self;
     }

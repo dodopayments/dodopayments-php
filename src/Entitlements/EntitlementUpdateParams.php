@@ -42,6 +42,9 @@ final class EntitlementUpdateParams implements BaseModel
     use SdkModel;
     use SdkParams;
 
+    /**
+     * Send `null` to clear the description. Leave the field out to keep it.
+     */
     #[Optional(nullable: true)]
     public ?string $description;
 
@@ -99,6 +102,9 @@ final class EntitlementUpdateParams implements BaseModel
         return $self;
     }
 
+    /**
+     * Send `null` to clear the description. Leave the field out to keep it.
+     */
     public function withDescription(?string $description): self
     {
         $self = clone $this;
