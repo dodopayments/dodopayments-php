@@ -37,6 +37,18 @@ final class TokenManager
     /**
      * @internal
      *
+     * Dumps do not show the access token
+     *
+     * @return array<string,mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return ['options' => $this->options, 'baseUrl' => $this->baseUrl, 'expiresAt' => $this->expiresAt];
+    }
+
+    /**
+     * @internal
+     *
      * Returns the cached access token, or exchanges a new one
      */
     public function accessToken(): string
