@@ -173,7 +173,14 @@ final class Util
         }
 
         [$template] = $path;
-        $mapped = array_map(static fn ($s) => rawurlencode(self::strVal($s)), array: array_slice($path, 1));
+        $mapped = array_map(static function (mixed $s): string {
+            $segment = self::strVal($s);
+            if (in_array($segment, ['', '.', '..'], strict: true)) {
+                throw new \InvalidArgumentException("A path parameter must not be empty, '.' or '..', got '{$segment}'");
+            }
+
+            return rawurlencode($segment);
+        }, array: array_slice($path, 1));
 
         return sprintf($template, ...$mapped);
     }

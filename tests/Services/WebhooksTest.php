@@ -130,6 +130,26 @@ final class WebhooksTest extends TestCase
     }
 
     #[Test]
+    public function testUnsafeUnwrapUnknownEvent(): void
+    {
+        $payload = ['type' => 'brand.new_event', 'business_id' => 'bus_1', 'timestamp' => '2026-01-02T03:04:05Z', 'data' => ['id' => 'obj_1']];
+        $event = $this->client->webhooks->unsafeUnwrap(
+            (string) json_encode($payload)
+        );
+        $this->assertStringEndsWith('\UnknownWebhookEvent', $event::class);
+        $this->assertSame(['brand.new_event', 'bus_1', '2026-01-02T03:04:05+00:00'], [$event->type, $event->businessID, $event->timestamp?->format(DATE_ATOM)]);
+        $this->assertSame($payload['data'], $event['data']);
+
+        foreach (['type', 'business_id', 'timestamp'] as $i => $name) {
+            $event = $this->client->webhooks->unsafeUnwrap(
+                (string) json_encode(array_diff_key($payload, [$name => null]))
+            );
+            $this->assertStringEndsWith('\UnknownWebhookEvent', $event::class);
+            $this->assertNull([$event->type, $event->businessID, $event->timestamp][$i]);
+        }
+    }
+
+    #[Test]
     public function testUnwrapBadJson(): void
     {
         $this->expectException(WebhookException::class);
@@ -148,6 +168,111 @@ final class WebhooksTest extends TestCase
             'webhook-timestamp' => [(string) $timestamp],
         ];
         $this->client->webhooks->unwrap($badPayload, $headers, $secret);
+    }
+
+    #[Test]
+    public function testUnwrapVectors(): void
+    {
+        /** @var array{key: string, payload: string, cases: list<array{name: string, timestamp_offset_seconds: int, headers: list<array{string, string}>, valid: bool, payload?: string, known_event?: bool}>} $vectors */
+        $vectors = json_decode((string) file_get_contents(__DIR__.'/../webhook-vectors.json'), associative: true);
+        $webhook = new Webhook($vectors['key']);
+
+        foreach ($vectors['cases'] as $vector) {
+            $payload = $vector['payload'] ?? $vectors['payload'];
+            $timestamp = time() + $vector['timestamp_offset_seconds'];
+            $signatures = [
+                '{timestamp}' => (string) $timestamp,
+                '{signature}' => $webhook->sign('msg_1', $timestamp, $payload),
+                '{wrong_signature}' => $webhook->sign('msg_1', $timestamp, 'other'),
+            ];
+
+            $lists = [];
+            foreach ($vector['headers'] as [$name, $value]) {
+                $lists[$name][] = strtr($value, $signatures);
+            }
+            $strings = array_map(static fn (array $values) => implode(', ', $values), $lists);
+            $server = ['REQUEST_TIME' => time(), 'argv' => []];
+            foreach ($strings as $name => $value) {
+                $server['HTTP_'.strtoupper(strtr($name, '-', '_'))] = $value;
+            }
+
+            foreach ([$lists, $strings, $server, new \ArrayIterator($lists)] as $headers) {
+                try {
+                    $event = $this->client->webhooks->unwrap(
+                        $payload,
+                        $headers,
+                        $vectors['key']
+                    );
+                    $this->assertTrue($vector['valid'], $vector['name']);
+                    $this->assertStringContainsString((string) $event->type, $payload, $vector['name']);
+                    $this->assertSame($vector['known_event'] ?? true, !str_ends_with($event::class, '\UnknownWebhookEvent'), $vector['name']);
+                } catch (WebhookException) {
+                    $this->assertFalse($vector['valid'], $vector['name']);
+                }
+            }
+        }
+    }
+
+    #[Test]
+    public function testUnwrapLongSignatureHeader(): void
+    {
+        $payload = '{"business_id":"business_id","data":{"abandoned_at":"2019-12-27T18:11:19.117Z","abandonment_reason":"payment_failed","brand_id":"brand_id","customer_id":"customer_id","payment_id":"payment_id","status":"abandoned","recovered_payment_id":"recovered_payment_id"},"timestamp":"2019-12-27T18:11:19.117Z","type":"abandoned_checkout.detected"}';
+        $secret = 'whsec_c2VjcmV0Cg==';
+        $webhook = new Webhook($secret);
+        $messageId = '1';
+        $timestamp = time();
+        $signature = $webhook->sign($messageId, $timestamp, $payload);
+
+        /** @var array<string, list<string>> $headers */
+        $headers = [
+            'webhook-signature' => [$signature],
+            'webhook-id' => [$messageId],
+            'webhook-timestamp' => [(string) $timestamp],
+        ];
+
+        // PCRE keeps a pattern that it compiled with JIT, so JIT is off in a process of its own.
+        $script = <<<'SCRIPT'
+        [, $autoload, $service, $payload, $headers, $signature, $secret] = $argv;
+        require $autoload;
+        $headers = ['webhook-signature' => 'x'.str_repeat(' ', 200000).'x,'.$signature] + json_decode($headers, associative: true);
+        $start = hrtime(true);
+        (new ReflectionClass($service))->newInstanceWithoutConstructor()->unwrap($payload, $headers, $secret);
+        echo (hrtime(true) - $start) / 1e9;
+        SCRIPT;
+
+        /** @var list<string> $arguments */
+        $arguments = ['-d', 'pcre.jit=0', '-r', $script, '--', __DIR__.'/../../vendor/autoload.php', $this
+            ->client
+            ->webhooks::class, $payload, (string) json_encode($headers), $signature, 'whsec_c2VjcmV0Cg=='];
+        exec(implode(' ', array_map(escapeshellarg(...), [PHP_BINARY, ...$arguments])), $output, $status);
+        $this->assertSame(0, $status, implode(PHP_EOL, $output));
+        // Linear time takes a few milliseconds.
+        $this->assertLessThan(2, (float) implode('', $output));
+    }
+
+    #[Test]
+    public function testUnwrapWithEmptyHeaderList(): void
+    {
+        $this->expectException(WebhookException::class);
+
+        $payload = '{"business_id":"business_id","data":{"abandoned_at":"2019-12-27T18:11:19.117Z","abandonment_reason":"payment_failed","brand_id":"brand_id","customer_id":"customer_id","payment_id":"payment_id","status":"abandoned","recovered_payment_id":"recovered_payment_id"},"timestamp":"2019-12-27T18:11:19.117Z","type":"abandoned_checkout.detected"}';
+        $secret = 'whsec_c2VjcmV0Cg==';
+        $webhook = new Webhook($secret);
+        $messageId = '1';
+        $timestamp = time();
+        $signature = $webhook->sign($messageId, $timestamp, $payload);
+
+        /** @var array<string, list<string>> $headers */
+        $headers = [
+            'webhook-signature' => [$signature],
+            'webhook-id' => [$messageId],
+            'webhook-timestamp' => [(string) $timestamp],
+        ];
+        $this->client->webhooks->unwrap(
+            $payload,
+            ['webhook-id' => []] + $headers,
+            'whsec_c2VjcmV0Cg=='
+        );
     }
 
     #[Test]
