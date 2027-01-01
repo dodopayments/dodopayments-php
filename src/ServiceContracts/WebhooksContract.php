@@ -205,7 +205,7 @@ interface WebhooksContract
     /**
      * @api
      *
-     * Unwraps a webhook event from its JSON representation.
+     * Unwraps a webhook event from its JSON representation, without verifying its signature.
      *
      * @throws WebhookException
      */
@@ -216,7 +216,7 @@ interface WebhooksContract
     /**
      * @api
      *
-     * Unwraps a webhook event from its JSON representation.
+     * Verifies the signature of a webhook event, then unwraps the event from its JSON representation.
      *
      * @param array<string,string|list<string>>|null $headers
      *
