@@ -97,9 +97,11 @@ final class DefaultPageNumberPagination implements BaseModel, BasePage
             return null;
         }
 
-        $nextRequest = array_merge_recursive(
-            $this->requestInfo,
-            ['query' => $curr + 1]
+        $requestInfo = $this->requestInfo;
+        $requestInfo['path'] = explode('?', $requestInfo['path'], 2)[0];
+        $nextRequest = array_replace_recursive(
+            $requestInfo,
+            ['query' => ['page_number' => $curr + 1]]
         );
 
         // @phpstan-ignore-next-line return.type

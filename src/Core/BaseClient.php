@@ -11,7 +11,9 @@ use Dodopayments\Core\Conversion\Contracts\Converter;
 use Dodopayments\Core\Conversion\Contracts\ConverterSource;
 use Dodopayments\Core\Exceptions\APIConnectionException;
 use Dodopayments\Core\Exceptions\APIStatusException;
+use Dodopayments\Core\Exceptions\APITimeoutException;
 use Dodopayments\Core\Implementation\RawResponse;
+use Dodopayments\Core\Implementation\TimeoutHttpClient;
 use Dodopayments\RequestOptions;
 use Psr\Http\Client\ClientExceptionInterface;
 use Psr\Http\Message\RequestInterface;
@@ -29,7 +31,7 @@ use Psr\Http\Message\UriInterface;
  *   body: mixed,
  * }
  */
-abstract class BaseClient
+abstract class BaseClient implements \JsonSerializable
 {
     protected UriInterface $baseUrl;
 
@@ -39,6 +41,7 @@ abstract class BaseClient
      * @param array<string,string|int|list<string|int>|null> $headers
      */
     public function __construct(
+        #[\SensitiveParameter]
         protected array $headers,
         string $baseUrl,
         protected ?string $idempotencyHeader = null,
@@ -46,6 +49,22 @@ abstract class BaseClient
     ) {
         assert(!is_null($this->options->uriFactory));
         $this->baseUrl = $this->options->uriFactory->createUri($baseUrl);
+    }
+
+    /**
+     * @internal
+     *
+     * Dumps show these settings only. The other properties hold the credentials.
+     *
+     * @return array<string,mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'baseUrl' => (string) $this->baseUrl,
+            'timeout' => $this->options->timeout ?? RequestOptions::DEFAULTS['timeout'],
+            'maxRetries' => $this->options->maxRetries ?? RequestOptions::DEFAULTS['maxRetries'],
+        ];
     }
 
     /**
@@ -63,6 +82,7 @@ abstract class BaseClient
         string $method,
         string|array $path,
         array $query = [],
+        #[\SensitiveParameter]
         array $headers = [],
         mixed $body = null,
         string|int|array|null $unwrap = null,
@@ -98,6 +118,16 @@ abstract class BaseClient
 
     /**
      * @internal
+     *
+     * @return array<string,mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->__debugInfo();
+    }
+
+    /**
+     * @internal
      */
     protected function generateIdempotencyKey(): string
     {
@@ -120,6 +150,7 @@ abstract class BaseClient
         string $method,
         string|array $path,
         array $query,
+        #[\SensitiveParameter]
         array $headers,
         mixed $body,
         RequestOptions|array|null $opts,
@@ -129,26 +160,41 @@ abstract class BaseClient
         $parsedPath = Util::parsePath($path);
 
         /** @var array<string,mixed> $mergedQuery */
-        $mergedQuery = array_merge_recursive(
-            $query,
-            $options->extraQueryParams ?? []
-        );
+        $mergedQuery = [...$query, ...($options->extraQueryParams ?? [])];
         $uri = Util::joinUri($this->baseUrl, path: $parsedPath, query: $mergedQuery)->__toString();
-        $idempotencyHeaders = $this->idempotencyHeader && !array_key_exists($this->idempotencyHeader, array: $headers)
-            ? [$this->idempotencyHeader => $this->generateIdempotencyKey()]
-            : [];
 
         /** @var array<string,string|list<string>|null> $mergedHeaders */
-        $mergedHeaders = [
-            ...$this->headers,
-            ...$headers,
-            ...($options->extraHeaders ?? []),
-            ...$idempotencyHeaders,
-        ];
+        $mergedHeaders = $this->mergeHeaders($this->headers, $headers, $options->extraHeaders ?? []);
+        if ($this->idempotencyHeader && 'GET' !== strtoupper($method) && !isset(array_change_key_case($mergedHeaders)[strtolower($this->idempotencyHeader)])) {
+            $mergedHeaders[$this->idempotencyHeader] = $this->generateIdempotencyKey();
+        }
+
+        $extraBody = $options->extraBodyParams ?? null;
+        if (is_array($extraBody) && 'GET' !== strtoupper($method) && (is_null($body) || is_array($body) || $body instanceof \stdClass)) {
+            $body = (object) [...(array) $body, ...$extraBody];
+        }
 
         $req = ['method' => strtoupper($method), 'path' => $uri, 'query' => $mergedQuery, 'headers' => $mergedHeaders, 'body' => $body];
 
         return [$req, $options];
+    }
+
+    /**
+     * @internal
+     *
+     * An idempotency key that is empty or null counts as not set
+     *
+     * @param array<string,mixed> $headers
+     *
+     * @return array<string,mixed>
+     */
+    protected function mergeHeaders(
+        #[\SensitiveParameter]
+        array ...$headers
+    ): array {
+        $isSet = fn (mixed $value, int|string $name): bool => !in_array($value, [null, '', []], strict: true) || 0 !== strcasecmp((string) $name, (string) $this->idempotencyHeader);
+
+        return array_merge(...array_map(static fn (array $h) => array_filter($h, $isSet, ARRAY_FILTER_USE_BOTH), $headers));
     }
 
     protected function transformRequest(
@@ -162,6 +208,7 @@ abstract class BaseClient
      */
     protected function followRedirect(
         ResponseInterface $rsp,
+        #[\SensitiveParameter]
         RequestInterface $req
     ): RequestInterface {
         $location = $rsp->getHeaderLine('Location');
@@ -169,7 +216,14 @@ abstract class BaseClient
             throw new APIConnectionException($req, message: 'Redirection without Location header');
         }
 
-        $uri = Util::joinUri($req->getUri(), path: $location);
+        $from = $req->getUri();
+        $uri = Util::joinUri($from, path: $location);
+        if ([$uri->getScheme(), $uri->getHost(), $uri->getPort()] !== [$from->getScheme(), $from->getHost(), $from->getPort()]) {
+            foreach (['Authorization', 'Cookie', 'Proxy-Authorization'] as $name) {
+                /** @var RequestInterface */
+                $req = $req->withoutHeader($name);
+            }
+        }
 
         return $req->withUri($uri);
     }
@@ -182,12 +236,17 @@ abstract class BaseClient
         int $retryCount,
         ?ResponseInterface $rsp
     ): bool {
-        if ($retryCount >= $opts->maxRetries) {
+        if ($retryCount >= ($opts->maxRetries ?? RequestOptions::DEFAULTS['maxRetries'])) {
             return false;
         }
 
+        $shouldRetry = strtolower($rsp?->getHeaderLine('X-Should-Retry') ?? '');
+        if (in_array($shouldRetry, ['true', 'false'], strict: true)) {
+            return 'true' === $shouldRetry;
+        }
+
         $code = $rsp?->getStatusCode();
-        if (408 == $code || 409 == $code || 429 == $code || $code >= 500) {
+        if (is_null($rsp) || 408 == $code || 409 == $code || 429 == $code || $code >= 500) {
             return true;
         }
 
@@ -202,25 +261,22 @@ abstract class BaseClient
         int $retryCount,
         ?ResponseInterface $rsp
     ): float {
-        if (!empty($header = $rsp?->getHeaderLine('retry-after'))) {
-            if (is_numeric($header)) {
-                return floatval($header);
-            }
-
-            try {
-                $date = new \DateTimeImmutable($header);
-                $span = time() - $date->getTimestamp();
-
-                return max(0.0, $span);
-            } catch (\DateMalformedStringException) {
-            }
+        $header = $rsp?->getHeaderLine('Retry-After') ?? '';
+        $date = \DateTimeImmutable::createFromFormat('D, d M Y H:i:s \G\M\T', $header, new \DateTimeZone('UTC'));
+        $seconds = match (true) {
+            is_numeric($header) => (float) $header,
+            false !== $date => $date->getTimestamp() - microtime(true),
+            default => -1.0,
+        };
+        if ($seconds >= 0 && $seconds <= 60) {
+            return $seconds;
         }
 
-        $scale = $retryCount ** 2;
+        $scale = 2 ** $retryCount;
         $jitter = 1 - (0.25 * mt_rand() / mt_getrandmax());
-        $naive = $opts->initialRetryDelay * $scale * $jitter;
+        $naive = ($opts->initialRetryDelay ?? RequestOptions::DEFAULTS['initialRetryDelay']) * $scale * $jitter;
 
-        return max(0.0, min($naive, $opts->maxRetryDelay));
+        return max(0.0, min($naive, $opts->maxRetryDelay ?? RequestOptions::DEFAULTS['maxRetryDelay']));
     }
 
     /**
@@ -230,7 +286,9 @@ abstract class BaseClient
      */
     protected function sendRequest(
         RequestOptions $opts,
+        #[\SensitiveParameter]
         RequestInterface $req,
+        #[\SensitiveParameter]
         mixed $data,
         int $retryCount,
         int $redirectCount,
@@ -241,16 +299,29 @@ abstract class BaseClient
         $req = $req->withHeader('X-Stainless-Retry-Count', strval($retryCount));
         $req = Util::withSetBody($opts->streamFactory, req: $req, body: $data);
 
-        $transporter = Util::isStreamingRequest($req)
+        $streaming = Util::isStreamingRequest($req);
+        $transporter = $streaming
             ? ($opts->streamingTransporter ?? $opts->transporter)
             : $opts->transporter;
 
+        $received = null;
         $rsp = null;
         $err = null;
 
         try {
-            $rsp = $transporter->sendRequest($req);
-        } catch (ClientExceptionInterface $e) {
+            $received = $transporter instanceof TimeoutHttpClient
+                ? $transporter->send($req, timeout: $opts->timeout ?? RequestOptions::DEFAULTS['timeout'])
+                : $transporter->sendRequest($req);
+
+            // Some clients return before the body arrives. An error in the body counts as a connection error.
+            /** @var ResponseInterface */
+            $rsp = $streaming ? $received : $received->withBody($opts->streamFactory->createStream((string) $received->getBody()));
+        } catch (ClientExceptionInterface|\RuntimeException $e) {
+            // An own transporter can throw exceptions that are not about the connection.
+            if (is_null($received) && !$e instanceof ClientExceptionInterface) {
+                throw $e;
+            }
+
             $err = $e;
         }
 
@@ -270,14 +341,17 @@ abstract class BaseClient
 
         if ($code >= 400 || is_null($rsp)) {
             if (!$this->shouldRetry($opts, retryCount: $retryCount, rsp: $rsp)) {
-                $exn = is_null($rsp) ? new APIConnectionException($req, previous: $err) : APIStatusException::from(request: $req, response: $rsp);
-
-                throw $exn;
+                // PSR-18 has no exception for a timeout. These are the messages of cURL, Guzzle and Symfony.
+                throw match (true) {
+                    !is_null($rsp) => APIStatusException::from(request: $req, response: $rsp),
+                    1 === preg_match('/cURL error 28:|timed out|timeout reached|max duration/i', $err->getMessage()) => new APITimeoutException($req, previous: $err),
+                    default => new APIConnectionException($req, previous: $err),
+                };
             }
 
             $seconds = $this->retryDelay($opts, retryCount: $retryCount, rsp: $rsp);
             $floor = floor($seconds);
-            time_nanosleep((int) $floor, nanoseconds: (int) ($seconds - $floor) * 10 ** 9);
+            time_nanosleep((int) $floor, nanoseconds: (int) (($seconds - $floor) * 10 ** 9));
 
             return $this->sendRequest($opts, req: $req, data: $data, retryCount: ++$retryCount, redirectCount: $redirectCount);
         }

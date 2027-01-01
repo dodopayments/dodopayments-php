@@ -50,6 +50,16 @@ class RawResponse implements BaseResponse
         private ?string $stream,
     ) {}
 
+    /**
+     * Dumps show the response only. The request holds the credentials.
+     *
+     * @return array<string,mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return ['response' => $this->response];
+    }
+
     public function getRequest(): RequestInterface
     {
         return $this->request;
