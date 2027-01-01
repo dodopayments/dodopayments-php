@@ -12,6 +12,7 @@ use Dodopayments\Core\Conversion\Contracts\Converter;
 use Dodopayments\Core\Conversion\Contracts\ConverterSource;
 use Dodopayments\Core\Exceptions\AuthenticationException;
 use Dodopayments\Core\Implementation\StreamingHttpClient;
+use Dodopayments\Core\Implementation\TimeoutHttpClient;
 use Dodopayments\Core\Util;
 use Dodopayments\Services\AddonsService;
 use Dodopayments\Services\AppInstallationService;
@@ -220,16 +221,32 @@ class Client extends BaseClient
 
     /**
      * @param RequestOpts|null $requestOptions
+     * @param string|null $environment Selects the base URL: 'live_mode' or 'test_mode'. The default is 'live_mode'.
      */
     public function __construct(
+        #[\SensitiveParameter]
         ?string $bearerToken = null,
+        #[\SensitiveParameter]
         ?string $webhookKey = null,
         ?string $baseUrl = null,
         RequestOptions|array|null $requestOptions = null,
         ?WorkloadIdentity $workloadIdentity = null,
+        ?string $environment = null,
     ) {
         if (null !== $workloadIdentity && null !== $bearerToken) {
             throw new WorkloadIdentityException('Set bearerToken or workloadIdentity, not both.');
+        }
+
+        if (null !== $environment && null === $baseUrl) {
+            if (!in_array(Util::getenv('DODO_PAYMENTS_BASE_URL'), [null, ''], true)) {
+                throw new \InvalidArgumentException('Ambiguous URL: the DODO_PAYMENTS_BASE_URL environment variable and the environment option are both set. To use the environment option, unset the variable.');
+            }
+
+            $baseUrl = match ($environment) {
+                'live_mode' => 'https://live.dodopayments.com',
+                'test_mode' => 'https://test.dodopayments.com',
+                default => throw new \InvalidArgumentException("environment must be 'live_mode' or 'test_mode', got '{$environment}'."),
+            };
         }
 
         $this->bearerToken = (string) ($bearerToken ?? Util::getenv(
@@ -247,7 +264,7 @@ class Client extends BaseClient
                 uriFactory: Psr17FactoryDiscovery::findUriFactory(),
                 streamFactory: Psr17FactoryDiscovery::findStreamFactory(),
                 requestFactory: Psr17FactoryDiscovery::findRequestFactory(),
-                transporter: Psr18ClientDiscovery::find(),
+                transporter: new TimeoutHttpClient(Psr18ClientDiscovery::find()),
             ),
             $requestOptions,
         );
@@ -350,6 +367,7 @@ class Client extends BaseClient
         string $method,
         string|array $path,
         array $query = [],
+        #[\SensitiveParameter]
         array $headers = [],
         mixed $body = null,
         string|int|array|null $unwrap = null,
@@ -362,15 +380,20 @@ class Client extends BaseClient
             return parent::request($method, $path, $query, $headers, $body, $unwrap, $convert, $page, $stream, $options);
         }
 
+        // Both attempts send the same idempotency key.
+        if (null !== $this->idempotencyHeader && 'GET' !== strtoupper($method)) {
+            $headers = $this->mergeHeaders([$this->idempotencyHeader => $this->generateIdempotencyKey()], $headers);
+        }
+
         // An exchange error must not start the 401 retry below.
         $this->workloadIdentity->accessToken();
 
         try {
-            return parent::request($method, $path, $query, ['Authorization' => "Bearer {$this->workloadIdentity->currentAccessToken()}", ...$headers], $body, $unwrap, $convert, $page, $stream, $options);
+            return parent::request($method, $path, $query, [...$headers, 'Authorization' => "Bearer {$this->workloadIdentity->currentAccessToken()}"], $body, $unwrap, $convert, $page, $stream, $options);
         } catch (AuthenticationException) {
             $this->workloadIdentity->invalidate();
 
-            return parent::request($method, $path, $query, ['Authorization' => "Bearer {$this->workloadIdentity->currentAccessToken()}", ...$headers], $body, $unwrap, $convert, $page, $stream, $options);
+            return parent::request($method, $path, $query, [...$headers, 'Authorization' => "Bearer {$this->workloadIdentity->currentAccessToken()}"], $body, $unwrap, $convert, $page, $stream, $options);
         }
     }
 
@@ -384,7 +407,9 @@ class Client extends BaseClient
      */
     public function sendWorkloadIdentityRequest(
         string $path,
+        #[\SensitiveParameter]
         ?array $body,
+        #[\SensitiveParameter]
         ?string $accessToken,
     ): ResponseInterface {
         [$req, $opts] = parent::buildRequest(method: 'post', path: $path, query: [], headers: [], body: $body, opts: null);
@@ -445,6 +470,7 @@ class Client extends BaseClient
         string $method,
         string|array $path,
         array $query,
+        #[\SensitiveParameter]
         array $headers,
         mixed $body,
         RequestOptions|array|null $opts,

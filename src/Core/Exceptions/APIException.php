@@ -20,4 +20,19 @@ class APIException extends DodopaymentsException
     ) {
         parent::__construct(message: $message, previous: $previous);
     }
+
+    /**
+     * @internal
+     *
+     * @return array<string,mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return [
+            'request' => $this->request->getMethod().' '.$this->request->getUri(),
+            'status' => $this->status,
+            'body' => $this->body,
+            ...parent::__debugInfo(),
+        ];
+    }
 }
