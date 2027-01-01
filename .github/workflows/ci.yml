@@ -14,6 +14,9 @@ on:
       - 'stl-preview-head/**'
       - 'stl-preview-base/**'
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     timeout-minutes: 10
@@ -25,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.3'
 
@@ -34,3 +37,45 @@ jobs:
 
       - name: Run lints
         run: ./scripts/lint
+  test:
+    timeout-minutes: 10
+    name: test (PHP ${{ matrix.php-version }})
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
+    strategy:
+      fail-fast: false
+      matrix:
+        # The lowest and the newest supported version
+        php-version: ['8.1', '8.6']
+    env:
+      COMPOSER_CACHE_DIR: /tmp/composer-cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: ${{ matrix.php-version }}
+
+      - name: Cache Composer packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/composer-cache
+          key: composer-${{ runner.os }}-${{ matrix.php-version }}-${{ hashFiles('composer.lock') }}
+
+      # The test tools in composer.lock need a newer PHP version. The last Pest version for
+      # PHP 8.1 needs a PHPUnit version with an open advisory. Only this job installs it.
+      - name: Select the test tools for PHP 8.1
+        if: matrix.php-version == '8.1'
+        env:
+          COMPOSER_NO_SECURITY_BLOCKING: '1'
+        run: |-
+          composer config --unset platform.php
+          composer require --dev --no-update 'pestphp/pest:^2' 'phpunit/phpunit:^10.5' 'symfony/http-client:^6.4'
+          composer update --no-install --no-interaction
+
+      - name: Run bootstrap
+        run: ./scripts/bootstrap
+
+      - name: Run tests
+        run: ./scripts/test
