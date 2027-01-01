@@ -41,4 +41,16 @@ final class WorkloadIdentity
         }
         $this->identityProviderId = $identityProviderId;
     }
+
+    /**
+     * @internal
+     *
+     * Dumps do not show the provider, because it can hold a token
+     *
+     * @return array<string,mixed>
+     */
+    public function __debugInfo(): array
+    {
+        return ['identityProviderId' => $this->identityProviderId];
+    }
 }
