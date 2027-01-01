@@ -65,9 +65,6 @@ final class ItemsCursorPagination implements BaseModel, BasePage
         // @phpstan-ignore-next-line argument.type
         self::__unserialize($this->parsedBody);
 
-        $nextCursor = is_array($this->parsedBody) ? ($this->parsedBody['next_cursor'] ?? null) : null;
-        $this->nextCursor = is_string($nextCursor) ? $nextCursor : null;
-
         if (is_array($items = $this->offsetGet('items'))) {
             $parsed = Conversion::coerce(new ListOf($convert), value: $items);
             // @phpstan-ignore-next-line
@@ -102,16 +99,12 @@ final class ItemsCursorPagination implements BaseModel, BasePage
             return null;
         }
 
-        // The body is unserialized under its wire keys.
-        // @phpstan-ignore-next-line argument.type
-        if (!($next = $this->offsetGet('next_cursor'))) {
+        if (!($next = $this->nextCursor ?? null)) {
             return null;
         }
 
-        $requestInfo = $this->requestInfo;
-        $requestInfo['path'] = explode('?', $requestInfo['path'], 2)[0];
-        $nextRequest = array_replace_recursive(
-            $requestInfo,
+        $nextRequest = array_merge_recursive(
+            $this->requestInfo,
             ['query' => ['cursor' => $next]]
         );
 

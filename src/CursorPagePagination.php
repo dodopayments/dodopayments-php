@@ -106,10 +106,8 @@ final class CursorPagePagination implements BaseModel, BasePage
             return null;
         }
 
-        $requestInfo = $this->requestInfo;
-        $requestInfo['path'] = explode('?', $requestInfo['path'], 2)[0];
-        $nextRequest = array_replace_recursive(
-            $requestInfo,
+        $nextRequest = array_merge_recursive(
+            $this->requestInfo,
             ['query' => ['iterator' => $next]]
         );
 

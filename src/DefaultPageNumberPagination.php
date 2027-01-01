@@ -92,16 +92,14 @@ final class DefaultPageNumberPagination implements BaseModel, BasePage
     public function nextRequest(): ?array
     {
         /** @var int */
-        $curr = $this->requestInfo['query']['page_number'] ?? 0;
+        $curr = Util::dig($this->requestInfo, ['query', 'page_number']) ?? 0;
         if (!count($this->getItems())) {
             return null;
         }
 
-        $requestInfo = $this->requestInfo;
-        $requestInfo['path'] = explode('?', $requestInfo['path'], 2)[0];
-        $nextRequest = array_replace_recursive(
-            $requestInfo,
-            ['query' => ['page_number' => $curr + 1]]
+        $nextRequest = array_merge_recursive(
+            $this->requestInfo,
+            ['query' => $curr + 1]
         );
 
         // @phpstan-ignore-next-line return.type

@@ -239,8 +239,9 @@ class Client extends BaseClient
             'DODO_PAYMENTS_WEBHOOK_KEY'
         ));
 
-        $baseUrl ??=
-            getenv('DODO_PAYMENTS_BASE_URL') ?: 'https://live.dodopayments.com';
+        $baseUrl ??= Util::getenv(
+            'DODO_PAYMENTS_BASE_URL'
+        ) ?: 'https://live.dodopayments.com';
 
         $options = RequestOptions::parse(
             RequestOptions::with(
@@ -263,7 +264,7 @@ class Client extends BaseClient
             'Accept' => 'application/json',
             'User-Agent' => sprintf('Dodo Payments/PHP %s', VERSION),
             'X-Stainless-Lang' => 'php',
-            'X-Stainless-Package-Version' => '6.43.0',
+            'X-Stainless-Package-Version' => VERSION,
             'X-Stainless-Arch' => Util::machtype(),
             'X-Stainless-OS' => Util::ostype(),
             'X-Stainless-Runtime' => php_sapi_name(),
@@ -424,11 +425,9 @@ class Client extends BaseClient
     /** @return array<string,string> */
     protected function authHeaders(): array
     {
-        return $this->bearerToken
-            ? [
-                'Authorization' => "Bearer {$this->bearerToken}",
-            ]
-            : [];
+        return $this->bearerToken ? [
+            'Authorization' => "Bearer {$this->bearerToken}",
+        ] : [];
     }
 
     /**
