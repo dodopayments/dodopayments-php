@@ -748,8 +748,7 @@ class ClientTest extends TestCase
         $transporter->addResponse($mockRsp->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream('{"items":[]}')));
         $page->getNextPage();
 
-        foreach ($transporter->getRequests() as $request) {
-            $this->assertSame(1, substr_count($request->getUri()->getQuery(), 'foo'));
-        }
+        $queries = array_map(static fn ($request) => $request->getUri()->getQuery(), $transporter->getRequests());
+        $this->assertSame(['foo=a', 'foo=a&page_number=1'], $queries);
     }
 }
