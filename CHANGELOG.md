@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.45.0](https://github.com/dodopayments/dodopayments-php/compare/v6.44.0...v6.45.0) (2027-01-02)
+
+
+### Features
+
+* the SDK needs PHP 8.3 or later. On PHP 8.1 and 8.2, Composer installs the last version that supports them ([dc8937e](https://github.com/dodopayments/dodopayments-php/commit/dc8937ee4131bdfea72401fe283c204fe004a865))
+
 ## [6.44.0](https://github.com/dodopayments/dodopayments-php/compare/v6.43.3...v6.44.0) (2027-01-02)
 
 
