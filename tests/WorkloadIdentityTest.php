@@ -208,12 +208,9 @@ class WorkloadIdentityTest extends TestCase
             $this->fail('Expected a PermissionDeniedException.');
         } catch (PermissionDeniedException $e) {
             $values[] = $e;
-            // Before PHP 8.2, a trace always holds all arguments.
-            if (\PHP_VERSION_ID >= 80200) {
-                $calls = array_filter($e->getTrace(), static fn (array $f) => is_a(Client::class, $f['class'] ?? '', allow_string: true));
-                $this->assertNotEmpty($calls);
-                $values[] = json_encode(array_column($calls, 'args'), flags: JSON_PARTIAL_OUTPUT_ON_ERROR);
-            }
+            $calls = array_filter($e->getTrace(), static fn (array $f) => is_a(Client::class, $f['class'] ?? '', allow_string: true));
+            $this->assertNotEmpty($calls);
+            $values[] = json_encode(array_column($calls, 'args'), flags: JSON_PARTIAL_OUTPUT_ON_ERROR);
         }
 
         foreach ($values as $value) {

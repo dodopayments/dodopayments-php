@@ -46,7 +46,7 @@ jobs:
       fail-fast: false
       matrix:
         # The lowest and the newest supported version
-        php-version: ['8.1', '8.6']
+        php-version: ['8.3', '8.6']
     env:
       COMPOSER_CACHE_DIR: /tmp/composer-cache
     steps:
@@ -62,17 +62,6 @@ jobs:
         with:
           path: /tmp/composer-cache
           key: composer-${{ runner.os }}-${{ matrix.php-version }}-${{ hashFiles('composer.lock') }}
-
-      # The test tools in composer.lock need a newer PHP version. The last Pest version for
-      # PHP 8.1 needs a PHPUnit version with an open advisory. Only this job installs it.
-      - name: Select the test tools for PHP 8.1
-        if: matrix.php-version == '8.1'
-        env:
-          COMPOSER_NO_SECURITY_BLOCKING: '1'
-        run: |-
-          composer config --unset platform.php
-          composer require --dev --no-update 'pestphp/pest:^2' 'phpunit/phpunit:^10.5' 'symfony/http-client:^6.4'
-          composer update --no-install --no-interaction
 
       - name: Run bootstrap
         run: ./scripts/bootstrap
