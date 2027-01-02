@@ -49,10 +49,10 @@ final class WebhookPayload implements BaseModel
     /**
      * The latest data at the time of delivery attempt.
      *
-     * @var DataVariants $data
+     * @var DataVariants|array<string,mixed> $data
      */
     #[Required(union: Data::class)]
-    public Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked|CheckoutSession|Customer|Product|Discount $data;
+    public Payment|Subscription|Refund|Dispute|LicenseKey|Payout|CreditLedgerEntry|CreditBalanceLow|CreditAutoTopUp|AbandonedCheckout|DunningAttempt|EntitlementGrant|Invoice|CheckoutSessionBlocked|CheckoutSession|Customer|Product|Discount|array $data;
 
     /**
      * The timestamp of when the event occurred (not necessarily the same of when it was delivered).

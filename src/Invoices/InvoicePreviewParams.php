@@ -147,10 +147,10 @@ final class InvoicePreviewParams implements BaseModel
     /**
      * Do not send it with `due_at`.
      *
-     * @var PaymentTermsVariants|null $paymentTerms
+     * @var PaymentTermsVariants|array<string,mixed>|null $paymentTerms
      */
     #[Optional('payment_terms', union: PaymentTerms::class, nullable: true)]
-    public DueOnReceipt|Net|null $paymentTerms;
+    public DueOnReceipt|Net|array|null $paymentTerms;
 
     /**
      * `true` keeps a renewal draft for review before it finalises.

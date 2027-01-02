@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services\Entitlements;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -72,8 +73,8 @@ final class GrantsService implements GrantsContract
      *
      * @param string $grantID Path param: Grant ID
      * @param string $id Path param: Entitlement ID
-     * @param LicenseKey|LicenseKeyShape|null $licenseKey body param: The fields of the license key of the grant
-     * @param string|null $subscriptionID Body param: Links the grant and its license key to a subscription of the same customer. The
+     * @param LicenseKey|LicenseKeyShape|Clear|null $licenseKey body param: The fields of the license key of the grant
+     * @param string|Clear|null $subscriptionID Body param: Links the grant and its license key to a subscription of the same customer. The
      * subscription then turns the key off and on, and Dodo makes no second key for it. You
      * cannot send `null`.
      * @param RequestOpts|null $requestOptions
@@ -83,8 +84,8 @@ final class GrantsService implements GrantsContract
     public function update(
         string $grantID,
         string $id,
-        LicenseKey|array|null $licenseKey = null,
-        ?string $subscriptionID = null,
+        LicenseKey|array|Clear|null $licenseKey = null,
+        string|Clear|null $subscriptionID = null,
         RequestOptions|array|null $requestOptions = null,
     ): EntitlementGrant {
         $params = Util::removeNulls(
