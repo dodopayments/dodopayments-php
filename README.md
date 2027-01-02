@@ -1,6 +1,6 @@
 # Dodo Payments PHP API library
 
-The Dodo Payments PHP library provides convenient access to the Dodo Payments REST API from any PHP 8.1.0+ application.
+The Dodo Payments PHP library provides convenient access to the Dodo Payments REST API from any PHP 8.3.0+ application.
 
 ## Documentation
 
@@ -265,7 +265,7 @@ This package considers improvements to the (non-runtime) PHPDoc type definitions
 
 ## Requirements
 
-PHP 8.1.0 or higher. The release after this one needs PHP 8.3 or higher.
+PHP 8.3.0 or higher.
 
 ## Contributing
 

@@ -354,10 +354,6 @@ class ClientTest extends TestCase
         $this->assertCount(5, $values);
 
         foreach ($values as $value) {
-            // Before PHP 8.2, a dump of an exception of PHP itself shows all arguments.
-            if ($value instanceof \InvalidArgumentException && \PHP_VERSION_ID < 80200) {
-                continue;
-            }
             ob_start();
             var_dump($value);
             $dump = ob_get_clean().print_r($value, true).json_encode($value, JSON_PARTIAL_OUTPUT_ON_ERROR);
@@ -386,9 +382,6 @@ class ClientTest extends TestCase
             requestOptions: ['transporter' => $transporter],
         );
 
-        if (\PHP_VERSION_ID < 80200) {
-            $this->markTestSkipped('Before PHP 8.2, a trace always holds all arguments.');
-        }
         ini_set('zend.exception_ignore_args', '0');
         // The second response is a redirect without a Location header.
         $transporter->addResponse($mockRsp);
