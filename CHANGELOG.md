@@ -1,5 +1,23 @@
 # Changelog
 
+## [6.43.3](https://github.com/dodopayments/dodopayments-php/compare/v6.43.2...v6.43.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **client:** a redirect to another host does not carry the API key ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **client:** an extra query parameter replaces one of the same name. Before, both were sent ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **client:** an ID that is empty, "." or ".." throws InvalidArgumentException before the request ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **client:** keep the API key, the webhook key and tokens out of dumps and traces ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **client:** new Client(environment: 'test_mode') works, and extraBodyParams are sent ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **client:** retry connection errors and timeouts ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **client:** the timeout option ends a request, 60 seconds by default, and 0 turns it off. Before, it had no effect. A timeout throws APITimeoutException ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **client:** use a Retry-After header only from 0 to 60 seconds, and the normal back-off otherwise ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **client:** use the requestOptions of the client. An option that is not set is null, and the defaults are in RequestOptions::DEFAULTS ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **client:** your own idempotency key is used. Before, the SDK replaced it ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **webhooks:** an event type that this version does not know is an UnknownWebhookEvent. Before, it got the class of another event ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+* **webhooks:** unwrap accepts the request headers of Laravel, Symfony, WordPress and $_SERVER as they are, and a signature header that a proxy split or joined with commas ([9f5bfbe](https://github.com/dodopayments/dodopayments-php/commit/9f5bfbedcbe2d3d10c68d32fe5a3975f96af3c1b))
+
 ## [6.43.2](https://github.com/dodopayments/dodopayments-php/compare/v6.43.1...v6.43.2) (2027-01-01)
 
 
