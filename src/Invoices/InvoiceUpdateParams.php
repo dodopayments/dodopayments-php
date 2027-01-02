@@ -135,9 +135,9 @@ final class InvoiceUpdateParams implements BaseModel
     #[Optional('payment_method_id', nullable: true)]
     public ?string $paymentMethodID;
 
-    /** @var PaymentTermsVariants|null $paymentTerms */
+    /** @var PaymentTermsVariants|array<string,mixed>|null $paymentTerms */
     #[Optional('payment_terms', union: PaymentTerms::class, nullable: true)]
-    public DueOnReceipt|Net|null $paymentTerms;
+    public DueOnReceipt|Net|array|null $paymentTerms;
 
     #[Optional('review_required', nullable: true)]
     public ?bool $reviewRequired;

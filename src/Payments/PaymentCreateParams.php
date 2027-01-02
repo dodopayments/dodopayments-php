@@ -60,10 +60,10 @@ final class PaymentCreateParams implements BaseModel
     /**
      * Customer information for the payment.
      *
-     * @var CustomerRequestVariants $customer
+     * @var CustomerRequestVariants|array<string,mixed> $customer
      */
     #[Required]
-    public AttachExistingCustomer|NewCustomer $customer;
+    public AttachExistingCustomer|NewCustomer|array $customer;
 
     /**
      * List of products in the cart. Must contain at least 1 and at most 100 items.

@@ -174,10 +174,10 @@ final class ProductUpdateParams implements BaseModel
     /**
      * Price details of the product.
      *
-     * @var PriceVariants|null $price
+     * @var PriceVariants|array<string,mixed>|null $price
      */
     #[Optional(union: Price::class, nullable: true)]
-    public OneTimePrice|RecurringPrice|UsageBasedPrice|null $price;
+    public OneTimePrice|RecurringPrice|UsageBasedPrice|array|null $price;
 
     /**
      * Update the pricing mode. Omit to leave unchanged; set to null to clear

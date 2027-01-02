@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services\Entitlements;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -41,10 +42,10 @@ final class TranslationsService implements TranslationsContract
      *
      * The codes are a copy of the checkout locales. `GET /locales` lists them.
      * @param string $id Path param: Entitlement Id
-     * @param string|null $activationMessage Body param: The translated activation message. Only a `license_key` entitlement has it.
-     * @param string|null $description body param: The translated description
-     * @param string|null $instructions Body param: The translated delivery instructions. Only a `digital_files` entitlement has them.
-     * @param string|null $name body param: The translated name
+     * @param string|Clear|null $activationMessage Body param: The translated activation message. Only a `license_key` entitlement has it.
+     * @param string|Clear|null $description body param: The translated description
+     * @param string|Clear|null $instructions Body param: The translated delivery instructions. Only a `digital_files` entitlement has them.
+     * @param string|Clear|null $name body param: The translated name
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -52,10 +53,10 @@ final class TranslationsService implements TranslationsContract
     public function update(
         Locale|string $locale,
         string $id,
-        ?string $activationMessage = null,
-        ?string $description = null,
-        ?string $instructions = null,
-        ?string $name = null,
+        string|Clear|null $activationMessage = null,
+        string|Clear|null $description = null,
+        string|Clear|null $instructions = null,
+        string|Clear|null $name = null,
         RequestOptions|array|null $requestOptions = null,
     ): EntitlementTranslation {
         $params = Util::removeNulls(

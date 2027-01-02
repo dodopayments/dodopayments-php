@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -199,74 +200,74 @@ final class ProductsService implements ProductsContract
      * @api
      *
      * @param string $id Product Id
-     * @param list<string>|null $addons Available Addons for subscription products
-     * @param list<AttachCreditEntitlement|AttachCreditEntitlementShape>|null $creditEntitlements Credit entitlements to update (replaces all existing when present)
+     * @param list<string>|Clear|null $addons Available Addons for subscription products
+     * @param list<AttachCreditEntitlement|AttachCreditEntitlementShape>|Clear|null $creditEntitlements Credit entitlements to update (replaces all existing when present)
      * Send empty array to remove all, omit field to leave unchanged
-     * @param string|null $description description of the product, optional and must be at most 1000 characters
-     * @param \Dodopayments\Products\ProductUpdateParams\DigitalProductDelivery|DigitalProductDeliveryShape1|null $digitalProductDelivery Choose how you would like you digital product delivered
+     * @param string|Clear|null $description description of the product, optional and must be at most 1000 characters
+     * @param \Dodopayments\Products\ProductUpdateParams\DigitalProductDelivery|DigitalProductDeliveryShape1|Clear|null $digitalProductDelivery Choose how you would like you digital product delivered
      *
      * deprecated: use entitlements instead
-     * @param list<AttachProductEntitlement|AttachProductEntitlementShape>|null $entitlements Entitlements to attach (replaces all existing when present)
+     * @param list<AttachProductEntitlement|AttachProductEntitlementShape>|Clear|null $entitlements Entitlements to attach (replaces all existing when present)
      * Send empty array to remove all, omit field to leave unchanged
-     * @param string|null $imageID Product image id after its uploaded to S3
-     * @param string|null $licenseKeyActivationMessage Message sent to the customer upon license key activation.
+     * @param string|Clear|null $imageID Product image id after its uploaded to S3
+     * @param string|Clear|null $licenseKeyActivationMessage Message sent to the customer upon license key activation.
      *
      * Only applicable if `license_key_enabled` is `true`. This message contains instructions for
      * activating the license key.
      *
      * deprecated: use entitlements instead
-     * @param int|null $licenseKeyActivationsLimit Limit for the number of activations for the license key.
+     * @param int|Clear|null $licenseKeyActivationsLimit Limit for the number of activations for the license key.
      *
      * Only applicable if `license_key_enabled` is `true`. Represents the maximum number of times
      * the license key can be activated.
      *
      * deprecated: use entitlements instead
-     * @param LicenseKeyDuration|LicenseKeyDurationShape|null $licenseKeyDuration Duration of the license key if enabled.
+     * @param LicenseKeyDuration|LicenseKeyDurationShape|Clear|null $licenseKeyDuration Duration of the license key if enabled.
      *
      * Only applicable if `license_key_enabled` is `true`. Represents the duration in days for which
      * the license key is valid.
      *
      * deprecated: use entitlements instead
-     * @param bool|null $licenseKeyEnabled Whether the product requires a license key.
+     * @param bool|Clear|null $licenseKeyEnabled Whether the product requires a license key.
      *
      * If `true`, additional fields related to license key (duration, activations limit, activation message)
      * become applicable.
      *
      * deprecated: use entitlements instead
-     * @param array<string,MetadataItemShape>|null $metadata Additional metadata for the product
-     * @param string|null $name name of the product, optional and must be at most 100 characters
-     * @param PriceShape|null $price price details of the product
-     * @param PricingMode|value-of<PricingMode>|null $pricingMode Update the pricing mode. Omit to leave unchanged; set to null to clear
+     * @param Clear|array<string,MetadataItemShape>|null $metadata Additional metadata for the product
+     * @param string|Clear|null $name name of the product, optional and must be at most 100 characters
+     * @param PriceShape|Clear|null $price price details of the product
+     * @param PricingMode|Clear|value-of<PricingMode>|null $pricingMode Update the pricing mode. Omit to leave unchanged; set to null to clear
      * (which archives all active localized rules for this product). Changing
      * to a different non-null mode also archives any rules whose mode doesn't
      * match the new mode.
-     * @param string|null $receiptNote The note that the receipt email and the receipt PDF of a purchase show for this product,
+     * @param string|Clear|null $receiptNote The note that the receipt email and the receipt PDF of a purchase show for this product,
      * 1 to 1000 characters, not only white space. Send `null` to remove the note. Omit the field
      * to keep the note.
-     * @param TaxCategory|value-of<TaxCategory>|null $taxCategory tax category of the product
+     * @param TaxCategory|Clear|value-of<TaxCategory>|null $taxCategory tax category of the product
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function update(
         string $id,
-        ?array $addons = null,
-        ?string $brandID = null,
-        ?array $creditEntitlements = null,
-        ?string $description = null,
-        \Dodopayments\Products\ProductUpdateParams\DigitalProductDelivery|array|null $digitalProductDelivery = null,
-        ?array $entitlements = null,
-        ?string $imageID = null,
-        ?string $licenseKeyActivationMessage = null,
-        ?int $licenseKeyActivationsLimit = null,
-        LicenseKeyDuration|array|null $licenseKeyDuration = null,
-        ?bool $licenseKeyEnabled = null,
-        ?array $metadata = null,
-        ?string $name = null,
-        OneTimePrice|array|RecurringPrice|UsageBasedPrice|null $price = null,
-        PricingMode|string|null $pricingMode = null,
-        ?string $receiptNote = null,
-        TaxCategory|string|null $taxCategory = null,
+        array|Clear|null $addons = null,
+        string|Clear|null $brandID = null,
+        array|Clear|null $creditEntitlements = null,
+        string|Clear|null $description = null,
+        \Dodopayments\Products\ProductUpdateParams\DigitalProductDelivery|array|Clear|null $digitalProductDelivery = null,
+        array|Clear|null $entitlements = null,
+        string|Clear|null $imageID = null,
+        string|Clear|null $licenseKeyActivationMessage = null,
+        int|Clear|null $licenseKeyActivationsLimit = null,
+        LicenseKeyDuration|array|Clear|null $licenseKeyDuration = null,
+        bool|Clear|null $licenseKeyEnabled = null,
+        Clear|array|null $metadata = null,
+        string|Clear|null $name = null,
+        OneTimePrice|array|RecurringPrice|UsageBasedPrice|Clear|null $price = null,
+        PricingMode|Clear|string|null $pricingMode = null,
+        string|Clear|null $receiptNote = null,
+        TaxCategory|Clear|string|null $taxCategory = null,
         RequestOptions|array|null $requestOptions = null,
     ): mixed {
         $params = Util::removeNulls(
