@@ -68,10 +68,10 @@ final class Entitlement implements BaseModel
      * Integration-specific configuration. For `digital_files` entitlements
      * this includes presigned download URLs for each attached file.
      *
-     * @var IntegrationConfigResponseVariants $integrationConfig
+     * @var IntegrationConfigResponseVariants|array<string,mixed> $integrationConfig
      */
     #[Required('integration_config')]
-    public FeatureFlagConfig|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig $integrationConfig;
+    public FeatureFlagConfig|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig|array $integrationConfig;
 
     /**
      * Platform integration this entitlement uses.

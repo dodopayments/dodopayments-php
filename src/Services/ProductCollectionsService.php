@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -133,32 +134,32 @@ final class ProductCollectionsService implements ProductCollectionsContract
      * @api
      *
      * @param string $id Product Collection Id
-     * @param string|null $brandID Optional brand_id update
-     * @param string|null $description Optional description update - pass null to remove, omit to keep unchanged
-     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnDowngrade|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnDowngrade>|null $effectiveAtOnDowngrade Effective_at setting for downgrades: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
-     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnUpgrade|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnUpgrade>|null $effectiveAtOnUpgrade Effective_at setting for upgrades: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
-     * @param list<string>|null $groupOrder Optional new order for groups (array of group UUIDs in desired order)
-     * @param string|null $imageID Optional image update - pass null to remove, omit to keep unchanged
-     * @param string|null $name Optional new name for the collection
-     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\OnPaymentFailure|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\OnPaymentFailure>|null $onPaymentFailure On payment failure behavior: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
-     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnDowngrade|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnDowngrade>|null $prorationBillingModeOnDowngrade Proration billing mode for downgrades: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
-     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnUpgrade|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnUpgrade>|null $prorationBillingModeOnUpgrade Proration billing mode for upgrades: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
+     * @param string|Clear|null $brandID Optional brand_id update
+     * @param string|Clear|null $description Optional description update - pass null to remove, omit to keep unchanged
+     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnDowngrade|Clear|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnDowngrade>|null $effectiveAtOnDowngrade Effective_at setting for downgrades: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
+     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnUpgrade|Clear|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnUpgrade>|null $effectiveAtOnUpgrade Effective_at setting for upgrades: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
+     * @param list<string>|Clear|null $groupOrder Optional new order for groups (array of group UUIDs in desired order)
+     * @param string|Clear|null $imageID Optional image update - pass null to remove, omit to keep unchanged
+     * @param string|Clear|null $name Optional new name for the collection
+     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\OnPaymentFailure|Clear|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\OnPaymentFailure>|null $onPaymentFailure On payment failure behavior: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
+     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnDowngrade|Clear|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnDowngrade>|null $prorationBillingModeOnDowngrade Proration billing mode for downgrades: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
+     * @param \Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnUpgrade|Clear|value-of<\Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnUpgrade>|null $prorationBillingModeOnUpgrade Proration billing mode for upgrades: Some(Some(val)) = set, Some(None) = clear (inherit), None = no change
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function update(
         string $id,
-        ?string $brandID = null,
-        ?string $description = null,
-        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnDowngrade|string|null $effectiveAtOnDowngrade = null,
-        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnUpgrade|string|null $effectiveAtOnUpgrade = null,
-        ?array $groupOrder = null,
-        ?string $imageID = null,
-        ?string $name = null,
-        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\OnPaymentFailure|string|null $onPaymentFailure = null,
-        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnDowngrade|string|null $prorationBillingModeOnDowngrade = null,
-        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnUpgrade|string|null $prorationBillingModeOnUpgrade = null,
+        string|Clear|null $brandID = null,
+        string|Clear|null $description = null,
+        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnDowngrade|Clear|string|null $effectiveAtOnDowngrade = null,
+        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\EffectiveAtOnUpgrade|Clear|string|null $effectiveAtOnUpgrade = null,
+        array|Clear|null $groupOrder = null,
+        string|Clear|null $imageID = null,
+        string|Clear|null $name = null,
+        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\OnPaymentFailure|Clear|string|null $onPaymentFailure = null,
+        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnDowngrade|Clear|string|null $prorationBillingModeOnDowngrade = null,
+        \Dodopayments\ProductCollections\ProductCollectionUpdateParams\ProrationBillingModeOnUpgrade|Clear|string|null $prorationBillingModeOnUpgrade = null,
         RequestOptions|array|null $requestOptions = null,
     ): mixed {
         $params = Util::removeNulls(

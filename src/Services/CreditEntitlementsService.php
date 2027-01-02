@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -238,40 +239,40 @@ final class CreditEntitlementsService implements CreditEntitlementsContract
      * - The merged state is validated: currency required with price, rollover timeframe fields together, price required for overage
      *
      * @param string $id Credit Entitlement ID
-     * @param Currency|value-of<Currency>|null $currency Currency for pricing
-     * @param string|null $description Optional description of the credit entitlement
-     * @param int|null $expiresAfterDays Number of days after which credits expire
-     * @param int|null $maxRolloverCount Maximum number of times credits can be rolled over
-     * @param string|null $name Name of the credit entitlement
-     * @param CbbOverageBehavior|value-of<CbbOverageBehavior>|null $overageBehavior controls how overage is handled at billing cycle end
-     * @param bool|null $overageEnabled Whether overage charges are enabled when credits run out
-     * @param int|null $overageLimit Maximum overage units allowed
-     * @param string|null $pricePerUnit Price per credit unit
-     * @param bool|null $rolloverEnabled Whether rollover is enabled for unused credits
-     * @param int|null $rolloverPercentage Percentage of unused credits that can rollover (0-100)
-     * @param int|null $rolloverTimeframeCount Count of timeframe periods for rollover limit
-     * @param TimeInterval|value-of<TimeInterval>|null $rolloverTimeframeInterval Interval type for rollover timeframe
-     * @param string|null $unit Unit of measurement for the credit (e.g., "API Calls", "Tokens", "Credits")
+     * @param Currency|Clear|value-of<Currency>|null $currency Currency for pricing
+     * @param string|Clear|null $description Optional description of the credit entitlement
+     * @param int|Clear|null $expiresAfterDays Number of days after which credits expire
+     * @param int|Clear|null $maxRolloverCount Maximum number of times credits can be rolled over
+     * @param string|Clear|null $name Name of the credit entitlement
+     * @param CbbOverageBehavior|Clear|value-of<CbbOverageBehavior>|null $overageBehavior controls how overage is handled at billing cycle end
+     * @param bool|Clear|null $overageEnabled Whether overage charges are enabled when credits run out
+     * @param int|Clear|null $overageLimit Maximum overage units allowed
+     * @param string|Clear|null $pricePerUnit Price per credit unit
+     * @param bool|Clear|null $rolloverEnabled Whether rollover is enabled for unused credits
+     * @param int|Clear|null $rolloverPercentage Percentage of unused credits that can rollover (0-100)
+     * @param int|Clear|null $rolloverTimeframeCount Count of timeframe periods for rollover limit
+     * @param TimeInterval|Clear|value-of<TimeInterval>|null $rolloverTimeframeInterval Interval type for rollover timeframe
+     * @param string|Clear|null $unit Unit of measurement for the credit (e.g., "API Calls", "Tokens", "Credits")
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function update(
         string $id,
-        Currency|string|null $currency = null,
-        ?string $description = null,
-        ?int $expiresAfterDays = null,
-        ?int $maxRolloverCount = null,
-        ?string $name = null,
-        CbbOverageBehavior|string|null $overageBehavior = null,
-        ?bool $overageEnabled = null,
-        ?int $overageLimit = null,
-        ?string $pricePerUnit = null,
-        ?bool $rolloverEnabled = null,
-        ?int $rolloverPercentage = null,
-        ?int $rolloverTimeframeCount = null,
-        TimeInterval|string|null $rolloverTimeframeInterval = null,
-        ?string $unit = null,
+        Currency|Clear|string|null $currency = null,
+        string|Clear|null $description = null,
+        int|Clear|null $expiresAfterDays = null,
+        int|Clear|null $maxRolloverCount = null,
+        string|Clear|null $name = null,
+        CbbOverageBehavior|Clear|string|null $overageBehavior = null,
+        bool|Clear|null $overageEnabled = null,
+        int|Clear|null $overageLimit = null,
+        string|Clear|null $pricePerUnit = null,
+        bool|Clear|null $rolloverEnabled = null,
+        int|Clear|null $rolloverPercentage = null,
+        int|Clear|null $rolloverTimeframeCount = null,
+        TimeInterval|Clear|string|null $rolloverTimeframeInterval = null,
+        string|Clear|null $unit = null,
         RequestOptions|array|null $requestOptions = null,
     ): mixed {
         $params = Util::removeNulls(

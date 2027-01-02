@@ -81,10 +81,10 @@ final class SubscriptionStartTrialParams implements BaseModel
     /**
      * The terms of the trial fee invoice and of the invoices after the trial.
      *
-     * @var PaymentTermsVariants|null $paymentTerms
+     * @var PaymentTermsVariants|array<string,mixed>|null $paymentTerms
      */
     #[Optional('payment_terms', union: PaymentTerms::class, nullable: true)]
-    public DueOnReceipt|Net|null $paymentTerms;
+    public DueOnReceipt|Net|array|null $paymentTerms;
 
     #[Optional]
     public ?int $quantity;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Dodopayments\Services\Brands;
 
 use Dodopayments\Brands\Policies\BrandPolicies;
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -57,9 +58,9 @@ final class PoliciesService implements PoliciesContract
      *
      * @param string $id Brand Id. The business id is the primary brand.
      * @param string $termsOfService URL of the Terms of Service page. Only http and https URLs are valid.
-     * @param string|null $privacyPolicy URL of the Privacy Policy page. Only http and https URLs are valid. An empty value is no
+     * @param string|Clear|null $privacyPolicy URL of the Privacy Policy page. Only http and https URLs are valid. An empty value is no
      * link.
-     * @param string|null $refundPolicy URL of the Refund Policy page. Only http and https URLs are valid. An empty value is no
+     * @param string|Clear|null $refundPolicy URL of the Refund Policy page. Only http and https URLs are valid. An empty value is no
      * link.
      * @param RequestOpts|null $requestOptions
      *
@@ -68,8 +69,8 @@ final class PoliciesService implements PoliciesContract
     public function update(
         string $id,
         string $termsOfService,
-        ?string $privacyPolicy = null,
-        ?string $refundPolicy = null,
+        string|Clear|null $privacyPolicy = null,
+        string|Clear|null $refundPolicy = null,
         RequestOptions|array|null $requestOptions = null,
     ): BrandPolicies {
         $params = Util::removeNulls(

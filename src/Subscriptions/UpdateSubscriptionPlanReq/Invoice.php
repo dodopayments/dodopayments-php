@@ -50,10 +50,10 @@ final class Invoice implements BaseModel
     /**
      * The terms of the plan-change invoice. The subscription terms apply when absent.
      *
-     * @var PaymentTermsVariants|null $paymentTerms
+     * @var PaymentTermsVariants|array<string,mixed>|null $paymentTerms
      */
     #[Optional('payment_terms', union: PaymentTerms::class, nullable: true)]
-    public DueOnReceipt|Net|null $paymentTerms;
+    public DueOnReceipt|Net|array|null $paymentTerms;
 
     public function __construct()
     {

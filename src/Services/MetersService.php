@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -111,18 +112,18 @@ final class MetersService implements MetersContract
      * @api
      *
      * @param string $id Meter ID
-     * @param string|null $description Description of the meter. Send `null` to remove the description. Omit it to keep it.
-     * @param string|null $measurementUnit Measurement unit
-     * @param string|null $name Name of the meter
+     * @param string|Clear|null $description Description of the meter. Send `null` to remove the description. Omit it to keep it.
+     * @param string|Clear|null $measurementUnit Measurement unit
+     * @param string|Clear|null $name Name of the meter
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function update(
         string $id,
-        ?string $description = null,
-        ?string $measurementUnit = null,
-        ?string $name = null,
+        string|Clear|null $description = null,
+        string|Clear|null $measurementUnit = null,
+        string|Clear|null $name = null,
         RequestOptions|array|null $requestOptions = null,
     ): Meter {
         $params = Util::removeNulls(

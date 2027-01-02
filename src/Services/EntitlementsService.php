@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -137,25 +138,25 @@ final class EntitlementsService implements EntitlementsContract
      * PATCH /entitlements/{id}
      *
      * @param string $id Entitlement ID
-     * @param string|null $description Send `null` to clear the description. Leave the field out to keep it.
-     * @param IntegrationConfigShape|null $integrationConfig Integration-specific configuration supplied when creating or updating
+     * @param string|Clear|null $description Send `null` to clear the description. Leave the field out to keep it.
+     * @param IntegrationConfigShape|Clear|null $integrationConfig Integration-specific configuration supplied when creating or updating
      * an entitlement. The shape required matches the entitlement's
      * `integration_type`.
      *
      * Untagged enum: variants are matched in order. `FeatureFlag` must precede
      * `LicenseKey`, whose fields are all optional and would otherwise match a
      * `feature_flag` config.
-     * @param array<string,MetadataItemShape>|null $metadata Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
+     * @param Clear|array<string,MetadataItemShape>|null $metadata Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function update(
         string $id,
-        ?string $description = null,
-        FeatureFlagConfig|array|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig|null $integrationConfig = null,
-        ?array $metadata = null,
-        ?string $name = null,
+        string|Clear|null $description = null,
+        FeatureFlagConfig|array|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig|Clear|null $integrationConfig = null,
+        Clear|array|null $metadata = null,
+        string|Clear|null $name = null,
         RequestOptions|array|null $requestOptions = null,
     ): Entitlement {
         $params = Util::removeNulls(

@@ -5,4 +5,10 @@ set -e
 cd -- "$(dirname -- "$0")/.."
 
 echo "==> Running PHPStan"
-exec -- ./vendor/bin/phpstan analyse --memory-limit=12G
+./vendor/bin/phpstan analyse --memory-limit=12G
+
+echo "==> Running PHPStan on the samples in the README"
+samples="$(mktemp -d)"
+trap 'rm -rf "$samples"' EXIT
+php scripts/readme-samples.php "$samples"
+./vendor/bin/phpstan analyse --memory-limit=12G --level=5 "$samples"
