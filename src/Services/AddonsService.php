@@ -9,6 +9,7 @@ use Dodopayments\Addons\AddonPricingModel;
 use Dodopayments\Addons\AddonResponse;
 use Dodopayments\Addons\AddonTrialBilling;
 use Dodopayments\Addons\AddonUpdateImagesResponse;
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -134,25 +135,25 @@ final class AddonsService implements AddonsContract
      * @api
      *
      * @param string $id Addon Id
-     * @param Currency|value-of<Currency>|null $currency The currency of the Addon
-     * @param string|null $description description of the Addon, optional and must be at most 1000 characters
-     * @param string|null $imageID Addon image id after its uploaded to S3.
+     * @param Currency|Clear|value-of<Currency>|null $currency The currency of the Addon
+     * @param string|Clear|null $description description of the Addon, optional and must be at most 1000 characters
+     * @param string|Clear|null $imageID Addon image id after its uploaded to S3.
      * Pass `null` to remove the existing image, omit to keep it unchanged.
-     * @param int|null $maxQuantity The maximum quantity of the addon for each unit of the product.
+     * @param int|Clear|null $maxQuantity The maximum quantity of the addon for each unit of the product.
      * Pass `null` to remove the limit, omit to keep it unchanged. Current subscriptions do not
      * change.
-     * @param int|null $minQuantity The minimum quantity of the addon for each unit of the product. A value of 1 or more
+     * @param int|Clear|null $minQuantity The minimum quantity of the addon for each unit of the product. A value of 1 or more
      * makes the addon required. Omit it to keep the current value. Current subscriptions do
      * not change.
-     * @param string|null $name name of the Addon, optional and must be at most 100 characters
-     * @param int|null $price The unit price of a flat addon. For the volume and graduated pricing models, the server
+     * @param string|Clear|null $name name of the Addon, optional and must be at most 100 characters
+     * @param int|Clear|null $price The unit price of a flat addon. For the volume and graduated pricing models, the server
      * stores the first tier price.
-     * @param list<AddonPriceTier|AddonPriceTierShape>|null $priceTiers The tiers of a volume or a graduated addon. Omit them to keep the current tiers.
+     * @param list<AddonPriceTier|AddonPriceTierShape>|Clear|null $priceTiers The tiers of a volume or a graduated addon. Omit them to keep the current tiers.
      * A change to the flat pricing model removes the tiers.
-     * @param AddonPricingModel|value-of<AddonPricingModel>|null $pricingModel The pricing model of the addon. Omit it to keep the current model. A change applies to new
+     * @param AddonPricingModel|Clear|value-of<AddonPricingModel>|null $pricingModel The pricing model of the addon. Omit it to keep the current model. A change applies to new
      * carts and later changes, not to renewals.
-     * @param TaxCategory|value-of<TaxCategory>|null $taxCategory tax category of the Addon
-     * @param AddonTrialBilling|value-of<AddonTrialBilling>|null $trialBilling When the addon bills in a trial of its subscription. Omit it to keep the current value.
+     * @param TaxCategory|Clear|value-of<TaxCategory>|null $taxCategory tax category of the Addon
+     * @param AddonTrialBilling|Clear|value-of<AddonTrialBilling>|null $trialBilling When the addon bills in a trial of its subscription. Omit it to keep the current value.
      * A change applies to new signups and later changes, not to complete charges.
      * @param RequestOpts|null $requestOptions
      *
@@ -160,17 +161,17 @@ final class AddonsService implements AddonsContract
      */
     public function update(
         string $id,
-        Currency|string|null $currency = null,
-        ?string $description = null,
-        ?string $imageID = null,
-        ?int $maxQuantity = null,
-        ?int $minQuantity = null,
-        ?string $name = null,
-        ?int $price = null,
-        ?array $priceTiers = null,
-        AddonPricingModel|string|null $pricingModel = null,
-        TaxCategory|string|null $taxCategory = null,
-        AddonTrialBilling|string|null $trialBilling = null,
+        Currency|Clear|string|null $currency = null,
+        string|Clear|null $description = null,
+        string|Clear|null $imageID = null,
+        int|Clear|null $maxQuantity = null,
+        int|Clear|null $minQuantity = null,
+        string|Clear|null $name = null,
+        int|Clear|null $price = null,
+        array|Clear|null $priceTiers = null,
+        AddonPricingModel|Clear|string|null $pricingModel = null,
+        TaxCategory|Clear|string|null $taxCategory = null,
+        AddonTrialBilling|Clear|string|null $trialBilling = null,
         RequestOptions|array|null $requestOptions = null,
     ): AddonResponse {
         $params = Util::removeNulls(

@@ -2,12 +2,15 @@
 
 namespace Tests;
 
+use Dodopayments\Clear;
+use Dodopayments\Core\Conversion;
 use Dodopayments\Core\Exceptions\APIConnectionException;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Exceptions\APIStatusException;
 use Dodopayments\Core\Exceptions\APITimeoutException;
 use Dodopayments\Core\Implementation\TimeoutHttpClient;
 use Dodopayments\Core\Util;
+use Dodopayments\Products\Product;
 use Dodopayments\RequestOptions;
 use GuzzleHttp\Psr7\PumpStream;
 use Http\Client\Exception\TransferException;
@@ -198,6 +201,123 @@ class ClientTest extends TestCase
         }
 
         $this->assertSame([], $transporter->getRequests());
+    }
+
+    public function testErrorCode(): void
+    {
+        $transporter = new Client;
+        $mockRsp = Psr17FactoryDiscovery::findResponseFactory()
+            ->createResponse()
+            ->withStatus(404)
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream(json_encode([], flags: Util::JSON_ENCODE_FLAGS) ?: ''))
+        ;
+
+        $transporter->setDefaultResponse($mockRsp);
+
+        $client = new \Dodopayments\Client(
+            baseUrl: 'http://localhost',
+            bearerToken: 'My Bearer Token',
+            requestOptions: ['transporter' => $transporter],
+        );
+
+        $answers = [
+            '{"code":"NOT_FOUND","message":"no such product"}' => [['code' => 'NOT_FOUND', 'message' => 'no such product'], 'NOT_FOUND'],
+            '{"error":"Unauthorized"}' => [['error' => 'Unauthorized'], null],
+            '{"code":404}' => [['code' => 404], null],
+            '{"code":null}' => [['code' => null], null],
+            '["code"]' => [['code'], null],
+            '"code"' => ['code', null],
+            'Not found' => ['Not found', null],
+            '' => ['', null],
+        ];
+        foreach ($answers as $json => [$body, $code]) {
+            $transporter->setDefaultResponse($mockRsp->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream($json)));
+
+            try {
+                $client->request('get', 'things');
+                $this->fail('Expected an error');
+            } catch (APIStatusException $e) {
+                $this->assertSame($body, $e->body);
+                $this->assertSame($code, $e->errorCode);
+            }
+        }
+    }
+
+    public function testBodyThatIsNotJsonIsAnApiException(): void
+    {
+        $transporter = new Client;
+        $mockRsp = Psr17FactoryDiscovery::findResponseFactory()
+            ->createResponse()
+            ->withStatus(200)
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream(json_encode([], flags: Util::JSON_ENCODE_FLAGS) ?: ''))
+        ;
+
+        $transporter->setDefaultResponse($mockRsp);
+
+        $client = new \Dodopayments\Client(
+            baseUrl: 'http://localhost',
+            bearerToken: 'My Bearer Token',
+            requestOptions: ['transporter' => $transporter],
+        );
+
+        foreach (['', '<html></html>'] as $body) {
+            $transporter->setDefaultResponse($mockRsp->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream($body)));
+
+            try {
+                $client->request('get', 'things')->parse();
+                $this->fail('Expected an error');
+            } catch (APIException $e) {
+                $this->assertSame(200, $e->status);
+                $this->assertSame($body, $e->body);
+                $this->assertInstanceOf(\JsonException::class, $e->getPrevious());
+            }
+        }
+    }
+
+    public function testUnknownVariantOfAUnionCanBeRead(): void
+    {
+        $model = Product::fromArray(['price' => ['type' => 'unknown_variant']]);
+        $read = static fn (): mixed => $model->price;
+
+        $this->assertSame(['type' => 'unknown_variant'], $read());
+    }
+
+    public function testClearSendsNull(): void
+    {
+        $transporter = new Client;
+        $mockRsp = Psr17FactoryDiscovery::findResponseFactory()
+            ->createResponse()
+            ->withStatus(200)
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody(Psr17FactoryDiscovery::findStreamFactory()->createStream(json_encode([], flags: Util::JSON_ENCODE_FLAGS) ?: ''))
+        ;
+
+        $transporter->setDefaultResponse($mockRsp);
+
+        $client = new \Dodopayments\Client(
+            baseUrl: 'http://localhost',
+            bearerToken: 'My Bearer Token',
+            requestOptions: ['transporter' => $transporter],
+        );
+
+        $client->subscriptions->update(
+            'sub_Iuaq622bbmmfOGrVTqdXv',
+            customerBusinessName: null
+        );
+        $client->subscriptions->update(
+            'sub_Iuaq622bbmmfOGrVTqdXv',
+            customerBusinessName: Clear::Field
+        );
+
+        [$omitted, $cleared] = array_map(static fn (RequestInterface $r) => Util::decodeJson((string) $r->getBody()), $transporter->getRequests());
+        $this->assertIsArray($omitted);
+        $this->assertIsArray($cleared);
+        $this->assertArrayNotHasKey('customer_business_name', $omitted);
+        $this->assertSame([...$omitted, 'customer_business_name' => null], $cleared);
+
+        $this->assertSame(['a' => [['b' => null]]], Conversion::dump('mixed', value: ['a' => [['b' => Clear::Field]]]));
     }
 
     public function testDumpsDoNotShowCredentials(): void

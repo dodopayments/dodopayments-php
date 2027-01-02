@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services\Products;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -41,9 +42,9 @@ final class TranslationsService implements TranslationsContract
      *
      * The codes are a copy of the checkout locales. `GET /locales` lists them.
      * @param string $id Path param: Product Id
-     * @param string|null $description body param: The translated description
-     * @param string|null $name body param: The translated name
-     * @param string|null $receiptNote body param: The translated receipt note
+     * @param string|Clear|null $description body param: The translated description
+     * @param string|Clear|null $name body param: The translated name
+     * @param string|Clear|null $receiptNote body param: The translated receipt note
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -51,9 +52,9 @@ final class TranslationsService implements TranslationsContract
     public function update(
         Locale|string $locale,
         string $id,
-        ?string $description = null,
-        ?string $name = null,
-        ?string $receiptNote = null,
+        string|Clear|null $description = null,
+        string|Clear|null $name = null,
+        string|Clear|null $receiptNote = null,
         RequestOptions|array|null $requestOptions = null,
     ): ProductTranslation {
         $params = Util::removeNulls(

@@ -47,10 +47,10 @@ final class EntitlementCreateParams implements BaseModel
     /**
      * Platform-specific configuration (validated per integration_type).
      *
-     * @var IntegrationConfigVariants $integrationConfig
+     * @var IntegrationConfigVariants|array<string,mixed> $integrationConfig
      */
     #[Required('integration_config')]
-    public FeatureFlagConfig|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig $integrationConfig;
+    public FeatureFlagConfig|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig|array $integrationConfig;
 
     /**
      * Which platform integration this entitlement uses.

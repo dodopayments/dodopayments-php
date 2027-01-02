@@ -130,10 +130,10 @@ final class CheckoutSessionRequest implements BaseModel
     /**
      * Customer details for the session.
      *
-     * @var CustomerRequestVariants|null $customer
+     * @var CustomerRequestVariants|array<string,mixed>|null $customer
      */
     #[Optional(nullable: true)]
-    public AttachExistingCustomer|NewCustomer|null $customer;
+    public AttachExistingCustomer|NewCustomer|array|null $customer;
 
     /**
      * Optional business / legal name associated with the tax id. When provided

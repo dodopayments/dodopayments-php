@@ -30,9 +30,9 @@ final class SubscriptionUpdatePaymentMethodParams implements BaseModel
     use SdkModel;
     use SdkParams;
 
-    /** @var PaymentMethodVariants $paymentMethod */
+    /** @var PaymentMethodVariants|array<string,mixed> $paymentMethod */
     #[Required(union: PaymentMethod::class)]
-    public New_|Existing $paymentMethod;
+    public New_|Existing|array $paymentMethod;
 
     /**
      * `new SubscriptionUpdatePaymentMethodParams()` is missing required properties by the API.

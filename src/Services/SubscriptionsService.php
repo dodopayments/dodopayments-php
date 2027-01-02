@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -234,35 +235,35 @@ final class SubscriptionsService implements SubscriptionsContract
      * @api
      *
      * @param string $subscriptionID Subscription Id
-     * @param BillingAddress|BillingAddressShape1|null $billing
-     * @param bool|null $cancelAtNextBillingDate When set, the subscription will remain active until the end of billing period
+     * @param BillingAddress|BillingAddressShape1|Clear|null $billing
+     * @param bool|Clear|null $cancelAtNextBillingDate When set, the subscription will remain active until the end of billing period
      *
      * An on-demand subscription has no next billing date. For it, `true` fails with 400,
      * unless the same request sends `disable_on_demand`. `false` removes a scheduled cancel.
      * To cancel an on-demand subscription now, send `status: cancelled`.
-     * @param CancelReason|value-of<CancelReason>|null $cancelReason
-     * @param string|null $cancellationComment free-text cancellation comment (only valid when cancelling or scheduling cancellation)
-     * @param CancellationFeedback|value-of<CancellationFeedback>|null $cancellationFeedback customer-supplied churn reason (only valid when cancelling or scheduling cancellation)
-     * @param list<CreditEntitlementCart|CreditEntitlementCartShape>|null $creditEntitlementCart Update credit entitlement cart settings
-     * @param string|null $customerBusinessName Optional business / legal name associated with the tax id. When provided
+     * @param CancelReason|Clear|value-of<CancelReason>|null $cancelReason
+     * @param string|Clear|null $cancellationComment free-text cancellation comment (only valid when cancelling or scheduling cancellation)
+     * @param CancellationFeedback|Clear|value-of<CancellationFeedback>|null $cancellationFeedback customer-supplied churn reason (only valid when cancelling or scheduling cancellation)
+     * @param list<CreditEntitlementCart|CreditEntitlementCartShape>|Clear|null $creditEntitlementCart Update credit entitlement cart settings
+     * @param string|Clear|null $customerBusinessName Optional business / legal name associated with the tax id. When provided
      * together with a valid tax id for a B2B subscription, this name is rendered
      * on the invoice instead of the customer's personal name. Send `null` to
      * explicitly clear the business name.
-     * @param DisableOnDemand|DisableOnDemandShape|null $disableOnDemand
-     * @param array<string,MetadataItemShape>|null $metadata Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
-     * @param bool|null $pause Removed. Use `status: paused` to pause and `status: active` to resume.
+     * @param DisableOnDemand|DisableOnDemandShape|Clear|null $disableOnDemand
+     * @param Clear|array<string,MetadataItemShape>|null $metadata Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
+     * @param bool|Clear|null $pause Removed. Use `status: paused` to pause and `status: active` to resume.
      * This field always fails with 422, so a caller still on it gets a loud
      * error instead of a silent no-op.
-     * @param bool|null $pauseAtNextBillingDate `true` pauses the subscription at `next_billing_date`, the end of the paid period.
+     * @param bool|Clear|null $pauseAtNextBillingDate `true` pauses the subscription at `next_billing_date`, the end of the paid period.
      * `false` removes the scheduled pause and its resume date. Send it alone, or with
      * `resumes_at`.
-     * @param \DateTimeInterface|null $resumesAt The date of the automatic resume. On the resume date, the subscription becomes
+     * @param \DateTimeInterface|Clear|null $resumesAt The date of the automatic resume. On the resume date, the subscription becomes
      * `active` again and starts a new period. `null` removes the date. No field keeps the
      * current value.
      *
      * Send it with `pause_at_next_billing_date: true`, with `status: paused`, or alone for a
      * subscription that is paused or has a scheduled pause.
-     * @param SubscriptionStatus|value-of<SubscriptionStatus>|null $status Set to `cancelled` to cancel the subscription. See `cancel_reason`,
+     * @param SubscriptionStatus|Clear|value-of<SubscriptionStatus>|null $status Set to `cancelled` to cancel the subscription. See `cancel_reason`,
      * `cancellation_feedback`, `cancellation_comment`, and
      * `cancel_at_next_billing_date` for cancellation options.
      *
@@ -274,17 +275,17 @@ final class SubscriptionsService implements SubscriptionsContract
      * Send `paused` or `active` alone. A request that combines either with any
      * other field fails with 422. `cancelled` is not exclusive this way — see
      * `cancel_reason` and friends below.
-     * @param int|null $subscriptionPeriodCount New number of `subscription_period_interval` units the subscription
+     * @param int|Clear|null $subscriptionPeriodCount New number of `subscription_period_interval` units the subscription
      * entitlement should span. Used together with `subscription_period_interval`
      * to extend the subscription period. The resulting period must not be
      * shorter than the current one (this endpoint only extends).
-     * @param TimeInterval|value-of<TimeInterval>|null $subscriptionPeriodInterval New interval unit for the subscription period. When changing the period,
+     * @param TimeInterval|Clear|value-of<TimeInterval>|null $subscriptionPeriodInterval New interval unit for the subscription period. When changing the period,
      * this may be supplied alongside `subscription_period_count`; if omitted the
      * existing interval is retained.
-     * @param int|null $usageThresholdAmount When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
+     * @param int|Clear|null $usageThresholdAmount When the unbilled usage reaches this amount, Dodo Payments charges the unbilled usage at
      * once. Represented in the lowest denomination of the subscription currency. `null` removes
      * the usage threshold. No field keeps the current value.
-     * @param UsageThresholdFailureAction|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction The subscription status after a failed threshold payment. The subscription must have a
+     * @param UsageThresholdFailureAction|Clear|value-of<UsageThresholdFailureAction>|null $usageThresholdFailureAction The subscription status after a failed threshold payment. The subscription must have a
      * usage threshold. No field keeps the current value.
      * @param RequestOpts|null $requestOptions
      *
@@ -292,26 +293,26 @@ final class SubscriptionsService implements SubscriptionsContract
      */
     public function update(
         string $subscriptionID,
-        BillingAddress|array|null $billing = null,
-        ?bool $cancelAtNextBillingDate = null,
-        CancelReason|string|null $cancelReason = null,
-        ?string $cancellationComment = null,
-        CancellationFeedback|string|null $cancellationFeedback = null,
-        ?array $creditEntitlementCart = null,
-        ?string $customerBusinessName = null,
-        ?string $customerName = null,
-        DisableOnDemand|array|null $disableOnDemand = null,
-        ?array $metadata = null,
-        ?\DateTimeInterface $nextBillingDate = null,
-        ?bool $pause = null,
-        ?bool $pauseAtNextBillingDate = null,
-        ?\DateTimeInterface $resumesAt = null,
-        SubscriptionStatus|string|null $status = null,
-        ?int $subscriptionPeriodCount = null,
-        TimeInterval|string|null $subscriptionPeriodInterval = null,
-        ?string $taxID = null,
-        ?int $usageThresholdAmount = null,
-        UsageThresholdFailureAction|string|null $usageThresholdFailureAction = null,
+        BillingAddress|array|Clear|null $billing = null,
+        bool|Clear|null $cancelAtNextBillingDate = null,
+        CancelReason|Clear|string|null $cancelReason = null,
+        string|Clear|null $cancellationComment = null,
+        CancellationFeedback|Clear|string|null $cancellationFeedback = null,
+        array|Clear|null $creditEntitlementCart = null,
+        string|Clear|null $customerBusinessName = null,
+        string|Clear|null $customerName = null,
+        DisableOnDemand|array|Clear|null $disableOnDemand = null,
+        Clear|array|null $metadata = null,
+        \DateTimeInterface|Clear|null $nextBillingDate = null,
+        bool|Clear|null $pause = null,
+        bool|Clear|null $pauseAtNextBillingDate = null,
+        \DateTimeInterface|Clear|null $resumesAt = null,
+        SubscriptionStatus|Clear|string|null $status = null,
+        int|Clear|null $subscriptionPeriodCount = null,
+        TimeInterval|Clear|string|null $subscriptionPeriodInterval = null,
+        string|Clear|null $taxID = null,
+        int|Clear|null $usageThresholdAmount = null,
+        UsageThresholdFailureAction|Clear|string|null $usageThresholdFailureAction = null,
         RequestOptions|array|null $requestOptions = null,
     ): Subscription {
         $params = Util::removeNulls(
