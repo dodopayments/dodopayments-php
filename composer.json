@@ -30,7 +30,7 @@
   "description": "Dodo Payments PHP SDK",
   "name": "dodopayments/client",
   "require": {
-    "php": "^8.1",
+    "php": "^8.3",
     "php-http/discovery": "^1",
     "psr/http-client": "^1",
     "psr/http-client-implementation": "^1",
@@ -42,14 +42,14 @@
     "friendsofphp/php-cs-fixer": "^3",
     "guzzlehttp/guzzle": "^7 || ^8",
     "nyholm/psr7": "^1",
-    "pestphp/pest": "^3",
+    "pestphp/pest": "^4",
     "php-http/mock-client": "^1",
     "phpstan/extension-installer": "^1",
     "phpstan/phpstan": "^2",
     "phpstan/phpstan-phpunit": "^2",
-    "phpunit/phpunit": "^11",
+    "phpunit/phpunit": "^12",
     "symfony/http-client": "^7 || ^8",
-    "symfony/var-dumper": "^6.4 || ^7 || ^8"
+    "symfony/var-dumper": "^7 || ^8"
   },
   "scripts": {
     "build:docs": "curl --etag-save ./vendor/ag.etags --etag-compare ./vendor/ag.etags --create-dirs --remote-name --output-dir ./vendor/bin --no-progress-meter -- https://github.com/ApiGen/ApiGen/releases/latest/download/apigen.phar && php ./vendor/bin/apigen.phar --output docs -- src",
