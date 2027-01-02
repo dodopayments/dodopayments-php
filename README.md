@@ -11,7 +11,7 @@ The REST API documentation can be found on [docs.dodopayments.com](https://docs.
 <!-- x-release-please-start-version -->
 
 ```
-composer require "dodopayments/client 6.43.3" guzzlehttp/guzzle
+composer require "dodopayments/client 6.44.0" guzzlehttp/guzzle
 ```
 
 <!-- x-release-please-end -->

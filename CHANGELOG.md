@@ -1,5 +1,23 @@
 # Changelog
 
+## [6.44.0](https://github.com/dodopayments/dodopayments-php/compare/v6.43.3...v6.44.0) (2027-01-02)
+
+
+### Features
+
+* **api:** list, attach and detach the customers of a discount, with $client-&gt;discounts-&gt;customers ([e7a0d26](https://github.com/dodopayments/dodopayments-php/commit/e7a0d26521954ccb27e1f9aaa400f6620f94c461))
+* **client:** $e-&gt;errorCode is the error code of the API, for example NOT_FOUND. It is null when the response has none. getCode() is the same as before ([e7a0d26](https://github.com/dodopayments/dodopayments-php/commit/e7a0d26521954ccb27e1f9aaa400f6620f94c461))
+* **client:** Clear::Field clears a field in an update. null still means that the field is not sent ([e7a0d26](https://github.com/dodopayments/dodopayments-php/commit/e7a0d26521954ccb27e1f9aaa400f6620f94c461))
+
+
+### Bug Fixes
+
+* **client:** $e-&gt;body has the body of a failed request. Before, it was always null ([e7a0d26](https://github.com/dodopayments/dodopayments-php/commit/e7a0d26521954ccb27e1f9aaa400f6620f94c461))
+* **client:** a property with more than one possible model is an array when the API sends a type that this version does not know. Before, reading it threw an error. PHPStan at level 7 or higher can ask for a check of the type ([e7a0d26](https://github.com/dodopayments/dodopayments-php/commit/e7a0d26521954ccb27e1f9aaa400f6620f94c461))
+* **client:** a successful response with an empty body, or a body that is not JSON, throws an APIException. Before, it was a JsonException ([e7a0d26](https://github.com/dodopayments/dodopayments-php/commit/e7a0d26521954ccb27e1f9aaa400f6620f94c461))
+* **docs:** the release after this one needs PHP 8.3 or later ([e7a0d26](https://github.com/dodopayments/dodopayments-php/commit/e7a0d26521954ccb27e1f9aaa400f6620f94c461))
+* **docs:** the samples in the API docs show only the required parameters, and CI checks the samples in the README ([e7a0d26](https://github.com/dodopayments/dodopayments-php/commit/e7a0d26521954ccb27e1f9aaa400f6620f94c461))
+
 ## [6.43.3](https://github.com/dodopayments/dodopayments-php/compare/v6.43.2...v6.43.3) (2027-01-02)
 
 
