@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Core;
 
+use Dodopayments\Clear;
 use Dodopayments\Core\Conversion\CoerceState;
 use Dodopayments\Core\Conversion\Contracts\Converter;
 use Dodopayments\Core\Conversion\Contracts\ConverterSource;
@@ -22,6 +23,10 @@ final class Conversion
         }
 
         if (is_object($value)) {
+            if ($value instanceof Clear) {
+                return null;
+            }
+
             if ($value instanceof FileParam) {
                 return $value;
             }

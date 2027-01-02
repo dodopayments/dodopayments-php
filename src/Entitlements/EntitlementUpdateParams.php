@@ -57,10 +57,10 @@ final class EntitlementUpdateParams implements BaseModel
      * `LicenseKey`, whose fields are all optional and would otherwise match a
      * `feature_flag` config.
      *
-     * @var IntegrationConfigVariants|null $integrationConfig
+     * @var IntegrationConfigVariants|array<string,mixed>|null $integrationConfig
      */
     #[Optional('integration_config', nullable: true)]
-    public FeatureFlagConfig|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig|null $integrationConfig;
+    public FeatureFlagConfig|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig|array|null $integrationConfig;
 
     /**
      * Arbitrary key-value metadata. Values can be string, integer, number, or boolean.

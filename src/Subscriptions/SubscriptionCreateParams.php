@@ -72,10 +72,10 @@ final class SubscriptionCreateParams implements BaseModel
     /**
      * Customer details for the subscription.
      *
-     * @var CustomerRequestVariants $customer
+     * @var CustomerRequestVariants|array<string,mixed> $customer
      */
     #[Required]
-    public AttachExistingCustomer|NewCustomer $customer;
+    public AttachExistingCustomer|NewCustomer|array $customer;
 
     /**
      * Unique identifier of the product to subscribe to.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services\Products;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -91,7 +92,7 @@ final class LocalizedPricesService implements LocalizedPricesContract
      *
      * @param string $id Path param: Localized Price Id
      * @param string $productID Path param: Product Id
-     * @param int|null $amount Body param: New amount in the smallest currency unit (e.g., cents). Must be greater
+     * @param int|Clear|null $amount Body param: New amount in the smallest currency unit (e.g., cents). Must be greater
      * than zero. The currency and country_code of an existing rule cannot be changed.
      * @param RequestOpts|null $requestOptions
      *
@@ -100,7 +101,7 @@ final class LocalizedPricesService implements LocalizedPricesContract
     public function update(
         string $id,
         string $productID,
-        ?int $amount = null,
+        int|Clear|null $amount = null,
         RequestOptions|array|null $requestOptions = null,
     ): LocalizedPrice {
         $params = Util::removeNulls(
