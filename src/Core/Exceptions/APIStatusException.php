@@ -38,6 +38,8 @@ class APIStatusException extends APIException
         if ('' != $message) {
             $summary .= $message.PHP_EOL.$summary;
         }
+        $this->body = $body;
+        $this->errorCode = is_array($body) && is_string($body['code'] ?? null) ? $body['code'] : null;
 
         parent::__construct(
             request: $request,

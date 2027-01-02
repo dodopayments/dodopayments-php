@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Conversion;
 use Dodopayments\Core\Exceptions\APIException;
@@ -194,26 +195,26 @@ final class WebhooksService implements WebhooksContract
      * Patch a webhook by id
      *
      * @param string $webhookID Webhook ID
-     * @param string|null $description Description of the webhook
-     * @param bool|null $disabled to Disable the endpoint, set it to true
-     * @param list<WebhookEventType|value-of<WebhookEventType>>|null $filterTypes Filter events to the endpoint.
+     * @param string|Clear|null $description Description of the webhook
+     * @param bool|Clear|null $disabled to Disable the endpoint, set it to true
+     * @param list<WebhookEventType|value-of<WebhookEventType>>|Clear|null $filterTypes Filter events to the endpoint.
      *
      * Webhook event will only be sent for events in the list.
-     * @param array<string,string>|null $metadata Metadata
-     * @param int|null $rateLimit Rate limit
-     * @param string|null $url Url endpoint
+     * @param Clear|array<string,string>|null $metadata Metadata
+     * @param int|Clear|null $rateLimit Rate limit
+     * @param string|Clear|null $url Url endpoint
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function update(
         string $webhookID,
-        ?string $description = null,
-        ?bool $disabled = null,
-        ?array $filterTypes = null,
-        ?array $metadata = null,
-        ?int $rateLimit = null,
-        ?string $url = null,
+        string|Clear|null $description = null,
+        bool|Clear|null $disabled = null,
+        array|Clear|null $filterTypes = null,
+        Clear|array|null $metadata = null,
+        int|Clear|null $rateLimit = null,
+        string|Clear|null $url = null,
         RequestOptions|array|null $requestOptions = null,
     ): WebhookDetails {
         $params = Util::removeNulls(

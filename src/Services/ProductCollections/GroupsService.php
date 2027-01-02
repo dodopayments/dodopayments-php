@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services\ProductCollections;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -71,10 +72,10 @@ final class GroupsService implements GroupsContract
      *
      * @param string $groupID Path param: Product Collection Group Id
      * @param string $id Path param: Product Collection Id
-     * @param string|null $groupName body param: Optional group name update: Some(Some(name)) = set name, Some(None) = clear name, None = no change
+     * @param string|Clear|null $groupName body param: Optional group name update: Some(Some(name)) = set name, Some(None) = clear name, None = no change
      * The API returns 422 if another group in the collection has no name
-     * @param list<string>|null $productOrder Body param: Optional new order for products in this group (array of product_collection_group_pdts UUIDs)
-     * @param bool|null $status Body param: Optional status update
+     * @param list<string>|Clear|null $productOrder Body param: Optional new order for products in this group (array of product_collection_group_pdts UUIDs)
+     * @param bool|Clear|null $status Body param: Optional status update
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -82,9 +83,9 @@ final class GroupsService implements GroupsContract
     public function update(
         string $groupID,
         string $id,
-        ?string $groupName = null,
-        ?array $productOrder = null,
-        ?bool $status = null,
+        string|Clear|null $groupName = null,
+        array|Clear|null $productOrder = null,
+        bool|Clear|null $status = null,
         RequestOptions|array|null $requestOptions = null,
     ): mixed {
         $params = Util::removeNulls(

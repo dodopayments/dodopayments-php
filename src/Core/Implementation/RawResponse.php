@@ -8,6 +8,7 @@ use Dodopayments\Core\Contracts\BaseResponse;
 use Dodopayments\Core\Conversion;
 use Dodopayments\Core\Conversion\Contracts\Converter;
 use Dodopayments\Core\Conversion\Contracts\ConverterSource;
+use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
 use Dodopayments\RequestOptions;
 use Psr\Http\Message\RequestInterface;
@@ -103,7 +104,17 @@ class RawResponse implements BaseResponse
     private function getDecoded(): mixed
     {
         if (!$this->decoded) {
-            $decoded = Util::decodeContent($this->response);
+            try {
+                $decoded = Util::decodeContent($this->response);
+            } catch (\JsonException $e) {
+                $error = new APIException($this->request, previous: $e, message: 'The response body is not JSON.');
+                $error->status = $this->response->getStatusCode();
+                $error->body = (string) $this->response->getBody();
+                $error->response = $this->response;
+
+                throw $error;
+            }
+
             if (!is_null($this->unwrap)) {
                 $decoded = Util::dig($decoded, key: $this->unwrap);
             }

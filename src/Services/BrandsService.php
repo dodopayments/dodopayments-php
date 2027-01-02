@@ -8,6 +8,7 @@ use Dodopayments\Brands\Brand;
 use Dodopayments\Brands\BrandArchiveResponse;
 use Dodopayments\Brands\BrandListResponse;
 use Dodopayments\Brands\BrandUpdateImagesResponse;
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -94,19 +95,19 @@ final class BrandsService implements BrandsContract
      * @api
      *
      * @param string $id Brand Id
-     * @param string|null $imageID The UUID you got back from the presigned‐upload call
+     * @param string|Clear|null $imageID The UUID you got back from the presigned‐upload call
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function update(
         string $id,
-        ?string $description = null,
-        ?string $imageID = null,
-        ?string $name = null,
-        ?string $statementDescriptor = null,
-        ?string $supportEmail = null,
-        ?string $url = null,
+        string|Clear|null $description = null,
+        string|Clear|null $imageID = null,
+        string|Clear|null $name = null,
+        string|Clear|null $statementDescriptor = null,
+        string|Clear|null $supportEmail = null,
+        string|Clear|null $url = null,
         RequestOptions|array|null $requestOptions = null,
     ): Brand {
         $params = Util::removeNulls(

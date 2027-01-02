@@ -13,6 +13,11 @@ class APIException extends DodopaymentsException
 
     public ?ResponseInterface $response = null;
 
+    /**
+     * The code of the API error, for example `NOT_FOUND`. It is null if the response has no code.
+     */
+    public ?string $errorCode = null;
+
     public function __construct(
         public RequestInterface $request,
         ?\Throwable $previous = null,
