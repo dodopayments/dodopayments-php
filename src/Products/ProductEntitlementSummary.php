@@ -54,10 +54,10 @@ final class ProductEntitlementSummary implements BaseModel
      * download URLs for each attached file; other integrations match the
      * shape supplied at creation.
      *
-     * @var IntegrationConfigResponseVariants $integrationConfig
+     * @var IntegrationConfigResponseVariants|array<string,mixed> $integrationConfig
      */
     #[Required('integration_config')]
-    public FeatureFlagConfig|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig $integrationConfig;
+    public FeatureFlagConfig|GitHubConfig|DiscordConfig|TelegramConfig|FigmaConfig|FramerConfig|NotionConfig|DigitalFilesConfig|LicenseKeyConfig|array $integrationConfig;
 
     /** @var value-of<EntitlementIntegrationType> $integrationType */
     #[Required('integration_type', enum: EntitlementIntegrationType::class)]

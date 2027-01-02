@@ -159,10 +159,10 @@ final class Invoice implements BaseModel
     /**
      * How often the invoice lines bill. `mixed` covers several intervals, or one-time lines next to a plan.
      *
-     * @var FrequencyVariants $frequency
+     * @var FrequencyVariants|array<string,mixed> $frequency
      */
     #[Required(union: Frequency::class)]
-    public OneTime|Recurring|Mixed_ $frequency;
+    public OneTime|Recurring|Mixed_|array $frequency;
 
     #[Required('invoice_id')]
     public string $invoiceID;
@@ -291,14 +291,14 @@ final class Invoice implements BaseModel
     /**
      * `null` on a draft that keeps all reminder settings of the business.
      *
-     * @var ReminderSettingsVariants|null $reminderSettings
+     * @var ReminderSettingsVariants|array<string,mixed>|null $reminderSettings
      */
     #[Optional(
         'reminder_settings',
         union: ReminderSettings::class,
         nullable: true
     )]
-    public Snapshot|Override|null $reminderSettings;
+    public Snapshot|Override|array|null $reminderSettings;
 
     /**
      * The time at which a draft that waits for review finalises.

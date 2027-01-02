@@ -151,10 +151,10 @@ final class ProductListResponse implements BaseModel
     /**
      * Details of the price.
      *
-     * @var PriceVariants|null $priceDetail
+     * @var PriceVariants|array<string,mixed>|null $priceDetail
      */
     #[Optional('price_detail', union: Price::class, nullable: true)]
-    public OneTimePrice|RecurringPrice|UsageBasedPrice|null $priceDetail;
+    public OneTimePrice|RecurringPrice|UsageBasedPrice|array|null $priceDetail;
 
     /**
      * Pricing mode for localized pricing. NULL means base-only (no localized rules apply).

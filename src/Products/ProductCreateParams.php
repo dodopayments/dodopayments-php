@@ -63,10 +63,10 @@ final class ProductCreateParams implements BaseModel
     /**
      * Price configuration for the product.
      *
-     * @var PriceVariants $price
+     * @var PriceVariants|array<string,mixed> $price
      */
     #[Required(union: Price::class)]
-    public OneTimePrice|RecurringPrice|UsageBasedPrice $price;
+    public OneTimePrice|RecurringPrice|UsageBasedPrice|array $price;
 
     /**
      * Tax category applied to this product.

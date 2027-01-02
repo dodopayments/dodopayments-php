@@ -126,10 +126,10 @@ final class Product implements BaseModel
     /**
      * One-time price details.
      *
-     * @var PriceVariants $price
+     * @var PriceVariants|array<string,mixed> $price
      */
     #[Required(union: Price::class)]
-    public OneTimePrice|RecurringPrice|UsageBasedPrice $price;
+    public OneTimePrice|RecurringPrice|UsageBasedPrice|array $price;
 
     /**
      * Unique identifier for the product.

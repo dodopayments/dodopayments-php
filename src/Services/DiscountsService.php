@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -15,6 +16,7 @@ use Dodopayments\Discounts\DiscountGetReservationsResponse;
 use Dodopayments\Discounts\DiscountType;
 use Dodopayments\RequestOptions;
 use Dodopayments\ServiceContracts\DiscountsContract;
+use Dodopayments\Services\Discounts\CustomersService;
 
 /**
  * @phpstan-import-type CurrencyOptionShape from \Dodopayments\Discounts\DiscountCreateParams\CurrencyOption
@@ -30,11 +32,17 @@ final class DiscountsService implements DiscountsContract
     public DiscountsRawService $raw;
 
     /**
+     * @api
+     */
+    public CustomersService $customers;
+
+    /**
      * @internal
      */
     public function __construct(private Client $client)
     {
         $this->raw = new DiscountsRawService($client);
+        $this->customers = new CustomersService($client);
     }
 
     /**
@@ -146,50 +154,50 @@ final class DiscountsService implements DiscountsContract
      * PATCH /discounts/{discount_id}
      *
      * @param string $discountID Discount Id
-     * @param int|null $amount If present, update the discount amount in **basis points** (e.g., `540` = `5.4%`, `10000` = `100%`).
+     * @param int|Clear|null $amount If present, update the discount amount in **basis points** (e.g., `540` = `5.4%`, `10000` = `100%`).
      *
      * Must be at least 1 if provided.
-     * @param string|null $code if present, update the discount code (uppercase)
-     * @param list<\Dodopayments\Discounts\DiscountUpdateParams\CurrencyOption|CurrencyOptionShape1>|null $currencyOptions If present, fully replaces the discount's currency options (replace-set
+     * @param string|Clear|null $code if present, update the discount code (uppercase)
+     * @param list<\Dodopayments\Discounts\DiscountUpdateParams\CurrencyOption|CurrencyOptionShape1>|Clear|null $currencyOptions If present, fully replaces the discount's currency options (replace-set
      * semantics, like `restricted_to`). Send an empty array to clear them.
-     * @param \Dodopayments\Discounts\DiscountUpdateParams\CustomerEligibility|value-of<\Dodopayments\Discounts\DiscountUpdateParams\CustomerEligibility>|null $customerEligibility If present, update who may redeem this discount. Plain field (not
+     * @param \Dodopayments\Discounts\DiscountUpdateParams\CustomerEligibility|Clear|value-of<\Dodopayments\Discounts\DiscountUpdateParams\CustomerEligibility>|null $customerEligibility If present, update who may redeem this discount. Plain field (not
      * double-option): the DB column is `NOT NULL`, so it can never be cleared
      * back to unset, only changed to another `CustomerEligibility` value.
-     * @param array<string,MetadataItemShape>|null $metadata Additional metadata for the discount
-     * @param int|null $perCustomerUsageLimit If present, update the per-customer usage limit (double-option: send
+     * @param Clear|array<string,MetadataItemShape>|null $metadata Additional metadata for the discount
+     * @param int|Clear|null $perCustomerUsageLimit If present, update the per-customer usage limit (double-option: send
      * `null` to clear it back to unlimited). Must be `<= usage_limit` (the
      * value in effect after this patch) when both are set.
-     * @param bool|null $preserveOnPlanChange Whether this discount should be preserved when a subscription changes plans.
+     * @param bool|Clear|null $preserveOnPlanChange Whether this discount should be preserved when a subscription changes plans.
      * If not provided, the existing value is kept.
-     * @param list<string>|null $restrictedTo If present, replaces the full list with these product IDs and add-on IDs. Omit it to keep
+     * @param list<string>|Clear|null $restrictedTo If present, replaces the full list with these product IDs and add-on IDs. Omit it to keep
      * the list. Send an empty array to remove all restrictions. A code made before add-on
      * discounts covers the add-ons of its listed products while the list holds no add-on ID.
      * A running subscription keeps its coverage until its next plan change.
-     * @param \DateTimeInterface|null $startsAt if present, update `starts_at` (double-option: send `null` to clear it)
-     * @param int|null $subscriptionCycles Number of subscription billing cycles this discount is valid for.
+     * @param \DateTimeInterface|Clear|null $startsAt if present, update `starts_at` (double-option: send `null` to clear it)
+     * @param int|Clear|null $subscriptionCycles Number of subscription billing cycles this discount is valid for.
      * If not provided, the discount will be applied indefinitely to
      * all recurring payments related to the subscription.
-     * @param DiscountType|value-of<DiscountType>|null $type if present, update the discount type (`percentage` or `flat`)
+     * @param DiscountType|Clear|value-of<DiscountType>|null $type if present, update the discount type (`percentage` or `flat`)
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
      */
     public function update(
         string $discountID,
-        ?int $amount = null,
-        ?string $code = null,
-        ?array $currencyOptions = null,
-        \Dodopayments\Discounts\DiscountUpdateParams\CustomerEligibility|string|null $customerEligibility = null,
-        ?\DateTimeInterface $expiresAt = null,
-        ?array $metadata = null,
-        ?string $name = null,
-        ?int $perCustomerUsageLimit = null,
-        ?bool $preserveOnPlanChange = null,
-        ?array $restrictedTo = null,
-        ?\DateTimeInterface $startsAt = null,
-        ?int $subscriptionCycles = null,
-        DiscountType|string|null $type = null,
-        ?int $usageLimit = null,
+        int|Clear|null $amount = null,
+        string|Clear|null $code = null,
+        array|Clear|null $currencyOptions = null,
+        \Dodopayments\Discounts\DiscountUpdateParams\CustomerEligibility|Clear|string|null $customerEligibility = null,
+        \DateTimeInterface|Clear|null $expiresAt = null,
+        Clear|array|null $metadata = null,
+        string|Clear|null $name = null,
+        int|Clear|null $perCustomerUsageLimit = null,
+        bool|Clear|null $preserveOnPlanChange = null,
+        array|Clear|null $restrictedTo = null,
+        \DateTimeInterface|Clear|null $startsAt = null,
+        int|Clear|null $subscriptionCycles = null,
+        DiscountType|Clear|string|null $type = null,
+        int|Clear|null $usageLimit = null,
         RequestOptions|array|null $requestOptions = null,
     ): Discount {
         $params = Util::removeNulls(

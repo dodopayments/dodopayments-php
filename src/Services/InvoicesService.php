@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -163,22 +164,22 @@ final class InvoicesService implements InvoicesContract
      *
      * @param string $invoiceID Path param: Invoice ID
      * @param string $ifMatch header param: The row_version of the invoice that the request changes
-     * @param \Dodopayments\Invoices\InvoiceUpdateParams\BillingAddress|BillingAddressShape1|null $billingAddress body param: The billing address of an invoice request
-     * @param list<string>|null $ccEmails body param: 10 addresses or fewer
-     * @param CollectionMethod|value-of<CollectionMethod>|null $collectionMethod Body param
-     * @param Currency|value-of<Currency>|null $currency Body param
-     * @param string|null $customerEmail Body param
-     * @param string|null $customerID Body param
-     * @param list<string>|null $discountIDs body param: 20 codes or fewer
-     * @param \DateTimeInterface|null $dueAt Body param
-     * @param \Dodopayments\Invoices\InvoiceUpdateParams\Dunning|DunningShape1|null $dunning Body param: The reminder override of one invoice. The business settings fill the other dunning values.
-     * @param list<ItemShape1>|null $items body param: 1 to 50 items
-     * @param string|null $memo Body param
-     * @param array<string,MetadataItemShape>|null $metadata Body param: Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
-     * @param string|null $paymentMethodID Body param: A saved card of the customer. `null` removes the card from the draft.
-     * @param PaymentTermsShape1|null $paymentTerms Body param
-     * @param bool|null $reviewRequired Body param
-     * @param string|null $taxID Body param
+     * @param \Dodopayments\Invoices\InvoiceUpdateParams\BillingAddress|BillingAddressShape1|Clear|null $billingAddress body param: The billing address of an invoice request
+     * @param list<string>|Clear|null $ccEmails body param: 10 addresses or fewer
+     * @param CollectionMethod|Clear|value-of<CollectionMethod>|null $collectionMethod Body param
+     * @param Currency|Clear|value-of<Currency>|null $currency Body param
+     * @param string|Clear|null $customerEmail Body param
+     * @param string|Clear|null $customerID Body param
+     * @param list<string>|Clear|null $discountIDs body param: 20 codes or fewer
+     * @param \DateTimeInterface|Clear|null $dueAt Body param
+     * @param \Dodopayments\Invoices\InvoiceUpdateParams\Dunning|DunningShape1|Clear|null $dunning Body param: The reminder override of one invoice. The business settings fill the other dunning values.
+     * @param list<ItemShape1>|Clear|null $items body param: 1 to 50 items
+     * @param string|Clear|null $memo Body param
+     * @param Clear|array<string,MetadataItemShape>|null $metadata Body param: Arbitrary key-value metadata. Values can be string, integer, number, or boolean.
+     * @param string|Clear|null $paymentMethodID Body param: A saved card of the customer. `null` removes the card from the draft.
+     * @param PaymentTermsShape1|Clear|null $paymentTerms Body param
+     * @param bool|Clear|null $reviewRequired Body param
+     * @param string|Clear|null $taxID Body param
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -186,22 +187,22 @@ final class InvoicesService implements InvoicesContract
     public function update(
         string $invoiceID,
         string $ifMatch,
-        \Dodopayments\Invoices\InvoiceUpdateParams\BillingAddress|array|null $billingAddress = null,
-        ?array $ccEmails = null,
-        CollectionMethod|string|null $collectionMethod = null,
-        Currency|string|null $currency = null,
-        ?string $customerEmail = null,
-        ?string $customerID = null,
-        ?array $discountIDs = null,
-        ?\DateTimeInterface $dueAt = null,
-        \Dodopayments\Invoices\InvoiceUpdateParams\Dunning|array|null $dunning = null,
-        ?array $items = null,
-        ?string $memo = null,
-        ?array $metadata = null,
-        ?string $paymentMethodID = null,
-        \Dodopayments\Invoices\InvoiceUpdateParams\PaymentTerms\DueOnReceipt|array|\Dodopayments\Invoices\InvoiceUpdateParams\PaymentTerms\Net|null $paymentTerms = null,
-        ?bool $reviewRequired = null,
-        ?string $taxID = null,
+        \Dodopayments\Invoices\InvoiceUpdateParams\BillingAddress|array|Clear|null $billingAddress = null,
+        array|Clear|null $ccEmails = null,
+        CollectionMethod|Clear|string|null $collectionMethod = null,
+        Currency|Clear|string|null $currency = null,
+        string|Clear|null $customerEmail = null,
+        string|Clear|null $customerID = null,
+        array|Clear|null $discountIDs = null,
+        \DateTimeInterface|Clear|null $dueAt = null,
+        \Dodopayments\Invoices\InvoiceUpdateParams\Dunning|array|Clear|null $dunning = null,
+        array|Clear|null $items = null,
+        string|Clear|null $memo = null,
+        Clear|array|null $metadata = null,
+        string|Clear|null $paymentMethodID = null,
+        \Dodopayments\Invoices\InvoiceUpdateParams\PaymentTerms\DueOnReceipt|array|\Dodopayments\Invoices\InvoiceUpdateParams\PaymentTerms\Net|Clear|null $paymentTerms = null,
+        bool|Clear|null $reviewRequired = null,
+        string|Clear|null $taxID = null,
         RequestOptions|array|null $requestOptions = null,
     ): Invoice {
         $params = Util::removeNulls(

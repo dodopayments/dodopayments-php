@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services\CreditEntitlements;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -41,8 +42,8 @@ final class TranslationsService implements TranslationsContract
      *
      * The codes are a copy of the checkout locales. `GET /locales` lists them.
      * @param string $id Path param: Credit Entitlement Id
-     * @param string|null $name body param: The translated name
-     * @param string|null $unit body param: The translated unit
+     * @param string|Clear|null $name body param: The translated name
+     * @param string|Clear|null $unit body param: The translated unit
      * @param RequestOpts|null $requestOptions
      *
      * @throws APIException
@@ -50,8 +51,8 @@ final class TranslationsService implements TranslationsContract
     public function update(
         Locale|string $locale,
         string $id,
-        ?string $name = null,
-        ?string $unit = null,
+        string|Clear|null $name = null,
+        string|Clear|null $unit = null,
         RequestOptions|array|null $requestOptions = null,
     ): CreditEntitlementTranslation {
         $params = Util::removeNulls(
