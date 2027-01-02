@@ -89,10 +89,10 @@ final class ProductCollectionProduct implements BaseModel
     /**
      * One-time price details.
      *
-     * @var PriceVariants|null $priceDetail
+     * @var PriceVariants|array<string,mixed>|null $priceDetail
      */
     #[Optional('price_detail', union: Price::class, nullable: true)]
-    public OneTimePrice|RecurringPrice|UsageBasedPrice|null $priceDetail;
+    public OneTimePrice|RecurringPrice|UsageBasedPrice|array|null $priceDetail;
 
     /**
      * Represents the different categories of taxation applicable to various products and services.

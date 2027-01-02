@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -103,11 +104,11 @@ final class LicenseKeysService implements LicenseKeysContract
      * @api
      *
      * @param string $id License key ID
-     * @param int|null $activationsLimit The updated activation limit for the license key.
+     * @param int|Clear|null $activationsLimit The updated activation limit for the license key.
      * Use `null` to remove the limit, or omit this field to leave it unchanged.
-     * @param bool|null $disabled Indicates whether the license key should be disabled.
+     * @param bool|Clear|null $disabled Indicates whether the license key should be disabled.
      * A value of `true` disables the key, while `false` enables it. Omit this field to leave it unchanged.
-     * @param \DateTimeInterface|null $expiresAt The updated expiration timestamp for the license key in UTC.
+     * @param \DateTimeInterface|Clear|null $expiresAt The updated expiration timestamp for the license key in UTC.
      * Use `null` to remove the expiration date, or omit this field to leave it unchanged.
      * @param RequestOpts|null $requestOptions
      *
@@ -115,9 +116,9 @@ final class LicenseKeysService implements LicenseKeysContract
      */
     public function update(
         string $id,
-        ?int $activationsLimit = null,
-        ?bool $disabled = null,
-        ?\DateTimeInterface $expiresAt = null,
+        int|Clear|null $activationsLimit = null,
+        bool|Clear|null $disabled = null,
+        \DateTimeInterface|Clear|null $expiresAt = null,
         RequestOptions|array|null $requestOptions = null,
     ): LicenseKey {
         $params = Util::removeNulls(

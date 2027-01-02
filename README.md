@@ -11,7 +11,7 @@ The REST API documentation can be found on [docs.dodopayments.com](https://docs.
 <!-- x-release-please-start-version -->
 
 ```
-composer require "dodopayments/client 6.43.3" guzzlehttp/guzzle
+composer require "dodopayments/client 6.44.0" guzzlehttp/guzzle
 ```
 
 <!-- x-release-please-end -->
@@ -46,6 +46,22 @@ It is recommended to use the static `with` constructor `CheckoutAddon::with(addo
 and named parameters to initialize value objects.
 
 However, builders are also provided `(new CheckoutAddon)->withAddonID('addon_id')`.
+
+### Clear a field
+
+In an update, a parameter that is `null` is not sent, and the field keeps its value. To clear a field, use `Clear::Field`:
+
+```php
+<?php
+
+use Dodopayments\Clear;
+
+$subscription = $client->subscriptions->update(
+  'sub_Iuaq622bbmmfOGrVTqdXv', customerBusinessName: Clear::Field
+);
+```
+
+It also works inside an array.
 
 ### Pagination
 
@@ -99,9 +115,12 @@ try {
   echo "A 429 status code was received; we should back off a bit.", PHP_EOL;
 } catch (APIStatusException $e) {
   echo "Another non-200-range status code was received", PHP_EOL;
+  echo $e->errorCode, PHP_EOL; // the code of the API error, for example NOT_FOUND
   echo $e->getMessage();
 }
 ```
+
+The `errorCode` of an exception is the code of the API error, for example `NOT_FOUND`. It is `null` if the response has no code.
 
 Error codes are as follows:
 
@@ -216,6 +235,8 @@ $checkoutSessionResponse = $client->checkoutSessions->create(
 );
 ```
 
+If a property has more than one possible model, and the API sends a `type` that this version of the library does not know, the property can be an array.
+
 #### Undocumented request params
 
 If you want to explicitly send an extra param, you can do so with `extraQueryParams`, `extraBodyParams`, and `extraHeaders` under the `requestOptions:` parameter when making a request, as seen in the examples above.
@@ -244,7 +265,7 @@ This package considers improvements to the (non-runtime) PHPDoc type definitions
 
 ## Requirements
 
-PHP 8.1.0 or higher.
+PHP 8.1.0 or higher. The release after this one needs PHP 8.3 or higher.
 
 ## Contributing
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Dodopayments\Services;
 
+use Dodopayments\Clear;
 use Dodopayments\Client;
 use Dodopayments\Core\Exceptions\APIException;
 use Dodopayments\Core\Util;
@@ -120,8 +121,8 @@ final class CustomersService implements CustomersContract
      * @api
      *
      * @param string $customerID Customer Id
-     * @param array<string,MetadataItemShape>|null $metadata Additional metadata for the customer
-     * @param Locale|value-of<Locale>|null $preferredLocale The language of the customer emails, a code from `GET /locales`. A value replaces the
+     * @param Clear|array<string,MetadataItemShape>|null $metadata Additional metadata for the customer
+     * @param Locale|Clear|value-of<Locale>|null $preferredLocale The language of the customer emails, a code from `GET /locales`. A value replaces the
      * current language, and `null` removes it. Send this field only to change the language
      * on purpose. With no language, the emails are in English.
      * @param RequestOpts|null $requestOptions
@@ -130,11 +131,11 @@ final class CustomersService implements CustomersContract
      */
     public function update(
         string $customerID,
-        ?string $email = null,
-        ?array $metadata = null,
-        ?string $name = null,
-        ?string $phoneNumber = null,
-        Locale|string|null $preferredLocale = null,
+        string|Clear|null $email = null,
+        Clear|array|null $metadata = null,
+        string|Clear|null $name = null,
+        string|Clear|null $phoneNumber = null,
+        Locale|Clear|string|null $preferredLocale = null,
         RequestOptions|array|null $requestOptions = null,
     ): Customer {
         $params = Util::removeNulls(
