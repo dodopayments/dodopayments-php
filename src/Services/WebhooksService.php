@@ -86,6 +86,7 @@ use Dodopayments\Webhooks\SubscriptionUnpausedWebhookEvent;
 use Dodopayments\Webhooks\SubscriptionUpcomingResumeWebhookEvent;
 use Dodopayments\Webhooks\SubscriptionUpdatedWebhookEvent;
 use Dodopayments\Webhooks\SubscriptionUpdatePaymentMethodWebhookEvent;
+use Dodopayments\Webhooks\UnknownWebhookEvent;
 use Dodopayments\Webhooks\UnsafeUnwrapWebhookEvent;
 use Dodopayments\Webhooks\UnwrapWebhookEvent;
 use Dodopayments\Webhooks\WebhookDetails;
@@ -307,12 +308,14 @@ final class WebhooksService implements WebhooksContract
      */
     public function unsafeUnwrap(
         string $body
-    ): AbandonedCheckoutDetectedWebhookEvent|AbandonedCheckoutRecoveredWebhookEvent|CheckoutSessionBlockedWebhookEvent|CheckoutSessionCreatedWebhookEvent|CheckoutSessionExpiredWebhookEvent|CheckoutSessionUpdatedWebhookEvent|CreditAddedWebhookEvent|CreditAutoTopUpFailedWebhookEvent|CreditAutoTopUpSucceededWebhookEvent|CreditBalanceLowWebhookEvent|CreditDeductedWebhookEvent|CreditExpiredWebhookEvent|CreditManualAdjustmentWebhookEvent|CreditOverageChargedWebhookEvent|CreditOverageResetWebhookEvent|CreditRolledOverWebhookEvent|CreditRolloverForfeitedWebhookEvent|CustomerCreatedWebhookEvent|CustomerUpdatedWebhookEvent|DiscountCreatedWebhookEvent|DiscountDeletedWebhookEvent|DiscountUpdatedWebhookEvent|DisputeAcceptedWebhookEvent|DisputeCancelledWebhookEvent|DisputeChallengedWebhookEvent|DisputeExpiredWebhookEvent|DisputeLostWebhookEvent|DisputeOpenedWebhookEvent|DisputeWonWebhookEvent|DunningRecoveredWebhookEvent|DunningStartedWebhookEvent|EntitlementGrantCreatedWebhookEvent|EntitlementGrantDeliveredWebhookEvent|EntitlementGrantFailedWebhookEvent|EntitlementGrantRevokedWebhookEvent|InvoiceFinalizedWebhookEvent|InvoiceMarkedUncollectableWebhookEvent|InvoicePaidWebhookEvent|InvoicePastDueWebhookEvent|InvoicePaymentFailedWebhookEvent|InvoiceReopenedWebhookEvent|InvoiceSentWebhookEvent|InvoiceVoidedWebhookEvent|LicenseKeyCreatedWebhookEvent|PaymentCancelledWebhookEvent|PaymentFailedWebhookEvent|PaymentProcessingWebhookEvent|PaymentSucceededWebhookEvent|PayoutCreatedWebhookEvent|PayoutFailedWebhookEvent|PayoutInProgressWebhookEvent|PayoutOnHoldWebhookEvent|PayoutSuccessWebhookEvent|ProductCreatedWebhookEvent|ProductUpdatedWebhookEvent|RefundFailedWebhookEvent|RefundSucceededWebhookEvent|SubscriptionActiveWebhookEvent|SubscriptionCancelledWebhookEvent|SubscriptionExpiredWebhookEvent|SubscriptionFailedWebhookEvent|SubscriptionOnHoldWebhookEvent|SubscriptionPastDueWebhookEvent|SubscriptionPausedWebhookEvent|SubscriptionPaymentMethodInactiveWebhookEvent|SubscriptionPlanChangedWebhookEvent|SubscriptionReactivatedWebhookEvent|SubscriptionRenewedWebhookEvent|SubscriptionUnpausedWebhookEvent|SubscriptionUpcomingResumeWebhookEvent|SubscriptionUpdatePaymentMethodWebhookEvent|SubscriptionUpdatedWebhookEvent {
+    ): AbandonedCheckoutDetectedWebhookEvent|AbandonedCheckoutRecoveredWebhookEvent|CheckoutSessionBlockedWebhookEvent|CheckoutSessionCreatedWebhookEvent|CheckoutSessionExpiredWebhookEvent|CheckoutSessionUpdatedWebhookEvent|CreditAddedWebhookEvent|CreditAutoTopUpFailedWebhookEvent|CreditAutoTopUpSucceededWebhookEvent|CreditBalanceLowWebhookEvent|CreditDeductedWebhookEvent|CreditExpiredWebhookEvent|CreditManualAdjustmentWebhookEvent|CreditOverageChargedWebhookEvent|CreditOverageResetWebhookEvent|CreditRolledOverWebhookEvent|CreditRolloverForfeitedWebhookEvent|CustomerCreatedWebhookEvent|CustomerUpdatedWebhookEvent|DiscountCreatedWebhookEvent|DiscountDeletedWebhookEvent|DiscountUpdatedWebhookEvent|DisputeAcceptedWebhookEvent|DisputeCancelledWebhookEvent|DisputeChallengedWebhookEvent|DisputeExpiredWebhookEvent|DisputeLostWebhookEvent|DisputeOpenedWebhookEvent|DisputeWonWebhookEvent|DunningRecoveredWebhookEvent|DunningStartedWebhookEvent|EntitlementGrantCreatedWebhookEvent|EntitlementGrantDeliveredWebhookEvent|EntitlementGrantFailedWebhookEvent|EntitlementGrantRevokedWebhookEvent|InvoiceFinalizedWebhookEvent|InvoiceMarkedUncollectableWebhookEvent|InvoicePaidWebhookEvent|InvoicePastDueWebhookEvent|InvoicePaymentFailedWebhookEvent|InvoiceReopenedWebhookEvent|InvoiceSentWebhookEvent|InvoiceVoidedWebhookEvent|LicenseKeyCreatedWebhookEvent|PaymentCancelledWebhookEvent|PaymentFailedWebhookEvent|PaymentProcessingWebhookEvent|PaymentSucceededWebhookEvent|PayoutCreatedWebhookEvent|PayoutFailedWebhookEvent|PayoutInProgressWebhookEvent|PayoutOnHoldWebhookEvent|PayoutSuccessWebhookEvent|ProductCreatedWebhookEvent|ProductUpdatedWebhookEvent|RefundFailedWebhookEvent|RefundSucceededWebhookEvent|SubscriptionActiveWebhookEvent|SubscriptionCancelledWebhookEvent|SubscriptionExpiredWebhookEvent|SubscriptionFailedWebhookEvent|SubscriptionOnHoldWebhookEvent|SubscriptionPastDueWebhookEvent|SubscriptionPausedWebhookEvent|SubscriptionPaymentMethodInactiveWebhookEvent|SubscriptionPlanChangedWebhookEvent|SubscriptionReactivatedWebhookEvent|SubscriptionRenewedWebhookEvent|SubscriptionUnpausedWebhookEvent|SubscriptionUpcomingResumeWebhookEvent|SubscriptionUpdatePaymentMethodWebhookEvent|SubscriptionUpdatedWebhookEvent|UnknownWebhookEvent {
         try {
             $decoded = Util::decodeJson($body);
+            $type = is_array($decoded) ? $decoded['type'] ?? null : null;
+            $isKnown = is_string($type) && array_key_exists($type, UnsafeUnwrapWebhookEvent::variants());
 
             // @phpstan-ignore return.type
-            return Conversion::coerce(UnsafeUnwrapWebhookEvent::class, value: $decoded);
+            return Conversion::coerce($isKnown ? UnsafeUnwrapWebhookEvent::class : UnknownWebhookEvent::class, value: $decoded);
         } catch (\Throwable $e) {
             throw new WebhookException('Error parsing webhook body', previous: $e);
         }
@@ -323,15 +326,16 @@ final class WebhooksService implements WebhooksContract
      *
      * Verifies the signature of a webhook event, then unwraps the event from its JSON representation.
      *
-     * @param array<string,string|list<string>>|null $headers
+     * @param iterable<array-key,mixed>|null $headers the HTTP headers of the request: an array such as `getallheaders()`, `$_SERVER` or `getHeaders()` of a PSR-7 request, or the header object of a web framework
      *
      * @throws WebhookException
      */
     public function unwrap(
         string $body,
-        ?array $headers = null,
-        ?string $secret = null
-    ): AbandonedCheckoutDetectedWebhookEvent|AbandonedCheckoutRecoveredWebhookEvent|CheckoutSessionBlockedWebhookEvent|CheckoutSessionCreatedWebhookEvent|CheckoutSessionExpiredWebhookEvent|CheckoutSessionUpdatedWebhookEvent|CreditAddedWebhookEvent|CreditAutoTopUpFailedWebhookEvent|CreditAutoTopUpSucceededWebhookEvent|CreditBalanceLowWebhookEvent|CreditDeductedWebhookEvent|CreditExpiredWebhookEvent|CreditManualAdjustmentWebhookEvent|CreditOverageChargedWebhookEvent|CreditOverageResetWebhookEvent|CreditRolledOverWebhookEvent|CreditRolloverForfeitedWebhookEvent|CustomerCreatedWebhookEvent|CustomerUpdatedWebhookEvent|DiscountCreatedWebhookEvent|DiscountDeletedWebhookEvent|DiscountUpdatedWebhookEvent|DisputeAcceptedWebhookEvent|DisputeCancelledWebhookEvent|DisputeChallengedWebhookEvent|DisputeExpiredWebhookEvent|DisputeLostWebhookEvent|DisputeOpenedWebhookEvent|DisputeWonWebhookEvent|DunningRecoveredWebhookEvent|DunningStartedWebhookEvent|EntitlementGrantCreatedWebhookEvent|EntitlementGrantDeliveredWebhookEvent|EntitlementGrantFailedWebhookEvent|EntitlementGrantRevokedWebhookEvent|InvoiceFinalizedWebhookEvent|InvoiceMarkedUncollectableWebhookEvent|InvoicePaidWebhookEvent|InvoicePastDueWebhookEvent|InvoicePaymentFailedWebhookEvent|InvoiceReopenedWebhookEvent|InvoiceSentWebhookEvent|InvoiceVoidedWebhookEvent|LicenseKeyCreatedWebhookEvent|PaymentCancelledWebhookEvent|PaymentFailedWebhookEvent|PaymentProcessingWebhookEvent|PaymentSucceededWebhookEvent|PayoutCreatedWebhookEvent|PayoutFailedWebhookEvent|PayoutInProgressWebhookEvent|PayoutOnHoldWebhookEvent|PayoutSuccessWebhookEvent|ProductCreatedWebhookEvent|ProductUpdatedWebhookEvent|RefundFailedWebhookEvent|RefundSucceededWebhookEvent|SubscriptionActiveWebhookEvent|SubscriptionCancelledWebhookEvent|SubscriptionExpiredWebhookEvent|SubscriptionFailedWebhookEvent|SubscriptionOnHoldWebhookEvent|SubscriptionPastDueWebhookEvent|SubscriptionPausedWebhookEvent|SubscriptionPaymentMethodInactiveWebhookEvent|SubscriptionPlanChangedWebhookEvent|SubscriptionReactivatedWebhookEvent|SubscriptionRenewedWebhookEvent|SubscriptionUnpausedWebhookEvent|SubscriptionUpcomingResumeWebhookEvent|SubscriptionUpdatePaymentMethodWebhookEvent|SubscriptionUpdatedWebhookEvent {
+        ?iterable $headers = null,
+        #[\SensitiveParameter]
+        ?string $secret = null,
+    ): AbandonedCheckoutDetectedWebhookEvent|AbandonedCheckoutRecoveredWebhookEvent|CheckoutSessionBlockedWebhookEvent|CheckoutSessionCreatedWebhookEvent|CheckoutSessionExpiredWebhookEvent|CheckoutSessionUpdatedWebhookEvent|CreditAddedWebhookEvent|CreditAutoTopUpFailedWebhookEvent|CreditAutoTopUpSucceededWebhookEvent|CreditBalanceLowWebhookEvent|CreditDeductedWebhookEvent|CreditExpiredWebhookEvent|CreditManualAdjustmentWebhookEvent|CreditOverageChargedWebhookEvent|CreditOverageResetWebhookEvent|CreditRolledOverWebhookEvent|CreditRolloverForfeitedWebhookEvent|CustomerCreatedWebhookEvent|CustomerUpdatedWebhookEvent|DiscountCreatedWebhookEvent|DiscountDeletedWebhookEvent|DiscountUpdatedWebhookEvent|DisputeAcceptedWebhookEvent|DisputeCancelledWebhookEvent|DisputeChallengedWebhookEvent|DisputeExpiredWebhookEvent|DisputeLostWebhookEvent|DisputeOpenedWebhookEvent|DisputeWonWebhookEvent|DunningRecoveredWebhookEvent|DunningStartedWebhookEvent|EntitlementGrantCreatedWebhookEvent|EntitlementGrantDeliveredWebhookEvent|EntitlementGrantFailedWebhookEvent|EntitlementGrantRevokedWebhookEvent|InvoiceFinalizedWebhookEvent|InvoiceMarkedUncollectableWebhookEvent|InvoicePaidWebhookEvent|InvoicePastDueWebhookEvent|InvoicePaymentFailedWebhookEvent|InvoiceReopenedWebhookEvent|InvoiceSentWebhookEvent|InvoiceVoidedWebhookEvent|LicenseKeyCreatedWebhookEvent|PaymentCancelledWebhookEvent|PaymentFailedWebhookEvent|PaymentProcessingWebhookEvent|PaymentSucceededWebhookEvent|PayoutCreatedWebhookEvent|PayoutFailedWebhookEvent|PayoutInProgressWebhookEvent|PayoutOnHoldWebhookEvent|PayoutSuccessWebhookEvent|ProductCreatedWebhookEvent|ProductUpdatedWebhookEvent|RefundFailedWebhookEvent|RefundSucceededWebhookEvent|SubscriptionActiveWebhookEvent|SubscriptionCancelledWebhookEvent|SubscriptionExpiredWebhookEvent|SubscriptionFailedWebhookEvent|SubscriptionOnHoldWebhookEvent|SubscriptionPastDueWebhookEvent|SubscriptionPausedWebhookEvent|SubscriptionPaymentMethodInactiveWebhookEvent|SubscriptionPlanChangedWebhookEvent|SubscriptionReactivatedWebhookEvent|SubscriptionRenewedWebhookEvent|SubscriptionUnpausedWebhookEvent|SubscriptionUpcomingResumeWebhookEvent|SubscriptionUpdatePaymentMethodWebhookEvent|SubscriptionUpdatedWebhookEvent|UnknownWebhookEvent {
         if (!$headers) {
             throw new WebhookException('Webhook headers are required in order to unwrap');
         }
@@ -341,19 +345,38 @@ final class WebhooksService implements WebhooksContract
             throw new WebhookException('Webhook key must not be null or empty in order to unwrap');
         }
 
+        // A name can have any casing, or look like HTTP_WEBHOOK_ID in $_SERVER. A header can have more than one value.
+        $values = ['webhook-id' => [], 'webhook-timestamp' => [], 'webhook-signature' => []];
+        foreach ($headers as $name => $value) {
+            $name = strtr(strtolower((string) $name), '_', '-');
+            $name = str_starts_with($name, 'http-') ? substr($name, 5) : $name;
+            if (isset($values[$name])) {
+                array_push($values[$name], ...array_filter(array_values((array) $value), is_scalar(...)));
+            }
+        }
+
+        // A proxy can join the signatures with commas. The lookbehind keeps the time linear for a long header.
+        $signatures = preg_replace('/(?<!\s)\s*,\s*(?=v\d+[a-z]*,)/', ' ', implode(' ', $values['webhook-signature']));
+        $signedHeaders = [
+            'webhook-id' => $values['webhook-id'][0] ?? null,
+            'webhook-timestamp' => $values['webhook-timestamp'][0] ?? null,
+            'webhook-signature' => $signatures ?: null,
+        ];
+
         try {
-            $flatHeaders = array_map(fn (string|array $v): string => is_array($v) ? $v[0] : $v, $headers);
             $webhook = new Webhook($secret);
-            $webhook->verify($body, $flatHeaders);
+            $webhook->verify($body, $signedHeaders);
         } catch (WebhookVerificationException $e) {
             throw new WebhookException('Could not verify webhook event signature', previous: $e);
         }
 
         try {
             $decoded = Util::decodeJson($body);
+            $type = is_array($decoded) ? $decoded['type'] ?? null : null;
+            $isKnown = is_string($type) && array_key_exists($type, UnwrapWebhookEvent::variants());
 
             // @phpstan-ignore return.type
-            return Conversion::coerce(UnwrapWebhookEvent::class, value: $decoded);
+            return Conversion::coerce($isKnown ? UnwrapWebhookEvent::class : UnknownWebhookEvent::class, value: $decoded);
         } catch (\Throwable $e) {
             throw new WebhookException('Error parsing webhook body', previous: $e);
         }

@@ -16,7 +16,13 @@ use Psr\Http\Message\ResponseInterface;
  */
 final class StreamingHttpClient implements ClientInterface
 {
-    public function __construct(private ClientInterface $inner) {}
+    private ClientInterface $inner;
+
+    public function __construct(ClientInterface $inner)
+    {
+        // A time limit for the whole response would end a stream.
+        $this->inner = $inner instanceof TimeoutHttpClient ? $inner->inner : $inner;
+    }
 
     public function sendRequest(RequestInterface $request): ResponseInterface
     {
